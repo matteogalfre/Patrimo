@@ -16,11 +16,14 @@ import AssetLogo from '../components/AssetLogo';
 import SegmentedControl from '../components/SegmentedControl';
 import { CashRow } from '../components/Portfolio';
 import { formatDate, formatPercent } from '../utils/formatters';
+import EmptyState from '../components/EmptyState';
 
 const PassiveIncomeScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, locale, formatAmount } = useSettings();
-  const { income, cash } = usePortfolio();
+  const { income, cash, realEstate } = usePortfolio();
+  // Loyers nets de charges, à l'année : un revenu passif comme les dividendes.
+  const rentYear = (realEstate?.rentNetMonthly || 0) * 12;
   const [view, setView] = useState('months');
 
   const bars = useMemo(() => {
@@ -51,7 +54,7 @@ const PassiveIncomeScreen = ({ navigation }) => {
   })), [upcoming, locale]);
 
   const interestAccounts = cash.accounts.filter((a) => a.yearlyInterest > 0);
-  const isEmpty = income.total <= 0 && income.projectedInterest <= 0;
+  const isEmpty = income.total <= 0 && income.projectedInterest <= 0 && rentYear <= 0;
   const cardStyle = [styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }];
 
   return (
@@ -65,20 +68,25 @@ const PassiveIncomeScreen = ({ navigation }) => {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {isEmpty ? (
-          <View style={styles.empty}>
-            <Ionicons name="cash-outline" size={40} color={theme.colors.textTertiary} />
-            <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>{t('income.empty')}</Text>
-          </View>
+          <EmptyState
+            icon="cash-outline"
+            text={t('income.empty')}
+            actions={[
+              { label: t('empty.addDividend'), onPress: () => navigation.navigate('TransactionForm', { mode: 'dividend' }) },
+              { label: t('empty.addSavings'), onPress: () => navigation.navigate('CashAccount', {}) },
+            ]}
+          />
         ) : (
           <>
             <View style={cardStyle}>
               <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{t('income.projected')}</Text>
-              <Text style={[styles.big, { color: theme.colors.text }]}>{formatAmount(income.projected, { decimals: 0 })}</Text>
+              <Text style={[styles.big, { color: theme.colors.text }]}>{formatAmount(income.projected + rentYear, { decimals: 0 })}</Text>
               <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
                 {t('income.projectedDetail', {
                   dividends: formatAmount(income.projectedDividends, { decimals: 0 }),
                   interest: formatAmount(income.projectedInterest, { decimals: 0 }),
                 })}
+                {rentYear > 0 ? ` ${t('income.projectedRent', { rent: formatAmount(rentYear, { decimals: 0 }) })}` : ''}
               </Text>
               {income.projectedDividends > 0 && (
                 <View style={styles.yields}>

@@ -41,6 +41,10 @@ const SettingsScreen = ({ navigation, route }) => {
   useEffect(() => {
     if (route?.params?.section === 'pea') navigation.replace('AccountsSettings');
   }, [route?.params?.section, navigation]);
+  // « J'ai une sauvegarde » (premier lancement) : on ouvre directement la restauration.
+  useEffect(() => {
+    if (route?.params?.open === 'import') setImportModal(true);
+  }, [route?.params?.open]);
 
   const theme = useTheme();
   const { totals, transactions, dividends, reload, demo, setDemo } = usePortfolio();

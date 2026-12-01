@@ -39,6 +39,7 @@ import {
 import { CLASS_COLORS } from '../utils/assetColors';
 import { formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
+import { splitCash } from '../core/cash';
 
 const STEP = 5;
 const roundTo = (v, step) => Math.round(v / step) * step;
@@ -64,11 +65,15 @@ const RebalanceScreen = ({ navigation }) => {
   const numbers = useMyNumbers();
   const monthly = numbers.invest || numbers.savings;
 
-  const values = useMemo(() => ({
-    stock: totals.byClass?.stock?.value || 0,
-    crypto: totals.byClass?.crypto?.value || 0,
-    cash: cash.total,
-  }), [totals.byClass, cash.total]);
+  // L'épargne salariale (PEE, PERCOL) est placée en fonds : elle compte avec les actions.
+  const values = useMemo(() => {
+    const { liquid, funds } = splitCash(cash.accounts);
+    return {
+      stock: (totals.byClass?.stock?.value || 0) + funds,
+      crypto: totals.byClass?.crypto?.value || 0,
+      cash: liquid,
+    };
+  }, [totals.byClass, cash.accounts]);
   const current = allocationPct(values);
 
   const [targets, setLocal] = useState(() => (targetsValid(saved) ? saved : initialTargets(current)));

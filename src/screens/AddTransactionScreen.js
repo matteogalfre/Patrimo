@@ -42,7 +42,7 @@ import { createFxConverter } from '../core/fx';
 import { ACCOUNTS, ASSET_TYPES, accountsForType } from '../core/assets';
 import AccountInstitution from '../components/Portfolio/AccountInstitution';
 import { DUST } from '../core/engine';
-import { quantityForAmount } from '../core/plans';
+import { duePlans, quantityForAmount } from '../core/plans';
 import { estimateFees, normalizeRule, tariffOf } from '../core/brokerFees';
 import { looksLikeFund } from '../core/fees';
 import { tariffLabel } from '../constants/brokerTariffs';
@@ -95,7 +95,7 @@ const AddTransactionScreen = ({ navigation, route }) => {
     getHeldQuantity,
   } = usePortfolio();
 
-  const { handlePlan, brokerRules, ttf: ttfEnabled, accountInstitutions } = usePlanning();
+  const { plans, handlePlan, brokerRules, ttf: ttfEnabled, accountInstitutions } = usePlanning();
   const params = route?.params || {};
   const isStacked = route?.name === 'TransactionForm';
   const editingTx = params.transactionId ? transactions.find((x) => x.id === params.transactionId) : null;
@@ -123,6 +123,21 @@ const AddTransactionScreen = ({ navigation, route }) => {
   const priceTouched = useRef(false);
   const qtyTouched = useRef(false);
   const feesTouched = useRef(false);
+  const dateTouched = useRef(!!params.date);
+  // Saisie par quantité ou par montant (« 50 € de CW8 ») : la quantité suit alors le prix.
+  const [qtyMode, setQtyMode] = useState('quantity');
+  const [investInput, setInvestInput] = useState('');
+
+  // L'onglet reste ouvert d'un jour à l'autre : au retour, la date redevient
+  // aujourd'hui si tu ne l'as pas choisie toi-même.
+  useEffect(() => {
+    if (isStacked) return undefined;
+    return navigation.addListener('focus', () => {
+      if (!dateTouched.current && !loadedEdit.current) {
+        setDate((d) => (formatDateKey(d) === formatDateKey(new Date()) ? d : new Date()));
+      }
+    });
+  }, [navigation, isStacked]);
 
   // Pré-remplissage en mode modification (une seule fois).
   const loadedEdit = useRef(false);
@@ -273,8 +288,13 @@ const AddTransactionScreen = ({ navigation, route }) => {
     if (!priceTouched.current && suggestedPrice) setPrice(toInput(roundSuggestion(suggestedPrice), locale));
   }, [suggestedPrice, locale]);
 
-  const qtyNum = parseNum(quantity);
   const priceNum = parseNum(price);
+  const investNum = parseNum(investInput);
+  // Par montant : quantité exacte (fractions), sans l'arrondi d'un achat programmé.
+  const qtyFromAmount = qtyMode === 'amount' && investNum > 0 && priceNum > 0
+    ? Math.floor((investNum / priceNum) * (asset?.assetType === ASSET_TYPES.CRYPTO ? 1e8 : 1e6)) / (asset?.assetType === ASSET_TYPES.CRYPTO ? 1e8 : 1e6)
+    : null;
+  const qtyNum = qtyMode === 'amount' ? qtyFromAmount : parseNum(quantity);
 
   // Achat programmé : la quantité suit le montant prévu (en devise de
   // référence) et le prix, tant que l'utilisateur ne la modifie pas lui-même.
@@ -341,6 +361,9 @@ const AddTransactionScreen = ({ navigation, route }) => {
     setPriceCurrency(null);
     setPrice('');
     priceTouched.current = false;
+    // Un autre actif, un autre barème : les frais se recalculent.
+    setFees('');
+    feesTouched.current = false;
     setErrors({});
   }, []);
 
@@ -357,6 +380,10 @@ const AddTransactionScreen = ({ navigation, route }) => {
     setErrors({});
     setDate(new Date());
     priceTouched.current = false;
+    qtyTouched.current = false;
+    amountTouched.current = false;
+    dateTouched.current = false;
+    setInvestInput('');
   }, []);
 
   const validate = () => {
@@ -417,7 +444,14 @@ const AddTransactionScreen = ({ navigation, route }) => {
         };
         if (editingTx) await updateTransaction(editingTx.id, input);
         else await addTransaction(input);
-        if (params.planId && !editingTx) handlePlan(params.planId);
+        if (params.planId && !editingTx) handlePlan(params.planId, params.planMonth || null);
+        // Un achat saisi d'ici coche aussi l'achat programmé du mois sur le même actif et la même enveloppe.
+        if (!params.planId && !editingTx && mode === 'buy') {
+          // Seulement un achat du mois de l'échéance : un vieil achat ressaisi ne coche rien.
+          const month = formatDateKey(date).slice(0, 7);
+          const plan = duePlans(plans).find((p) => p.assetId === asset.assetId && p.account === account && p.dueMonth === month);
+          if (plan) handlePlan(plan.id, plan.dueMonth);
+        }
       }
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       if (isStacked) {
@@ -638,7 +672,14 @@ const AddTransactionScreen = ({ navigation, route }) => {
 
           <View style={styles.section}>
             <Text style={[styles.label, { color: theme.colors.text }]}>{t('transaction.date')}</Text>
-            <DateField value={date} onChange={setDate} label={t('transaction.date')} />
+            <DateField
+              value={date}
+              onChange={(d) => {
+                dateTouched.current = true;
+                setDate(d);
+              }}
+              label={t('transaction.date')}
+            />
           </View>
 
           {isDividend ? (
@@ -693,7 +734,35 @@ const AddTransactionScreen = ({ navigation, route }) => {
             </>
           ) : (
             <>
-              {renderField('quantity', t('transaction.quantity'), quantity, setQuantity, {
+              <View style={[styles.section, styles.qtyModeRow]}>
+                <SegmentedControl
+                  options={[
+                    { key: 'quantity', label: t('transaction.byQuantity') },
+                    { key: 'amount', label: t('transaction.byAmount') },
+                  ]}
+                  value={qtyMode}
+                  onChange={(m) => {
+                    setQtyMode(m);
+                    setErrors((e) => ({ ...e, quantity: null }));
+                    // Passer au montant garde la quantité déjà calculée, et inversement.
+                    if (m === 'quantity' && qtyFromAmount > 0) setQuantity(toInput(qtyFromAmount, locale));
+                    if (m === 'amount' && parseNum(quantity) > 0 && priceNum > 0) setInvestInput(toInput(Math.round(parseNum(quantity) * priceNum * 100) / 100, locale));
+                  }}
+                  variant="track"
+                  fill
+                />
+              </View>
+              {qtyMode === 'amount'
+                ? renderField('quantity', t('transaction.amountInvested'), investInput, setInvestInput, {
+                  onEdit: () => {
+                    qtyTouched.current = true;
+                  },
+                  suffix: <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{effectiveCurrency}</Text>,
+                  hint: qtyFromAmount > 0
+                    ? t('transaction.amountGives', { quantity: formatQuantity(qtyFromAmount, asset?.assetType, locale) })
+                    : t('transaction.amountHint'),
+                })
+                : renderField('quantity', t('transaction.quantity'), quantity, setQuantity, {
                 onEdit: () => {
                   qtyTouched.current = true;
                 },
@@ -818,7 +887,7 @@ const styles = StyleSheet.create({
   expected: { flexDirection: 'row', gap: 8, borderRadius: 12, padding: 12, marginTop: -6, marginBottom: 16 },
   expectedBody: { flex: 1 },
   expectedText: { fontSize: 13, lineHeight: 19 },
-  expectedUse: { minHeight: 32, justifyContent: 'center', marginTop: 4 },
+  expectedUse: { minHeight: 48, justifyContent: 'center', marginTop: 4 },
   expectedUseText: { fontSize: 14, fontWeight: '700' },
   accountChip: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6 },
   accountBank: { marginTop: 8, marginLeft: 2 },
@@ -828,6 +897,7 @@ const styles = StyleSheet.create({
   back: { minWidth: 44, minHeight: 44, justifyContent: 'center', marginLeft: -10 },
   headerTitle: { fontSize: 22, fontWeight: '700', letterSpacing: -0.3 },
   section: { paddingHorizontal: 20, marginBottom: 18 },
+  qtyModeRow: { marginBottom: 10 },
   cashLink: { flexDirection: 'row', alignItems: 'center', gap: 10, marginHorizontal: 20, marginBottom: 18, paddingHorizontal: 14, minHeight: 48, borderRadius: 12, borderWidth: 1 },
   cashLinkText: { flex: 1, fontSize: 13, fontWeight: '500' },
   label: { fontSize: 14, fontWeight: '600', marginBottom: 8 },
@@ -843,9 +913,9 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: 20, fontWeight: '600', paddingHorizontal: 16, paddingVertical: 14 },
   suffix: { fontSize: 13, fontWeight: '700', paddingHorizontal: 8 },
   currencySwitch: { flexDirection: 'row', gap: 2 },
-  currencyBtn: { minHeight: 36, minWidth: 44, paddingHorizontal: 8, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
+  currencyBtn: { minHeight: 48, minWidth: 44, paddingHorizontal: 8, borderRadius: 8, alignItems: 'center', justifyContent: 'center' },
   currencyText: { fontSize: 13, fontWeight: '700' },
-  maxBtn: { minHeight: 36, paddingHorizontal: 10, justifyContent: 'center' },
+  maxBtn: { minHeight: 48, paddingHorizontal: 10, justifyContent: 'center' },
   maxText: { fontSize: 13, fontWeight: '700' },
   hint: { fontSize: 12, marginTop: 6, lineHeight: 16 },
   error: { fontSize: 12, marginTop: 6, fontWeight: '600' },

@@ -33,7 +33,7 @@ import { useSettings } from '../context/SettingsContext';
 import { usePlanning } from '../context/PlanningContext';
 import Slider from '../components/Slider';
 import { ACCOUNTS } from '../core/assets';
-import { INVESTED_KINDS } from '../core/cash';
+import { splitCash } from '../core/cash';
 import { computeExposure } from '../core/exposure';
 import { brokerageFees, computeFees, effectiveTers } from '../core/fees';
 import { buildPlan, profileTargets, PROFILES, scoreProfile, STOCK_SHARE, visibleQuestions } from '../core/profile';
@@ -219,7 +219,7 @@ const ProfileScreen = ({ navigation, route }) => {
 
   const data = useMemo(() => {
     const crypto = totals.byAccount?.[ACCOUNTS.CRYPTO]?.value || 0;
-    const funds = cash.accounts.filter((a) => INVESTED_KINDS.includes(a.kind)).reduce((s, a) => s + a.value, 0);
+    const { funds } = splitCash(cash.accounts);
     const held = assets.filter((a) => a.isHeld);
     const exp = computeExposure(held, overrides);
     const country = exp.countries.find((c) => c.key !== 'OTHER');
@@ -307,6 +307,14 @@ const ProfileScreen = ({ navigation, route }) => {
               <TouchableOpacity style={[styles.ctaSecondary, { borderColor: theme.colors.border }]} onPress={tryDemo} accessibilityRole="button">
                 <Ionicons name="flask-outline" size={16} color={theme.colors.text} />
                 <Text style={[styles.ctaSecondaryText, { color: theme.colors.text }]}>{t('profile.tryDemo')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.ctaSecondary, { borderColor: theme.colors.border }]}
+                onPress={() => navigation.replace('Settings', { open: 'import' })}
+                accessibilityRole="button"
+              >
+                <Ionicons name="cloud-download-outline" size={16} color={theme.colors.text} />
+                <Text style={[styles.ctaSecondaryText, { color: theme.colors.text }]}>{t('profile.restore')}</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => navigation.goBack()} style={styles.later} accessibilityRole="button">
                 <Text style={[styles.laterText, { color: theme.colors.textSecondary }]}>{t('profile.later')}</Text>

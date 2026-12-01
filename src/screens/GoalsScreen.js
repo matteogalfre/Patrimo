@@ -4,7 +4,7 @@
  * précaution : combien de mois de dépenses les liquidités couvrent.
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -24,10 +24,11 @@ import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
 import { usePlanning } from '../context/PlanningContext';
 import DateField from '../components/Transaction/DateField';
+import { ConfirmModal } from '../components';
 import { useMyNumbers } from '../hooks/useMyNumbers';
 import { averageCashRate, realRate, SCENARIOS } from '../core/projection';
-import { emergencyFund, goalStatus } from '../core/goals';
-import { availableCash } from '../core/cash';
+import { emergencyFund, goalMoney, goalStatus, GOAL_ENVELOPES, sharedSources } from '../core/goals';
+import { availableCash, splitCash } from '../core/cash';
 import { emergencyMonths } from '../core/profile';
 import { formatDate } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
@@ -46,8 +47,8 @@ const inFiveYears = () => {
 const GoalsScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, locale, formatAmount, currencySymbol } = useSettings();
-  const { overview, cash } = usePortfolio();
-  const { goals, addGoal, removeGoal, monthlyExpenses, setMonthlyExpenses, profile } = usePlanning();
+  const { overview, cash, positions } = usePortfolio();
+  const { goals, addGoal, updateGoal, removeGoal, monthlyExpenses, setMonthlyExpenses, profile } = usePlanning();
   const monthly = useMyNumbers().savings || 0;
 
   const [expensesInput, setExpensesInput] = useState(monthlyExpenses ? String(monthlyExpenses) : '');
@@ -56,15 +57,22 @@ const GoalsScreen = ({ navigation }) => {
   const [date, setDate] = useState(inFiveYears());
   const [error, setError] = useState(null);
   const [kind, setKind] = useState(null);
+  // Objectif en cours de modification (null : nouvel objectif) et comptes qu'il compte (vide : tout).
+  const [editingId, setEditingId] = useState(null);
+  const [sources, setSources] = useState([]);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const scrollRef = useRef(null);
 
+  // PEE et PERCOL comptent avec les placements, pas avec les liquidités.
+  const split = useMemo(() => splitCash(cash.accounts), [cash.accounts]);
   const base = useMemo(() => ({
-    invested: Math.max(0, overview.investedValue ?? overview.value - cash.total),
-    cash: cash.total,
+    invested: Math.max(0, overview.investedValue ?? overview.value - cash.total) + split.funds,
+    cash: split.liquid,
     // En euros d'aujourd'hui : la cible garde son pouvoir d'achat.
     cashRate: realRate(averageCashRate(cash.total, cash.yearlyInterest)),
     annualRate: SCENARIOS.median,
     monthly,
-  }), [overview, cash, monthly]);
+  }), [overview, cash, monthly, split]);
 
   // Seul l'argent disponible tout de suite compte ; la cible suit le profil
   // (6 mois pour des revenus irréguliers, plus avec des enfants).
@@ -106,6 +114,16 @@ const GoalsScreen = ({ navigation }) => {
   };
   const suggestionHint = kind ? t(`goals.suggest.${kind}.hint`) : null;
 
+  const resetForm = () => {
+    setName('');
+    setTarget('');
+    setDate(inFiveYears());
+    setError(null);
+    setKind(null);
+    setEditingId(null);
+    setSources([]);
+  };
+
   const submitGoal = () => {
     const amount = parseNum(target);
     if (!name.trim() || !(amount > 0)) {
@@ -113,14 +131,39 @@ const GoalsScreen = ({ navigation }) => {
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
       return;
     }
-    addGoal({ name: name.trim(), target: amount, date: date.toISOString(), ...(kind ? { kind } : {}) });
+    const fields = { name: name.trim(), target: amount, date: date.toISOString(), sources, ...(kind ? { kind } : {}) };
+    if (editingId) updateGoal(editingId, fields);
+    else addGoal(fields);
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-    setName('');
-    setTarget('');
-    setDate(inFiveYears());
-    setError(null);
-    setKind(null);
+    resetForm();
   };
+
+  // Toucher un objectif l'ouvre dans le formulaire, en bas de l'écran.
+  const editGoal = (goal) => {
+    Haptics.selectionAsync();
+    setEditingId(goal.id);
+    setName(goal.name);
+    setTarget(String(goal.target));
+    setDate(new Date(goal.date));
+    setKind(goal.kind || null);
+    setSources(goal.sources || []);
+    setError(null);
+    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50);
+  };
+
+  // Comptes qu'un objectif peut compter : les enveloppes détenues, puis chaque compte.
+  const sourceOptions = useMemo(() => [
+    ...GOAL_ENVELOPES
+      .filter((acc) => positions.some((p) => p.isHeld && p.account === acc))
+      .map((acc) => ({ key: `acc:${acc}`, label: t(`accounts.short.${acc}`) })),
+    ...cash.accounts.map((a) => ({ key: `cash:${a.id}`, label: a.name })),
+  ], [positions, cash.accounts, t]);
+  const toggleSource = (key) => {
+    Haptics.selectionAsync();
+    setSources((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+  };
+  const shared = useMemo(() => new Set(sharedSources(goals)), [goals]);
+  const labelOf = (key) => sourceOptions.find((o) => o.key === key)?.label || null;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]} edges={['top']}>
@@ -132,7 +175,7 @@ const GoalsScreen = ({ navigation }) => {
           <Text style={[styles.title, { color: theme.colors.text }]}>{t('goals.title')}</Text>
         </View>
 
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+        <ScrollView ref={scrollRef} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
           {/* Épargne de précaution */}
           <View style={cardStyle}>
             <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('goals.fund.title')}</Text>
@@ -203,19 +246,15 @@ const GoalsScreen = ({ navigation }) => {
 
           {/* Objectifs */}
           {goals.map((goal) => {
-            const s = goalStatus({ goal, base });
+            const money = goalMoney(goal, { positions, cashAccounts: cash.accounts, fallback: { invested: base.invested, cash: base.cash } });
+            const s = goalStatus({ goal, base: { ...base, ...money } });
+            const counted = (goal.sources || []).map(labelOf).filter(Boolean);
+            const overlap = (goal.sources || []).filter((src) => shared.has(src)).map(labelOf).filter(Boolean);
             return (
-              <View key={goal.id} style={cardStyle}>
+              <TouchableOpacity key={goal.id} style={cardStyle} onPress={() => editGoal(goal)} activeOpacity={0.7} accessibilityRole="button" accessibilityHint={t('goals.editHint')}>
                 <View style={styles.goalHead}>
                   <Text style={[styles.cardTitle, styles.flex, { color: theme.colors.text }]} numberOfLines={1}>{goal.name}</Text>
-                  <TouchableOpacity
-                    onPress={() => removeGoal(goal.id)}
-                    style={styles.trash}
-                    accessibilityRole="button"
-                    accessibilityLabel={t('common.delete')}
-                  >
-                    <Ionicons name="trash-outline" size={18} color={theme.colors.textTertiary} />
-                  </TouchableOpacity>
+                  <Ionicons name="create-outline" size={18} color={theme.colors.textTertiary} />
                 </View>
                 <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
                   {t('goals.targetLine', { amount: formatAmount(goal.target, { decimals: 0 }), date: formatDate(goal.date, { locale }) })}
@@ -233,14 +272,20 @@ const GoalsScreen = ({ navigation }) => {
                       ? t('goals.onTrack', { amount: formatAmount(s.projected, { decimals: 0 }) })
                       : t('goals.behind', { amount: formatAmount(s.neededMonthly, { decimals: 0 }), current: formatAmount(monthly, { decimals: 0 }) })}
                 </Text>
-              </View>
+                <Text style={[styles.counted, { color: theme.colors.textTertiary }]}>
+                  {counted.length ? t('goals.countedFrom', { list: counted.join(', ') }) : t('goals.countedAll')}
+                </Text>
+                {overlap.length > 0 && (
+                  <Text style={[styles.counted, { color: theme.colors.warning }]}>{t('goals.overlap', { list: overlap.join(', ') })}</Text>
+                )}
+              </TouchableOpacity>
             );
           })}
 
           {/* Nouvel objectif */}
           <View style={cardStyle}>
-            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('goals.newTitle')}</Text>
-            {suggestions.length > 0 && (
+            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{editingId ? t('goals.editTitle') : t('goals.newTitle')}</Text>
+            {!editingId && suggestions.length > 0 && (
               <>
                 <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>{t('goals.suggest.intro')}</Text>
                 <View style={styles.suggestions}>
@@ -293,10 +338,43 @@ const GoalsScreen = ({ navigation }) => {
             )}
             <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.date')}</Text>
             <DateField value={date} onChange={setDate} label={t('goals.date')} allowFuture />
+            {sourceOptions.length > 0 && (
+              <>
+                <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.sources')}</Text>
+                <Text style={[styles.counted, { color: theme.colors.textTertiary }]}>{t('goals.sourcesHint')}</Text>
+                <View style={styles.suggestions}>
+                  {sourceOptions.map((o) => {
+                    const on = sources.includes(o.key);
+                    return (
+                      <TouchableOpacity
+                        key={o.key}
+                        onPress={() => toggleSource(o.key)}
+                        style={[styles.suggestion, { borderColor: on ? theme.colors.primary : theme.colors.border, backgroundColor: on ? theme.colors.primaryMuted : theme.colors.background }]}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: on }}
+                      >
+                        {on && <Ionicons name="checkmark" size={15} color={theme.colors.primary} />}
+                        <Text style={[styles.suggestionText, { color: theme.colors.text }]}>{o.label}</Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </>
+            )}
             {!!error && <Text style={[styles.error, { color: theme.colors.error }]}>{error}</Text>}
             <TouchableOpacity style={[styles.button, { backgroundColor: theme.colors.primary }]} onPress={submitGoal} accessibilityRole="button">
-              <Text style={[styles.buttonText, { color: theme.colors.onPrimary }]}>{t('goals.add')}</Text>
+              <Text style={[styles.buttonText, { color: theme.colors.onPrimary }]}>{editingId ? t('common.save') : t('goals.add')}</Text>
             </TouchableOpacity>
+            {!!editingId && (
+              <View style={styles.editActions}>
+                <TouchableOpacity onPress={() => setConfirmDelete(true)} style={styles.editAction} accessibilityRole="button">
+                  <Text style={[styles.linkText, { color: theme.colors.error }]}>{t('common.delete')}</Text>
+                </TouchableOpacity>
+                <TouchableOpacity onPress={resetForm} style={styles.editAction} accessibilityRole="button">
+                  <Text style={[styles.linkText, { color: theme.colors.textSecondary }]}>{t('common.cancel')}</Text>
+                </TouchableOpacity>
+              </View>
+            )}
           </View>
 
           <Text style={[styles.note, { color: theme.colors.textTertiary }]}>
@@ -304,6 +382,19 @@ const GoalsScreen = ({ navigation }) => {
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>
+      <ConfirmModal
+        visible={confirmDelete}
+        title={t('goals.deleteTitle', { name })}
+        message={t('goals.deleteMsg')}
+        confirmText={t('common.delete')}
+        destructive
+        onClose={() => setConfirmDelete(false)}
+        onConfirm={() => {
+          setConfirmDelete(false);
+          if (editingId) removeGoal(editingId);
+          resetForm();
+        }}
+      />
     </SafeAreaView>
   );
 };
@@ -339,8 +430,9 @@ const styles = StyleSheet.create({
   counted: { fontSize: 11, lineHeight: 15, marginTop: 8 },
   link: { minHeight: 40, justifyContent: 'center' },
   linkText: { fontSize: 14, fontWeight: '600' },
+  editActions: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
+  editAction: { minHeight: 48, justifyContent: 'center', paddingHorizontal: 4 },
   goalHead: { flexDirection: 'row', alignItems: 'center' },
-  trash: { minWidth: 40, minHeight: 40, alignItems: 'flex-end', justifyContent: 'center' },
   progress: { fontSize: 13, fontWeight: '600', marginTop: 6 },
   error: { fontSize: 12, fontWeight: '600', marginTop: 8 },
   button: { minHeight: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 16 },

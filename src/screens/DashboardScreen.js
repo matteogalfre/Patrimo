@@ -38,6 +38,8 @@ import SegmentedControl from '../components/SegmentedControl';
 import PeaCard from '../components/PeaCard';
 import DuePlansCard from '../components/Dashboard/DuePlansCard';
 import DueDividendsCard from '../components/Dashboard/DueDividendsCard';
+import RecentBuysCard from '../components/Dashboard/RecentBuysCard';
+import FirstStepsCard from '../components/Dashboard/FirstStepsCard';
 import YearlyPerformanceCard from '../components/Dashboard/YearlyPerformanceCard';
 import { annualizedReturn } from '../core/performance';
 import { averageCashRate } from '../core/projection';
@@ -355,6 +357,9 @@ const DashboardScreen = ({ navigation }) => {
           </View>
         )}
 
+        {/* Patrimoine vide : les premières saisies, ou la restauration d'une sauvegarde. */}
+        {!hasAnything && !demo && <FirstStepsCard navigation={navigation} />}
+
         {/* Les plans sont les tiens : rien à rappeler sur l'exemple. */}
         {!demo && <DuePlansCard navigation={navigation} />}
         <DueDividendsCard navigation={navigation} />
@@ -423,6 +428,7 @@ const DashboardScreen = ({ navigation }) => {
               <View style={[styles.legendLine, { backgroundColor: theme.colors.primary }]} />
               <Text style={[styles.legendText, { color: theme.colors.textTertiary }]}>{t('dashboard.legendValue')}</Text>
               <TouchableOpacity
+                hitSlop={10}
                 onPress={() => {
                   Haptics.selectionAsync();
                   setShowInvested((v) => !v);
@@ -532,6 +538,9 @@ const DashboardScreen = ({ navigation }) => {
             </ScrollView>
           </View>
         )}
+
+        {/* Derniers achats : quoi, quand, combien */}
+        {!isCash && <RecentBuysCard navigation={navigation} account={account} />}
 
         {/* Liquidités, dans leur propre vue */}
         {isCash && (
@@ -661,16 +670,6 @@ const DashboardScreen = ({ navigation }) => {
           </TouchableOpacity>
         )}
 
-        {!hasAnything && (
-          <TouchableOpacity
-            style={[styles.cta, { backgroundColor: theme.colors.primary }]}
-            onPress={() => navigation.navigate('Add')}
-            accessibilityRole="button"
-          >
-            <Ionicons name="add" size={20} color={theme.colors.onPrimary} />
-            <Text style={[styles.ctaText, { color: theme.colors.onPrimary }]}>{t('portfolio.addFirst')}</Text>
-          </TouchableOpacity>
-        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -729,8 +728,6 @@ const styles = StyleSheet.create({
   strong: { fontWeight: '700' },
   breakdownTotal: { borderTopWidth: 1, marginTop: 6, paddingTop: 10 },
   footnote: { fontSize: 12, marginTop: 8, lineHeight: 16 },
-  cta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, marginHorizontal: 16, minHeight: 52, borderRadius: 14 },
-  ctaText: { fontSize: 15, fontWeight: '700' },
   skeletonTitle: { width: 160, height: 28, borderRadius: 8, marginVertical: 8 },
 });
 

@@ -34,7 +34,7 @@ const parseAmount = (v) => {
 const BudgetScreen = ({ navigation }) => {
   const theme = useTheme();
   const { width } = useWindowDimensions();
-  const { t, formatAmount } = useSettings();
+  const { t, formatAmount, currencySymbol } = useSettings();
   const { budget: saved, setBudget, profile, plans } = usePlanning();
 
   // Premier passage : un budget d'exemple tiré du profil et des achats programmés.
@@ -53,12 +53,22 @@ const BudgetScreen = ({ navigation }) => {
   // pour tes vraies dépenses dans les autres écrans.
   const timer = useRef(null);
   const touched = useRef(!!saved);
+  // Dernière version pas encore enregistrée : écrite aussi si on quitte
+  // l'écran avant la fin du délai, sinon la dernière frappe serait perdue.
+  const pending = useRef(null);
   useEffect(() => {
-    if (!touched.current) return undefined;
+    if (!touched.current) return;
+    pending.current = budget;
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setBudget(budget), SAVE_DELAY);
-    return () => clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      pending.current = null;
+      setBudget(budget);
+    }, SAVE_DELAY);
   }, [budget, setBudget]);
+  useEffect(() => () => {
+    clearTimeout(timer.current);
+    if (pending.current) setBudget(pending.current);
+  }, [setBudget]);
 
   const totals = useMemo(() => budgetTotals(budget), [budget]);
   // Prévu face au réel : ce que tes opérations disent des 3 derniers mois.
@@ -180,7 +190,7 @@ const BudgetScreen = ({ navigation }) => {
           style={[styles.amountInput, { color: theme.colors.text }]}
           accessibilityLabel={t('budget.amountField', { name: label })}
         />
-        <Text style={[styles.currency, { color: theme.colors.textTertiary }]}>€</Text>
+        <Text style={[styles.currency, { color: theme.colors.textTertiary }]}>{currencySymbol}</Text>
       </View>
       <TouchableOpacity onPress={onRemove} style={styles.trash} accessibilityRole="button" accessibilityLabel={t('common.delete')}>
         <Ionicons name="trash-outline" size={16} color={theme.colors.textTertiary} />
@@ -385,7 +395,7 @@ const BudgetScreen = ({ navigation }) => {
 const styles = StyleSheet.create({
   loanTip: { flexDirection: 'row', gap: 8, borderRadius: 12, padding: 12, marginTop: 12 },
   loanTipBody: { flex: 1 },
-  loanTipBtn: { minHeight: 32, justifyContent: 'center', marginTop: 4 },
+  loanTipBtn: { minHeight: 48, justifyContent: 'center', marginTop: 4 },
   loanTipBtnText: { fontSize: 14, fontWeight: '700' },
   real: { borderTopWidth: StyleSheet.hairlineWidth, marginTop: 14, paddingTop: 12 },
   realHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
@@ -426,7 +436,7 @@ const styles = StyleSheet.create({
   amountBox: { flexDirection: 'row', alignItems: 'center', borderRadius: 10, paddingHorizontal: 10, minWidth: 96 },
   amountInput: { flex: 1, fontSize: 15, fontWeight: '700', textAlign: 'right', paddingVertical: 8, fontVariant: ['tabular-nums'] },
   currency: { fontSize: 14, marginLeft: 4 },
-  trash: { minWidth: 32, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
+  trash: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   add: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingTop: 12, paddingBottom: 2 },
   addText: { fontSize: 14, fontWeight: '600' },
   groupHead: { flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 2 },

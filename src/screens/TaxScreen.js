@@ -30,7 +30,12 @@ const TaxScreen = ({ navigation }) => {
     const current = new Date().getFullYear();
     return list.includes(current) ? list : [current, ...list];
   }, [transactions, dividends]);
-  const [year, setYear] = useState(years[0]);
+  // De janvier à juin, on déclare l'année précédente : c'est elle qu'on ouvre.
+  const [year, setYear] = useState(() => {
+    const now = new Date();
+    const previous = now.getFullYear() - 1;
+    return now.getMonth() < 6 && years.includes(previous) ? previous : years[0];
+  });
   const [exporting, setExporting] = useState(false);
   const [result, setResult] = useState(null);
 

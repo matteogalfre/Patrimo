@@ -23,7 +23,7 @@ import { usePortfolio } from './PortfolioContext';
 import { demoMode, DEMO_PLANNING_KEY } from '../services/storage';
 import { buildDemoPlanning } from '../core/demoData';
 import { syncMonthlyReminders } from '../services/notifications';
-import { markHandled } from '../core/plans';
+import { markHandled, newPlanHandled, planLink, resumeHandled } from '../core/plans';
 import { ruleForInstitution, tariffOf } from '../core/brokerFees';
 import { budgetTotals } from '../core/budget';
 
@@ -137,6 +137,7 @@ export const PlanningProvider = ({ children }) => {
 
   // --- Objectifs et épargne de précaution -----------------------------------
   const addGoal = useCallback((goal) => update((p) => ({ goals: [...p.goals, { ...goal, id: newId('goal') }] })), [update]);
+  const updateGoal = useCallback((id, patch) => update((p) => ({ goals: p.goals.map((g) => (g.id === id ? { ...g, ...patch, id } : g)) })), [update]);
   const removeGoal = useCallback((id) => update((p) => ({ goals: p.goals.filter((g) => g.id !== id) })), [update]);
   const setMonthlyExpenses = useCallback((v) => update({ monthlyExpenses: v > 0 ? v : null }), [update]);
 
@@ -153,11 +154,20 @@ export const PlanningProvider = ({ children }) => {
   }), [update]);
 
   // --- Investissements programmés -------------------------------------------
-  const addPlan = useCallback((plan) => update((p) => ({ plans: [...p.plans, { ...plan, id: newId('plan'), active: true, handled: [] }] })), [update]);
-  const updatePlan = useCallback((id, patch) => update((p) => ({ plans: p.plans.map((x) => (x.id === id ? { ...x, ...patch } : x)) })), [update]);
+  const addPlan = useCallback((plan) => update((p) => ({
+    plans: [...p.plans, { ...plan, id: newId('plan'), active: true, createdAt: new Date().toISOString(), handled: newPlanHandled(plan.day) }],
+  })), [update]);
+  const updatePlan = useCallback((id, patch) => update((p) => ({
+    plans: p.plans.map((x) => {
+      if (x.id !== id) return x;
+      // Réactivé après une pause : pas d'achat « en retard » pour les mois en pause.
+      const resumed = patch.active === true && !x.active;
+      return { ...x, ...patch, ...(resumed ? { handled: resumeHandled({ ...x, ...patch }) } : {}) };
+    }),
+  })), [update]);
   const removePlan = useCallback((id) => update((p) => ({ plans: p.plans.filter((x) => x.id !== id) })), [update]);
   /** Le mois est réglé : opération saisie ou volontairement ignorée. */
-  const handlePlan = useCallback((id) => update((p) => ({ plans: p.plans.map((x) => (x.id === id ? markHandled(x) : x)) })), [update]);
+  const handlePlan = useCallback((id, month = null) => update((p) => ({ plans: p.plans.map((x) => (x.id === id ? markHandled(x, new Date(), month) : x)) })), [update]);
 
   // --- Frais des ETF ---------------------------------------------------------
   const setFee = useCallback((assetId, ter) => update((p) => {
@@ -234,6 +244,8 @@ export const PlanningProvider = ({ children }) => {
         day: p.day,
         title: t('plans.notificationTitle'),
         body: t('plans.notificationBody', { name: p.name || p.symbol }),
+        // Le toucher ouvre l'achat pré-rempli (voir PlanLinkHandler).
+        url: planLink(p.id),
       }));
     }
     if (state.reminders.cash) {
@@ -267,6 +279,7 @@ export const PlanningProvider = ({ children }) => {
     hydrated,
     hasPassword,
     addGoal,
+    updateGoal,
     removeGoal,
     setMonthlyExpenses,
     setTargets,
@@ -290,7 +303,7 @@ export const PlanningProvider = ({ children }) => {
     backupSettings,
     applyImported,
   }), [
-    state, hydrated, hasPassword, addGoal, removeGoal, setMonthlyExpenses, setTargets, setMarketRule,
+    state, hydrated, hasPassword, addGoal, updateGoal, removeGoal, setMonthlyExpenses, setTargets, setMarketRule,
     addPlan, updatePlan, removePlan, handlePlan, setFee, setExposure, dismissDividend, setBrokerRule, setTtf, setAccountInstitution, setReminders,
     setProfile, setBudget, setOnboarded, setBackupPassword, getBackupPassword, backupSettings, applyImported,
   ]);

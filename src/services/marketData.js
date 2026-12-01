@@ -53,10 +53,12 @@ const prettyName = (name) => String(name || '').toLowerCase().split(' ').map((w)
  */
 const searchIsin = async (isin) => {
   const [fromYahoo, fromFigi] = await Promise.all([
-    yahooApi.search(isin).catch(() => []),
+    yahooApi.search(isin).catch(() => Object.assign([], { failed: true })),
     openFigi.listings(isin).catch(() => []),
   ]);
   // Yahoo ajoute parfois une pseudo-cotation au nom de l'ISIN (« FR00….SG »).
+  // Les deux sources muettes : sans doute hors ligne.
+  if (fromYahoo.failed && !fromFigi.length) return Object.assign([], { failed: true });
   const yahoo = fromYahoo.filter((r) => !r.symbol.toUpperCase().startsWith(isin));
   const known = new Set(yahoo.map((r) => r.symbol.toUpperCase()));
   const extra = fromFigi.filter((r) => !known.has(r.symbol)).slice(0, MAX_EXTRA_LISTINGS);
@@ -163,11 +165,14 @@ export const marketData = {
    * @returns {[Promise<object[]>, Promise<object[]>]}
    */
   searchParts(query) {
+    // Une source qui échoue (hors ligne…) renvoie une liste vide marquée
+    // `failed` : l'écran dit « pas de connexion » plutôt que « aucun résultat ».
+    const failed = () => Object.assign([], { failed: true });
     return [
-      searchCrypto(query).catch(() => []),
+      searchCrypto(query).catch(failed),
       (isIsin(query) ? searchIsin(query.trim().toUpperCase()) : yahooApi.search(query))
-        .then((list) => list.map(stockResult))
-        .catch(() => []),
+        .then((list) => (list.failed ? list : list.map(stockResult)))
+        .catch(failed),
     ];
   },
 

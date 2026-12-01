@@ -291,7 +291,8 @@ export const yahooApi = {
         }));
     } catch (err) {
       if (__DEV__) console.warn('[Yahoo] recherche:', err.message);
-      return [];
+      // Liste vide marquée : l'écran distingue « hors ligne » de « aucun résultat ».
+      return Object.assign([], { failed: true });
     }
   },
 };

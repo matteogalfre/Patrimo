@@ -54,6 +54,7 @@ const AssetSearchModal = ({ visible, onClose, onSelect, ownedAssets = [], stocks
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [searching, setSearching] = useState(false);
+  const [offline, setOffline] = useState(false);
   const requestId = useRef(0);
 
   useEffect(() => {
@@ -76,10 +77,13 @@ const AssetSearchModal = ({ visible, onClose, onSelect, ownedAssets = [], stocks
       // Chaque source s'affiche dès qu'elle répond.
       const parts = marketData.searchParts(q);
       const found = [[], []];
+      setOffline(false);
       parts.forEach((p, i) => p.then((list) => {
         if (id !== requestId.current) return;
         found[i] = list;
         setResults(rankResults([...found[0], ...found[1]], q));
+        // Les actions et ETF viennent du réseau : sans lui, on le dit.
+        if (i === 1 && list.failed) setOffline(true);
       }));
       Promise.all(parts).finally(() => {
         if (id === requestId.current) setSearching(false);
@@ -158,7 +162,7 @@ const AssetSearchModal = ({ visible, onClose, onSelect, ownedAssets = [], stocks
     if (searching) return <ActivityIndicator style={styles.spinner} color={theme.colors.primary} />;
     return (
       <Text style={[styles.empty, { color: theme.colors.textSecondary }]}>
-        {t('search.noResults', { query: query.trim() })}
+        {offline ? t('search.offline') : t('search.noResults', { query: query.trim() })}
       </Text>
     );
   };

@@ -3,6 +3,7 @@
  */
 export default {
   common: {
+    next: 'Suivant',
     cancel: 'Annuler',
     confirm: 'Valider',
     delete: 'Supprimer',
@@ -48,6 +49,7 @@ export default {
   },
 
   dashboard: {
+    recentBuys: 'Derniers achats',
     title: 'Mon patrimoine',
     totalValue: 'Valeur totale',
     today: 'aujourd\'hui',
@@ -110,10 +112,11 @@ export default {
   },
 
   search: {
+    offline: 'Pas de connexion : les actions et ETF ne se cherchent qu\'en ligne. Réessaie dans un instant.',
     title: 'Choisir un actif',
     placeholder: 'Nom, ticker ou ISIN (ex. CW8, Air Liquide, BTC)',
     placeholderStocks: 'Nom, ticker ou ISIN',
-    hint: 'Pour Paris, les tickers finissent par .PA (ex. AI.PA).',
+    hint: 'Cherche par nom, ticker ou ISIN. À Paris, les tickers finissent par .PA (ex. AI.PA).',
     owned: 'Tes actifs',
     popular: 'Populaires',
     noResults: 'Aucun résultat pour « {{query}} »',
@@ -126,6 +129,11 @@ export default {
   },
 
   transaction: {
+    amountHint: 'La quantité, fractions comprises, se calcule avec le prix.',
+    amountGives: 'Soit {{quantity}} au prix indiqué',
+    amountInvested: 'Montant investi (hors frais)',
+    byAmount: 'Montant',
+    byQuantity: 'Quantité',
     title: 'Nouvelle opération',
     editTitle: 'Modifier l\'opération',
     modes: {
@@ -225,6 +233,12 @@ export default {
   },
 
   cash: {
+    depositGives: 'Nouveau solde : {{amount}}',
+    depositAmount: 'Montant versé (négatif pour un retrait)',
+    modeDeposit: 'Versement',
+    modeBalance: 'Nouveau solde',
+    ceilingFull: 'Plein : plafond de {{ceiling}} atteint (les intérêts peuvent le dépasser)',
+    ceilingRoom: 'Plafond {{ceiling}} : encore {{room}} de place',
     title: 'Liquidités',
     add: 'Ajouter un livret ou un compte',
     addShort: 'Ajouter',
@@ -275,6 +289,7 @@ export default {
     deleteEntryTitle: 'Supprimer ce solde ?',
     deleteEntryMessage: 'Il disparaîtra de l\'historique et du graphique.',
     errors: {
+      negative: 'Le solde ne peut pas devenir négatif.',
       name: 'Donne un nom au compte.',
       balance: 'Indique le solde.',
       rate: 'Le taux doit être un nombre positif.',
@@ -316,6 +331,7 @@ export default {
   },
 
   income: {
+    projectedRent: '· loyers nets {{rent}}',
     title: 'Revenus passifs',
     summary: '≈ {{amount}} sur les 12 prochains mois',
     projected: 'Projetés sur 12 mois',
@@ -640,6 +656,15 @@ export default {
   },
 
   goals: {
+    deleteMsg: 'L\'objectif disparaît. Ton patrimoine ne change pas.',
+    deleteTitle: 'Supprimer « {{name}} » ?',
+    sourcesHint: 'Rien de coché : tout ton patrimoine. Coche des comptes pour que deux objectifs ne comptent pas le même argent.',
+    sources: 'Argent compté',
+    overlap: 'Aussi compté par un autre objectif : {{list}}',
+    countedAll: 'Compte tout ton patrimoine',
+    countedFrom: 'Compte : {{list}}',
+    editTitle: 'Modifier l\'objectif',
+    editHint: 'Ouvre l\'objectif pour le modifier',
     title: 'Objectifs',
     entrySubtitle: 'Un montant, une date, et le rythme pour y arriver',
     fund: {
@@ -724,6 +749,22 @@ export default {
   },
 
   plans: {
+    late: 'En retard : échéance de {{month}}',
+    deleteMsg: 'Les achats déjà saisis restent. Seuls le rappel et l\'annonce sur l\'accueil disparaissent.',
+    deleteTitle: 'Supprimer ce plan ?',
+    dayLater: 'Jour suivant',
+    dayEarlier: 'Jour précédent',
+    soonTitle: {
+      one: '1 achat programmé bientôt',
+      other: '{{count}} achats programmés bientôt',
+    },
+    soonLine: '{{name}} · {{amount}} · {{date}} ({{when}})',
+    today: 'aujourd\'hui',
+    tomorrow: 'demain',
+    inDays: {
+      one: 'dans 1 jour',
+      other: 'dans {{count}} jours',
+    },
     title: 'Achats programmés',
     entrySubtitle: 'Un montant chaque mois, avec un rappel',
     intro: 'Patrimo ne passe aucun ordre. Le jour prévu, il te le rappelle et pré-remplit l\'opération : tu la valides après ton achat chez le courtier.',
@@ -972,6 +1013,7 @@ export default {
   },
 
   independence: {
+    rentCovers: 'Tes loyers nets ({{rent}} par mois) en couvrent une partie : le capital vise les {{rest}} restants.',
     title: 'Indépendance financière',
     entrySubtitle: 'Quand tes placements pourraient te verser un revenu',
     targetLabel: 'Capital visé pour {{income}} par mois',
@@ -1004,6 +1046,7 @@ export default {
   },
 
   profile: {
+    restore: 'J\'ai une sauvegarde',
     title: 'Mon profil',
     entrySubtitle: '2 minutes pour un plan sur mesure',
     entryDone: 'Profil {{name}} · ton plan d\'action',
@@ -1465,6 +1508,15 @@ export default {
   },
 
   loans: {
+    adjustKeepDuration: 'La même durée (la mensualité baisse)',
+    adjustKeepPayment: 'La même mensualité (le crédit finit plus tôt)',
+    adjustKeepTitle: 'Qu\'as-tu gardé ?',
+    adjustError: 'Saisis un montant positif ou nul.',
+    adjustRemaining: 'Capital restant dû',
+    adjustMessage: 'Le capital restant dû aujourd\'hui, tel que l\'indique ta banque : l\'échéancier repart de là.',
+    adjustTitle: 'Remboursement anticipé',
+    adjustCta: 'J\'ai fait un remboursement anticipé',
+    adjusted: 'Recalé le {{date}} : {{amount}} restant dû',
     newTitle: 'Nouveau crédit',
     formTitle: 'Le crédit',
     editTitle: 'Modifier le crédit',
@@ -1525,6 +1577,7 @@ export default {
   },
 
   property: {
+    yieldNet: 'Rendement net de charges',
     newTitle: 'Nouveau bien',
     formTitle: 'Le bien',
     editTitle: 'Modifier le bien',
@@ -1800,5 +1853,22 @@ export default {
     retry: 'Réessayer',
     syncing: 'Mise à jour des cours…',
     updatedAt: 'Mis à jour à {{time}}',
+  },
+
+  empty: {
+    addSavings: 'Ajouter un livret',
+    addDividend: 'Ajouter un dividende',
+    addBuy: 'Ajouter un achat',
+  },
+
+  firstSteps: {
+    restore: 'J\'ai une sauvegarde à restaurer',
+    buySub: 'Une action, un ETF ou une crypto que tu détiens',
+    buy: 'Un premier achat',
+    cashSub: 'Livret A, LDDS, compte courant : leur solde suffit',
+    cash: 'Un livret ou un compte',
+    accountsSub: 'PEA, compte-titres, crypto : chez qui, et leurs frais',
+    accounts: 'Tes enveloppes et courtiers',
+    title: 'Premiers pas',
   },
 };

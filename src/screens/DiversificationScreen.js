@@ -24,6 +24,7 @@ import { HOLDINGS_AS_OF } from '../constants/indexHoldings';
 import { etfPairs, underlyingCompanies } from '../core/overlap';
 import { OTHERS_COLOR, paletteColor } from '../utils/assetColors';
 import { formatDate, formatPercent } from '../utils/formatters';
+import EmptyState from '../components/EmptyState';
 
 const MAX_SLICES = 8;
 const INSIGHT_ICONS = { warning: 'alert-circle', info: 'information-circle', good: 'checkmark-circle' };
@@ -91,10 +92,11 @@ const DiversificationScreen = ({ navigation }) => {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {exposure.total <= 0 ? (
-          <View style={styles.empty}>
-            <Ionicons name="globe-outline" size={40} color={theme.colors.textTertiary} />
-            <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>{t('diversification.empty')}</Text>
-          </View>
+          <EmptyState
+            icon="globe-outline"
+            text={t('diversification.empty')}
+            actions={[{ label: t('empty.addBuy'), onPress: () => navigation.navigate('TransactionForm') }]}
+          />
         ) : (
           <>
             <SegmentedControl

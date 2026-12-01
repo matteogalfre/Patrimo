@@ -77,3 +77,54 @@ describe('immobilier', () => {
     expect(maxPurchase({ income: 0, rate: 3.8, years: 25 })).toBeNull();
   });
 });
+
+describe('recalage après un vrai remboursement anticipé', () => {
+  // eslint-disable-next-line global-require
+  const { loanStatus: status, normalizeLoan: norm, paymentsMade: made } = require('../loans');
+  const base = norm({ name: 'Maison', amount: 200000, rate: 3, months: 240, startDate: '2024-01-05T12:00:00Z' });
+
+  test('mensualité gardée : même mensualité, fin plus tôt, capital recalé', () => {
+    const before = status(base, new Date('2026-06-10T12:00:00Z'));
+    const loan = { ...base, adjustment: { date: '2026-06-10T12:00:00Z', remaining: 100000, keep: 'payment' } };
+    const after = status(loan, new Date('2026-06-20T12:00:00Z'));
+    expect(after.remaining).toBeCloseTo(100000, -1);
+    expect(after.payment).toBeCloseTo(before.payment, 2);
+    expect(new Date(after.endDate) < new Date(before.endDate)).toBe(true);
+    const later = status(loan, new Date('2027-06-20T12:00:00Z'));
+    expect(later.remaining).toBeLessThan(100000);
+  });
+
+  test('durée gardée : la mensualité baisse, même fin', () => {
+    const before = status(base, new Date('2026-06-10T12:00:00Z'));
+    const loan = { ...base, adjustment: { date: '2026-06-10T12:00:00Z', remaining: 100000, keep: 'duration' } };
+    const after = status(loan, new Date('2026-06-20T12:00:00Z'));
+    expect(after.payment).toBeLessThan(before.payment);
+    expect(after.endDate.slice(0, 7)).toBe(before.endDate.slice(0, 7));
+  });
+
+  test('tout remboursé : crédit terminé', () => {
+    const loan = { ...base, adjustment: { date: '2026-06-10T12:00:00Z', remaining: 0, keep: 'payment' } };
+    const s = status(loan, new Date('2026-07-01T12:00:00Z'));
+    expect(s.done).toBe(true);
+    expect(s.remaining).toBe(0);
+  });
+
+  test('le recalage survit à la normalisation', () => {
+    const n = norm({ ...base, adjustment: { date: '2026-06-10', remaining: '100000', keep: 'duration' } });
+    expect(n.adjustment).toEqual({ date: new Date('2026-06-10').toISOString(), remaining: 100000, keep: 'duration' });
+  });
+
+  test('échéance le 31 comptée le dernier jour de février', () => {
+    const l = norm({ name: 'x', amount: 1000, rate: 0, months: 12, startDate: new Date(2027, 0, 31, 12).toISOString() });
+    expect(made(l, new Date(2027, 1, 28, 18))).toBe(2);
+  });
+});
+
+test('recalage d’un crédit au 31 : échéance suivante en fin de mois', () => {
+  // eslint-disable-next-line global-require
+  const { loanStatus: status, normalizeLoan: norm } = require('../loans');
+  const l = norm({ name: 'x', amount: 12000, rate: 0, months: 12, startDate: new Date(2027, 0, 31, 12).toISOString() });
+  const adj = { ...l, adjustment: { date: new Date(2027, 1, 1, 12).toISOString(), remaining: 6000, keep: 'duration' } };
+  // 1 échéance payée (31 janvier) ; la suivante tombe le 28 février, pas le 3 mars.
+  expect(status(adj, new Date(2027, 1, 28, 18)).paid).toBe(2);
+});

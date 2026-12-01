@@ -3,6 +3,7 @@
  */
 export default {
   common: {
+    next: 'Weiter',
     cancel: 'Abbrechen',
     confirm: 'Bestätigen',
     delete: 'Löschen',
@@ -48,6 +49,7 @@ export default {
   },
 
   dashboard: {
+    recentBuys: 'Letzte Käufe',
     title: 'Mein Vermögen',
     totalValue: 'Gesamtwert',
     today: 'heute',
@@ -110,10 +112,11 @@ export default {
   },
 
   search: {
+    offline: 'Keine Verbindung: Aktien und ETFs lassen sich nur online suchen. Versuch es gleich noch einmal.',
     title: 'Anlage wählen',
     placeholder: 'Name, Ticker oder ISIN (z. B. CW8, Air Liquide, BTC)',
     placeholderStocks: 'Name, Ticker oder ISIN',
-    hint: 'Für Paris enden die Ticker auf .PA (z. B. AI.PA).',
+    hint: 'Suche nach Name, Ticker oder ISIN. In Paris enden Ticker auf .PA (z. B. AI.PA).',
     owned: 'Deine Anlagen',
     popular: 'Beliebt',
     noResults: 'Keine Ergebnisse für „{{query}}“',
@@ -126,6 +129,11 @@ export default {
   },
 
   transaction: {
+    amountHint: 'Die Menge, mit Bruchteilen, ergibt sich aus dem Preis.',
+    amountGives: 'Also {{quantity}} zum angegebenen Preis',
+    amountInvested: 'Angelegter Betrag (ohne Gebühren)',
+    byAmount: 'Betrag',
+    byQuantity: 'Menge',
     title: 'Neue Transaktion',
     editTitle: 'Transaktion bearbeiten',
     modes: {
@@ -225,6 +233,12 @@ export default {
   },
 
   cash: {
+    depositGives: 'Neuer Saldo: {{amount}}',
+    depositAmount: 'Eingezahlter Betrag (negativ für eine Abhebung)',
+    modeDeposit: 'Einzahlung',
+    modeBalance: 'Neuer Saldo',
+    ceilingFull: 'Voll: Obergrenze von {{ceiling}} erreicht (Zinsen dürfen sie überschreiten)',
+    ceilingRoom: 'Obergrenze {{ceiling}}: noch {{room}} frei',
     title: 'Liquidität',
     add: 'Spar- oder Bankkonto hinzufügen',
     addShort: 'Hinzufügen',
@@ -275,6 +289,7 @@ export default {
     deleteEntryTitle: 'Diesen Kontostand löschen?',
     deleteEntryMessage: 'Er verschwindet aus dem Verlauf und aus dem Diagramm.',
     errors: {
+      negative: 'Der Saldo kann nicht negativ werden.',
       name: 'Gib dem Konto einen Namen.',
       balance: 'Gib den Kontostand ein.',
       rate: 'Der Zinssatz muss eine positive Zahl sein.',
@@ -316,6 +331,7 @@ export default {
   },
 
   income: {
+    projectedRent: '· Nettomieten {{rent}}',
     title: 'Passives Einkommen',
     summary: '≈ {{amount}} in den nächsten 12 Monaten',
     projected: 'Prognose für 12 Monate',
@@ -640,6 +656,15 @@ export default {
   },
 
   goals: {
+    deleteMsg: 'Das Ziel verschwindet. Dein Vermögen bleibt gleich.',
+    deleteTitle: '„{{name}}“ löschen?',
+    sourcesHint: 'Nichts angehakt: dein ganzes Vermögen. Hake Konten an, damit zwei Ziele nicht dasselbe Geld zählen.',
+    sources: 'Gezähltes Geld',
+    overlap: 'Auch von einem anderen Ziel gezählt: {{list}}',
+    countedAll: 'Zählt dein ganzes Vermögen',
+    countedFrom: 'Zählt: {{list}}',
+    editTitle: 'Ziel bearbeiten',
+    editHint: 'Öffnet das Ziel zum Bearbeiten',
     title: 'Ziele',
     entrySubtitle: 'Ein Betrag, ein Datum und das Tempo dorthin',
     fund: {
@@ -724,6 +749,22 @@ export default {
   },
 
   plans: {
+    late: 'Überfällig: Termin im {{month}}',
+    deleteMsg: 'Bereits erfasste Käufe bleiben. Nur die Erinnerung und der Hinweis auf der Startseite verschwinden.',
+    deleteTitle: 'Diesen Plan löschen?',
+    dayLater: 'Späterer Tag',
+    dayEarlier: 'Früherer Tag',
+    soonTitle: {
+      one: '1 geplanter Kauf steht an',
+      other: '{{count}} geplante Käufe stehen an',
+    },
+    soonLine: '{{name}} · {{amount}} · {{date}} ({{when}})',
+    today: 'heute',
+    tomorrow: 'morgen',
+    inDays: {
+      one: 'in 1 Tag',
+      other: 'in {{count}} Tagen',
+    },
     title: 'Sparpläne',
     entrySubtitle: 'Ein fester Betrag jeden Monat, mit Erinnerung',
     intro: 'Patrimo gibt keine Orders auf. Am geplanten Tag erinnert es dich und füllt die Buchung vor: Du bestätigst sie nach dem Kauf bei deinem Broker.',
@@ -972,6 +1013,7 @@ export default {
   },
 
   independence: {
+    rentCovers: 'Deine Nettomieten ({{rent}} pro Monat) decken einen Teil: Das Kapital zielt auf die restlichen {{rest}}.',
     title: 'Finanzielle Unabhängigkeit',
     entrySubtitle: 'Wann deine Anlagen dir ein Einkommen zahlen könnten',
     targetLabel: 'Zielkapital für {{income}} pro Monat',
@@ -1004,6 +1046,7 @@ export default {
   },
 
   profile: {
+    restore: 'Ich habe eine Sicherung',
     title: 'Mein Profil',
     entrySubtitle: '2 Minuten für einen Plan nach Maß',
     entryDone: 'Profil {{name}} · dein Aktionsplan',
@@ -1465,6 +1508,15 @@ export default {
   },
 
   loans: {
+    adjustKeepDuration: 'Dieselbe Laufzeit (die Rate sinkt)',
+    adjustKeepPayment: 'Dieselbe Rate (der Kredit endet früher)',
+    adjustKeepTitle: 'Was hast du beibehalten?',
+    adjustError: 'Gib einen Betrag von null oder mehr ein.',
+    adjustRemaining: 'Restschuld',
+    adjustMessage: 'Die heutige Restschuld laut deiner Bank: Der Tilgungsplan startet von dort neu.',
+    adjustTitle: 'Sondertilgung',
+    adjustCta: 'Ich habe eine Sondertilgung gemacht',
+    adjusted: 'Angepasst am {{date}}: {{amount}} Restschuld',
     newTitle: 'Neuer Kredit',
     formTitle: 'Der Kredit',
     editTitle: 'Kredit bearbeiten',
@@ -1525,6 +1577,7 @@ export default {
   },
 
   property: {
+    yieldNet: 'Rendite nach Nebenkosten',
     newTitle: 'Neue Immobilie',
     formTitle: 'Die Immobilie',
     editTitle: 'Immobilie bearbeiten',
@@ -1800,5 +1853,22 @@ export default {
     retry: 'Erneut versuchen',
     syncing: 'Kurse werden aktualisiert…',
     updatedAt: 'Aktualisiert um {{time}}',
+  },
+
+  empty: {
+    addSavings: 'Sparkonto hinzufügen',
+    addDividend: 'Dividende hinzufügen',
+    addBuy: 'Kauf hinzufügen',
+  },
+
+  firstSteps: {
+    restore: 'Ich habe eine Sicherung zum Wiederherstellen',
+    buySub: 'Eine Aktie, ein ETF oder eine Krypto, die du hältst',
+    buy: 'Ein erster Kauf',
+    cashSub: 'Spar- oder Girokonto: der Saldo genügt',
+    cash: 'Ein Spar- oder Girokonto',
+    accountsSub: 'PEA, Depot, Krypto: bei wem, und ihre Gebühren',
+    accounts: 'Deine Konten und Broker',
+    title: 'Erste Schritte',
   },
 };

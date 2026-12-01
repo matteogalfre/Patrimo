@@ -48,6 +48,7 @@ export const formatDate = (date, options = {}) => {
       minute: '2-digit',
     },
     dateTime: { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' },
+    dayMonth: { weekday: 'short', day: 'numeric', month: 'short' },
   };
 
   if (format === 'iso') return d.toISOString();

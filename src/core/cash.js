@@ -39,6 +39,42 @@ export const INVESTED_KINDS = Object.freeze(['pee', 'percol']);
  */
 export const AVAILABLE_KINDS = Object.freeze(['livretA', 'ldds', 'lep', 'livretJeune', 'cel', 'current', 'other']);
 
+/**
+ * Plafonds des versements sur les livrets réglementés (les intérêts peuvent
+ * les dépasser). En euros, valeurs en vigueur fin 2026.
+ */
+export const SAVINGS_CEILINGS = Object.freeze({
+  livretA: 22950,
+  ldds: 12000,
+  lep: 10000,
+  livretJeune: 1600,
+  cel: 15300,
+  pel: 61200,
+});
+
+/**
+ * Place restante sous le plafond d'un livret, ou null s'il n'en a pas.
+ * @returns {{ceiling: number, room: number, full: boolean}|null}
+ */
+export const ceilingRoom = (kind, balance) => {
+  const ceiling = SAVINGS_CEILINGS[kind];
+  if (!ceiling) return null;
+  const room = Math.max(0, ceiling - Math.max(0, balance || 0));
+  return { ceiling, room, full: room < 1 };
+};
+
+/**
+ * Sépare les liquidités de ce qui est placé en fonds (PEE, PERCOL) : ces
+ * comptes suivent les marchés et comptent avec les actions, pas avec l'argent
+ * qui dort. Une seule règle pour tous les écrans.
+ * @returns {{liquid: number, funds: number}}
+ */
+export const splitCash = (accounts = []) => accounts.reduce((acc, a) => {
+  if (INVESTED_KINDS.includes(a.kind)) acc.funds += a.value || 0;
+  else acc.liquid += a.value || 0;
+  return acc;
+}, { liquid: 0, funds: 0 });
+
 export const availableCash = (accounts = []) => accounts
   .filter((a) => AVAILABLE_KINDS.includes(a.kind))
   .reduce((s, a) => s + (a.value || 0), 0);

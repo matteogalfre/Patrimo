@@ -3,6 +3,7 @@
  */
 export default {
   common: {
+    next: 'Seguinte',
     cancel: 'Cancelar',
     confirm: 'Confirmar',
     delete: 'Eliminar',
@@ -48,6 +49,7 @@ export default {
   },
 
   dashboard: {
+    recentBuys: 'Últimas compras',
     title: 'O meu património',
     totalValue: 'Valor total',
     today: 'hoje',
@@ -110,10 +112,11 @@ export default {
   },
 
   search: {
+    offline: 'Sem ligação: ações e ETF só se pesquisam online. Tenta de novo daqui a pouco.',
     title: 'Escolher um ativo',
     placeholder: 'Nome, ticker ou ISIN (ex.: CW8, Air Liquide, BTC)',
     placeholderStocks: 'Nome, ticker ou ISIN',
-    hint: 'Em Paris, os tickers terminam em .PA (ex.: AI.PA).',
+    hint: 'Pesquisa por nome, ticker ou ISIN. Em Paris, os tickers terminam em .PA (ex. AI.PA).',
     owned: 'Os teus ativos',
     popular: 'Populares',
     noResults: 'Sem resultados para «{{query}}»',
@@ -126,6 +129,11 @@ export default {
   },
 
   transaction: {
+    amountHint: 'A quantidade, com frações, calcula-se a partir do preço.',
+    amountGives: 'Ou seja, {{quantity}} ao preço indicado',
+    amountInvested: 'Montante investido (sem comissões)',
+    byAmount: 'Montante',
+    byQuantity: 'Quantidade',
     title: 'Nova operação',
     editTitle: 'Editar a operação',
     modes: {
@@ -225,6 +233,12 @@ export default {
   },
 
   cash: {
+    depositGives: 'Novo saldo: {{amount}}',
+    depositAmount: 'Montante depositado (negativo para um levantamento)',
+    modeDeposit: 'Depósito',
+    modeBalance: 'Novo saldo',
+    ceilingFull: 'Cheio: limite de {{ceiling}} atingido (os juros podem ultrapassá-lo)',
+    ceilingRoom: 'Limite {{ceiling}}: ainda {{room}} de margem',
     title: 'Liquidez',
     add: 'Adicionar uma conta poupança ou bancária',
     addShort: 'Adicionar',
@@ -275,6 +289,7 @@ export default {
     deleteEntryTitle: 'Eliminar este saldo?',
     deleteEntryMessage: 'Vai desaparecer do histórico e do gráfico.',
     errors: {
+      negative: 'O saldo não pode ficar negativo.',
       name: 'Dá um nome à conta.',
       balance: 'Indica o saldo.',
       rate: 'A taxa tem de ser um número positivo.',
@@ -316,6 +331,7 @@ export default {
   },
 
   income: {
+    projectedRent: '· rendas líquidas {{rent}}',
     title: 'Rendimentos passivos',
     summary: '≈ {{amount}} nos próximos 12 meses',
     projected: 'Previstos a 12 meses',
@@ -640,6 +656,15 @@ export default {
   },
 
   goals: {
+    deleteMsg: 'O objetivo desaparece. O teu património não muda.',
+    deleteTitle: 'Eliminar «{{name}}»?',
+    sourcesHint: 'Nada assinalado: todo o teu património. Assinala contas para que dois objetivos não contem o mesmo dinheiro.',
+    sources: 'Dinheiro contado',
+    overlap: 'Também contado por outro objetivo: {{list}}',
+    countedAll: 'Conta todo o teu património',
+    countedFrom: 'Conta: {{list}}',
+    editTitle: 'Editar objetivo',
+    editHint: 'Abre o objetivo para o editar',
     title: 'Objetivos',
     entrySubtitle: 'Um montante, uma data e o ritmo para lá chegar',
     fund: {
@@ -724,6 +749,22 @@ export default {
   },
 
   plans: {
+    late: 'Em atraso: prestação de {{month}}',
+    deleteMsg: 'As compras já registadas ficam. Só desaparecem o lembrete e o aviso no ecrã inicial.',
+    deleteTitle: 'Eliminar este plano?',
+    dayLater: 'Dia seguinte',
+    dayEarlier: 'Dia anterior',
+    soonTitle: {
+      one: '1 compra programada em breve',
+      other: '{{count}} compras programadas em breve',
+    },
+    soonLine: '{{name}} · {{amount}} · {{date}} ({{when}})',
+    today: 'hoje',
+    tomorrow: 'amanhã',
+    inDays: {
+      one: 'dentro de 1 dia',
+      other: 'dentro de {{count}} dias',
+    },
     title: 'Compras programadas',
     entrySubtitle: 'Um montante todos os meses, com lembrete',
     intro: 'A Patrimo não envia ordens. No dia previsto lembra-te e pré-preenche a operação: confirmas depois de comprar na tua corretora.',
@@ -972,6 +1013,7 @@ export default {
   },
 
   independence: {
+    rentCovers: 'As tuas rendas líquidas ({{rent}} por mês) cobrem uma parte: o capital visa os {{rest}} restantes.',
     title: 'Independência financeira',
     entrySubtitle: 'Quando os teus investimentos te poderiam pagar um rendimento',
     targetLabel: 'Capital alvo para {{income}} por mês',
@@ -1004,6 +1046,7 @@ export default {
   },
 
   profile: {
+    restore: 'Tenho uma cópia de segurança',
     title: 'O meu perfil',
     entrySubtitle: '2 minutos para um plano à medida',
     entryDone: 'Perfil {{name}} · o teu plano de ação',
@@ -1465,6 +1508,15 @@ export default {
   },
 
   loans: {
+    adjustKeepDuration: 'O mesmo prazo (a prestação baixa)',
+    adjustKeepPayment: 'A mesma prestação (o crédito acaba mais cedo)',
+    adjustKeepTitle: 'O que mantiveste?',
+    adjustError: 'Introduz um montante igual ou superior a zero.',
+    adjustRemaining: 'Capital em dívida',
+    adjustMessage: 'O capital em dívida hoje, segundo o teu banco: o plano recomeça daí.',
+    adjustTitle: 'Amortização antecipada',
+    adjustCta: 'Fiz uma amortização antecipada',
+    adjusted: 'Ajustado a {{date}}: {{amount}} em dívida',
     newTitle: 'Novo crédito',
     formTitle: 'O crédito',
     editTitle: 'Editar o crédito',
@@ -1525,6 +1577,7 @@ export default {
   },
 
   property: {
+    yieldNet: 'Rendimento líquido de encargos',
     newTitle: 'Novo imóvel',
     formTitle: 'O imóvel',
     editTitle: 'Editar o imóvel',
@@ -1800,5 +1853,22 @@ export default {
     retry: 'Tentar novamente',
     syncing: 'A atualizar as cotações…',
     updatedAt: 'Atualizado às {{time}}',
+  },
+
+  empty: {
+    addSavings: 'Adicionar uma conta poupança',
+    addDividend: 'Adicionar um dividendo',
+    addBuy: 'Adicionar uma compra',
+  },
+
+  firstSteps: {
+    restore: 'Tenho uma cópia de segurança para restaurar',
+    buySub: 'Uma ação, um ETF ou uma cripto que tenhas',
+    buy: 'Uma primeira compra',
+    cashSub: 'Poupança ou à ordem: basta o saldo',
+    cash: 'Uma conta poupança ou à ordem',
+    accountsSub: 'PEA, conta de títulos, cripto: onde, e as comissões',
+    accounts: 'As tuas contas e corretoras',
+    title: 'Primeiros passos',
   },
 };

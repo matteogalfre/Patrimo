@@ -831,7 +831,7 @@ const styles = StyleSheet.create({
   statValue: { fontSize: 13, fontWeight: '600' },
   totalRow: { borderTopWidth: 1, marginTop: 4, paddingTop: 4 },
   note: { fontSize: 12, marginTop: 6, paddingHorizontal: 4 },
-  addLink: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 36 },
+  addLink: { flexDirection: 'row', alignItems: 'center', gap: 2, minHeight: 48 },
   addLinkText: { fontSize: 13, fontWeight: '700' },
   opRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, paddingLeft: 4, borderBottomWidth: StyleSheet.hairlineWidth, gap: 10 },
   opIcon: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
@@ -839,7 +839,7 @@ const styles = StyleSheet.create({
   opTitle: { fontSize: 14, fontWeight: '600' },
   opSub: { fontSize: 11, marginTop: 2 },
   opTotal: { fontSize: 13, fontWeight: '600' },
-  trash: { minWidth: 36, minHeight: 36, alignItems: 'center', justifyContent: 'center' },
+  trash: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
   deleteAll: {
     flexDirection: 'row',
     alignItems: 'center',

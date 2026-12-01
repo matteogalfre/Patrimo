@@ -321,6 +321,7 @@ const BankConnectionsScreen = ({ navigation, route }) => {
                   <Text style={[styles.meta, { color: theme.colors.warning }]}>{t('banks.orphan')}</Text>
                 </View>
                 <TouchableOpacity
+                  hitSlop={{ top: 5, bottom: 5 }}
                   style={[styles.smallButton, { borderColor: theme.colors.primary }]}
                   onPress={() => { tap(); unassign(link.id, a.id); }}
                   accessibilityRole="button"
@@ -349,6 +350,7 @@ const BankConnectionsScreen = ({ navigation, route }) => {
               </View>
               {a.state !== 'ignored' && a.lastError && (
                 <TouchableOpacity
+                  hitSlop={{ top: 5, bottom: 5 }}
                   style={[styles.smallButton, { borderColor: theme.colors.border }]}
                   onPress={() => { tap(); ignore(link.id, a.id); }}
                   accessibilityRole="button"
@@ -366,6 +368,7 @@ const BankConnectionsScreen = ({ navigation, route }) => {
         <View style={styles.actions}>
           {status === 'pending' && (
             <TouchableOpacity
+              hitSlop={{ top: 5, bottom: 5 }}
               style={[styles.smallButton, { borderColor: theme.colors.primary }]}
               onPress={() => { tap(); run(t('banks.checking'), () => resolveLink(link.id)); }}
               disabled={disabled}
@@ -376,6 +379,7 @@ const BankConnectionsScreen = ({ navigation, route }) => {
           )}
           {(status === 'expiring' || status === 'expired') && (
             <TouchableOpacity
+              hitSlop={{ top: 5, bottom: 5 }}
               style={[styles.smallButton, { backgroundColor: theme.colors.primary, borderColor: theme.colors.primary }]}
               onPress={() => { tap(); run(t('banks.opening', { bank: link.institutionName }), () => renew(link.id, { language })); }}
               disabled={disabled}
@@ -385,6 +389,7 @@ const BankConnectionsScreen = ({ navigation, route }) => {
             </TouchableOpacity>
           )}
           <TouchableOpacity
+            hitSlop={{ top: 5, bottom: 5 }}
             style={[styles.smallButton, { borderColor: theme.colors.border }]}
             onPress={() => { tap(); setConfirm(link); }}
             disabled={!!busy}

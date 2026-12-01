@@ -80,6 +80,7 @@ const SegmentedControl = ({
         const active = o.key === value;
         return (
           <Pressable
+            hitSlop={{ top: 8, bottom: 8 }}
             key={String(o.key)}
             onLayout={(e) => {
               const { x: left, width: w } = e.nativeEvent.layout;

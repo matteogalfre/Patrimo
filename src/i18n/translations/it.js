@@ -3,6 +3,7 @@
  */
 export default {
   common: {
+    next: 'Avanti',
     cancel: 'Annulla',
     confirm: 'Conferma',
     delete: 'Elimina',
@@ -48,6 +49,7 @@ export default {
   },
 
   dashboard: {
+    recentBuys: 'Ultimi acquisti',
     title: 'Il mio patrimonio',
     totalValue: 'Valore totale',
     today: 'oggi',
@@ -110,10 +112,11 @@ export default {
   },
 
   search: {
+    offline: 'Nessuna connessione: azioni ed ETF si cercano solo online. Riprova tra un attimo.',
     title: 'Scegli un asset',
     placeholder: 'Nome, ticker o ISIN (es. CW8, Air Liquide, BTC)',
     placeholderStocks: 'Nome, ticker o ISIN',
-    hint: 'Per Parigi, i ticker finiscono con .PA (es. AI.PA).',
+    hint: 'Cerca per nome, ticker o ISIN. A Parigi i ticker finiscono in .PA (es. AI.PA).',
     owned: 'I tuoi asset',
     popular: 'Popolari',
     noResults: 'Nessun risultato per «{{query}}»',
@@ -126,6 +129,11 @@ export default {
   },
 
   transaction: {
+    amountHint: 'La quantità, frazioni comprese, si calcola dal prezzo.',
+    amountGives: 'Cioè {{quantity}} al prezzo indicato',
+    amountInvested: 'Importo investito (senza commissioni)',
+    byAmount: 'Importo',
+    byQuantity: 'Quantità',
     title: 'Nuova operazione',
     editTitle: 'Modifica operazione',
     modes: {
@@ -225,6 +233,12 @@ export default {
   },
 
   cash: {
+    depositGives: 'Nuovo saldo: {{amount}}',
+    depositAmount: 'Importo versato (negativo per un prelievo)',
+    modeDeposit: 'Versamento',
+    modeBalance: 'Nuovo saldo',
+    ceilingFull: 'Pieno: tetto di {{ceiling}} raggiunto (gli interessi possono superarlo)',
+    ceilingRoom: 'Tetto {{ceiling}}: ancora {{room}} di spazio',
     title: 'Liquidità',
     add: 'Aggiungi un conto di risparmio o bancario',
     addShort: 'Aggiungi',
@@ -275,6 +289,7 @@ export default {
     deleteEntryTitle: 'Eliminare questo saldo?',
     deleteEntryMessage: 'Sparirà dallo storico e dal grafico.',
     errors: {
+      negative: 'Il saldo non può diventare negativo.',
       name: 'Dai un nome al conto.',
       balance: 'Indica il saldo.',
       rate: 'Il tasso deve essere un numero positivo.',
@@ -316,6 +331,7 @@ export default {
   },
 
   income: {
+    projectedRent: '· affitti netti {{rent}}',
     title: 'Rendite passive',
     summary: '≈ {{amount}} nei prossimi 12 mesi',
     projected: 'Previste su 12 mesi',
@@ -640,6 +656,15 @@ export default {
   },
 
   goals: {
+    deleteMsg: 'L\'obiettivo sparisce. Il tuo patrimonio non cambia.',
+    deleteTitle: 'Eliminare «{{name}}»?',
+    sourcesHint: 'Niente selezionato: tutto il patrimonio. Seleziona dei conti perché due obiettivi non contino lo stesso denaro.',
+    sources: 'Denaro contato',
+    overlap: 'Contato anche da un altro obiettivo: {{list}}',
+    countedAll: 'Conta tutto il tuo patrimonio',
+    countedFrom: 'Conta: {{list}}',
+    editTitle: 'Modifica obiettivo',
+    editHint: 'Apre l\'obiettivo per modificarlo',
     title: 'Obiettivi',
     entrySubtitle: 'Un importo, una data e il ritmo per arrivarci',
     fund: {
@@ -724,6 +749,22 @@ export default {
   },
 
   plans: {
+    late: 'In ritardo: scadenza di {{month}}',
+    deleteMsg: 'Gli acquisti già inseriti restano. Spariscono solo il promemoria e l\'avviso nella schermata iniziale.',
+    deleteTitle: 'Eliminare questo piano?',
+    dayLater: 'Giorno successivo',
+    dayEarlier: 'Giorno precedente',
+    soonTitle: {
+      one: '1 acquisto programmato a breve',
+      other: '{{count}} acquisti programmati a breve',
+    },
+    soonLine: '{{name}} · {{amount}} · {{date}} ({{when}})',
+    today: 'oggi',
+    tomorrow: 'domani',
+    inDays: {
+      one: 'tra 1 giorno',
+      other: 'tra {{count}} giorni',
+    },
     title: 'Acquisti programmati',
     entrySubtitle: 'Un importo ogni mese, con un promemoria',
     intro: 'Patrimo non invia ordini. Il giorno previsto te lo ricorda e precompila l\'operazione: la confermi dopo l\'acquisto presso il tuo broker.',
@@ -972,6 +1013,7 @@ export default {
   },
 
   independence: {
+    rentCovers: 'I tuoi affitti netti ({{rent}} al mese) ne coprono una parte: il capitale punta ai {{rest}} restanti.',
     title: 'Indipendenza finanziaria',
     entrySubtitle: 'Quando i tuoi investimenti potrebbero pagarti un reddito',
     targetLabel: 'Capitale obiettivo per {{income}} al mese',
@@ -1004,6 +1046,7 @@ export default {
   },
 
   profile: {
+    restore: 'Ho un backup',
     title: 'Il mio profilo',
     entrySubtitle: '2 minuti per un piano su misura',
     entryDone: 'Profilo {{name}} · il tuo piano d\'azione',
@@ -1465,6 +1508,15 @@ export default {
   },
 
   loans: {
+    adjustKeepDuration: 'La stessa durata (la rata scende)',
+    adjustKeepPayment: 'La stessa rata (il prestito finisce prima)',
+    adjustKeepTitle: 'Cosa hai mantenuto?',
+    adjustError: 'Inserisci un importo pari o superiore a zero.',
+    adjustRemaining: 'Capitale residuo',
+    adjustMessage: 'Il capitale residuo di oggi, come indicato dalla banca: il piano riparte da lì.',
+    adjustTitle: 'Rimborso anticipato',
+    adjustCta: 'Ho fatto un rimborso anticipato',
+    adjusted: 'Aggiornato il {{date}}: {{amount}} residuo',
     newTitle: 'Nuovo prestito',
     formTitle: 'Il prestito',
     editTitle: 'Modifica il prestito',
@@ -1525,6 +1577,7 @@ export default {
   },
 
   property: {
+    yieldNet: 'Rendimento al netto delle spese',
     newTitle: 'Nuovo immobile',
     formTitle: 'L\'immobile',
     editTitle: 'Modifica l\'immobile',
@@ -1800,5 +1853,22 @@ export default {
     retry: 'Riprova',
     syncing: 'Aggiornamento delle quotazioni…',
     updatedAt: 'Aggiornato alle {{time}}',
+  },
+
+  empty: {
+    addSavings: 'Aggiungi un libretto',
+    addDividend: 'Aggiungi un dividendo',
+    addBuy: 'Aggiungi un acquisto',
+  },
+
+  firstSteps: {
+    restore: 'Ho un backup da ripristinare',
+    buySub: 'Un\'azione, un ETF o una cripto che possiedi',
+    buy: 'Un primo acquisto',
+    cashSub: 'Libretto o conto corrente: basta il saldo',
+    cash: 'Un libretto o un conto',
+    accountsSub: 'PEA, conto titoli, cripto: presso chi, e le commissioni',
+    accounts: 'I tuoi conti e broker',
+    title: 'Primi passi',
   },
 };

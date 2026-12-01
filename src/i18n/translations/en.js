@@ -3,6 +3,7 @@
  */
 export default {
   common: {
+    next: 'Next',
     cancel: 'Cancel',
     confirm: 'Confirm',
     delete: 'Delete',
@@ -48,6 +49,7 @@ export default {
   },
 
   dashboard: {
+    recentBuys: 'Recent purchases',
     title: 'My net worth',
     totalValue: 'Total value',
     today: 'today',
@@ -110,10 +112,11 @@ export default {
   },
 
   search: {
+    offline: 'No connection: stocks and ETFs can only be searched online. Try again in a moment.',
     title: 'Choose an asset',
     placeholder: 'Name, ticker or ISIN (e.g. CW8, Air Liquide, BTC)',
     placeholderStocks: 'Name, ticker or ISIN',
-    hint: 'Paris tickers end with .PA (e.g. AI.PA).',
+    hint: 'Search by name, ticker or ISIN. In Paris, tickers end in .PA (e.g. AI.PA).',
     owned: 'Your assets',
     popular: 'Popular',
     noResults: 'No results for “{{query}}”',
@@ -126,6 +129,11 @@ export default {
   },
 
   transaction: {
+    amountHint: 'The quantity, fractions included, is worked out from the price.',
+    amountGives: 'That is {{quantity}} at the price shown',
+    amountInvested: 'Amount invested (before fees)',
+    byAmount: 'Amount',
+    byQuantity: 'Quantity',
     title: 'New transaction',
     editTitle: 'Edit transaction',
     modes: {
@@ -225,6 +233,12 @@ export default {
   },
 
   cash: {
+    depositGives: 'New balance: {{amount}}',
+    depositAmount: 'Amount paid in (negative for a withdrawal)',
+    modeDeposit: 'Deposit',
+    modeBalance: 'New balance',
+    ceilingFull: 'Full: {{ceiling}} ceiling reached (interest can go above it)',
+    ceilingRoom: 'Ceiling {{ceiling}}: {{room}} of room left',
     title: 'Cash and savings',
     add: 'Add a savings or bank account',
     addShort: 'Add',
@@ -275,6 +289,7 @@ export default {
     deleteEntryTitle: 'Delete this balance?',
     deleteEntryMessage: 'It will be removed from the history and the chart.',
     errors: {
+      negative: 'The balance can\'t go below zero.',
       name: 'Give the account a name.',
       balance: 'Enter the balance.',
       rate: 'The rate must be a positive number.',
@@ -316,6 +331,7 @@ export default {
   },
 
   income: {
+    projectedRent: '· net rent {{rent}}',
     title: 'Passive income',
     summary: '≈ {{amount}} over the next 12 months',
     projected: 'Projected over 12 months',
@@ -640,6 +656,15 @@ export default {
   },
 
   goals: {
+    deleteMsg: 'The goal goes away. Your wealth doesn\'t change.',
+    deleteTitle: 'Delete “{{name}}”?',
+    sourcesHint: 'Nothing ticked: all your wealth. Tick accounts so two goals don\'t count the same money.',
+    sources: 'Money counted',
+    overlap: 'Also counted by another goal: {{list}}',
+    countedAll: 'Counts all your wealth',
+    countedFrom: 'Counts: {{list}}',
+    editTitle: 'Edit goal',
+    editHint: 'Opens the goal to edit it',
     title: 'Goals',
     entrySubtitle: 'An amount, a date, and the pace to get there',
     fund: {
@@ -724,6 +749,22 @@ export default {
   },
 
   plans: {
+    late: 'Overdue: {{month}} instalment',
+    deleteMsg: 'Purchases already entered stay. Only the reminder and the home screen notice go away.',
+    deleteTitle: 'Delete this plan?',
+    dayLater: 'Later day',
+    dayEarlier: 'Earlier day',
+    soonTitle: {
+      one: '1 scheduled purchase coming up',
+      other: '{{count}} scheduled purchases coming up',
+    },
+    soonLine: '{{name}} · {{amount}} · {{date}} ({{when}})',
+    today: 'today',
+    tomorrow: 'tomorrow',
+    inDays: {
+      one: 'in 1 day',
+      other: 'in {{count}} days',
+    },
     title: 'Recurring buys',
     entrySubtitle: 'A fixed amount every month, with a reminder',
     intro: 'Patrimo never places orders. On the planned day it reminds you and prefills the operation: you confirm it after buying at your broker.',
@@ -972,6 +1013,7 @@ export default {
   },
 
   independence: {
+    rentCovers: 'Your net rent ({{rent}} a month) covers part of it: the capital aims at the remaining {{rest}}.',
     title: 'Financial independence',
     entrySubtitle: 'When your investments could pay you an income',
     targetLabel: 'Target capital for {{income}} a month',
@@ -1004,6 +1046,7 @@ export default {
   },
 
   profile: {
+    restore: 'I have a backup',
     title: 'My profile',
     entrySubtitle: '2 minutes for a tailored plan',
     entryDone: '{{name}} profile · your action plan',
@@ -1465,6 +1508,15 @@ export default {
   },
 
   loans: {
+    adjustKeepDuration: 'The same term (the payment goes down)',
+    adjustKeepPayment: 'The same monthly payment (the loan ends sooner)',
+    adjustKeepTitle: 'What did you keep?',
+    adjustError: 'Enter an amount of zero or more.',
+    adjustRemaining: 'Outstanding capital',
+    adjustMessage: 'The outstanding capital today, as your bank shows it: the schedule restarts from there.',
+    adjustTitle: 'Early repayment',
+    adjustCta: 'I made an early repayment',
+    adjusted: 'Adjusted on {{date}}: {{amount}} outstanding',
     newTitle: 'New loan',
     formTitle: 'The loan',
     editTitle: 'Edit the loan',
@@ -1525,6 +1577,7 @@ export default {
   },
 
   property: {
+    yieldNet: 'Yield after charges',
     newTitle: 'New property',
     formTitle: 'The property',
     editTitle: 'Edit the property',
@@ -1800,5 +1853,22 @@ export default {
     retry: 'Retry',
     syncing: 'Updating prices…',
     updatedAt: 'Updated at {{time}}',
+  },
+
+  empty: {
+    addSavings: 'Add a savings account',
+    addDividend: 'Add a dividend',
+    addBuy: 'Add a purchase',
+  },
+
+  firstSteps: {
+    restore: 'I have a backup to restore',
+    buySub: 'A stock, ETF or crypto you hold',
+    buy: 'A first purchase',
+    cashSub: 'Savings or current account: the balance is enough',
+    cash: 'A savings or bank account',
+    accountsSub: 'PEA, brokerage, crypto: where, and their fees',
+    accounts: 'Your accounts and brokers',
+    title: 'First steps',
   },
 };

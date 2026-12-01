@@ -93,3 +93,11 @@ describe('Livret Jeune, épargne salariale', () => {
     expect(make('cel', { openedAt: '2024-03-15' }).openedAt).toBeUndefined();
   });
 });
+
+test('place restante sous le plafond d’un livret', () => {
+  // eslint-disable-next-line global-require
+  const { ceilingRoom } = require('../cash');
+  expect(ceilingRoom('livretA', 20000)).toEqual({ ceiling: 22950, room: 2950, full: false });
+  expect(ceilingRoom('ldds', 12300).full).toBe(true);
+  expect(ceilingRoom('current', 5000)).toBeNull();
+});

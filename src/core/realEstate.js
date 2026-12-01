@@ -77,7 +77,7 @@ export const withEstimate = (p, value, date = new Date()) => {
 
 /**
  * Tes biens et ce qu'il reste à rembourser dessus.
- * @returns {{value: number, debt: number, equity: number, rentMonthly: number, items: object[]}}
+ * @returns {{value: number, debt: number, equity: number, rentMonthly: number, rentNetMonthly: number, items: object[]}}
  *   value : ta part de la valeur ; debt : ta part des crédits liés ; equity : la différence
  */
 export const computeRealEstate = ({ properties = [], loans = [], today = new Date() }) => {
@@ -95,6 +95,10 @@ export const computeRealEstate = ({ properties = [], loans = [], today = new Dat
     debt: items.reduce((s, x) => s + x.debt, 0),
     equity: items.reduce((s, x) => s + x.equity, 0),
     rentMonthly: items.reduce((s, x) => s + (x.rent * x.share) / 100, 0),
+    // Loyers nets de charges des biens loués : un revenu passif comme un autre.
+    rentNetMonthly: items
+      .filter((x) => x.kind === 'rental')
+      .reduce((s, x) => s + (Math.max(0, (x.rent || 0) - (x.charges || 0)) * x.share) / 100, 0),
   };
 };
 

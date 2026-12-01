@@ -95,7 +95,7 @@ export const presentLocalNotification = async ({ title, body }) => {
 
 /**
  * Remplace tous les rappels mensuels de l'app par ceux demandés.
- * @param {Array<{id: string, day: number, title: string, body: string}>} reminders
+ * @param {Array<{id: string, day: number, title: string, body: string, url?: string}>} reminders
  */
 export const syncMonthlyReminders = async (reminders) => {
   try {
@@ -103,7 +103,7 @@ export const syncMonthlyReminders = async (reminders) => {
       if (!PatrimoNotify) return;
       const list = reminders.length && (await ensureNotificationPermission()) ? reminders : [];
       PatrimoNotify.setMonthlyReminders(JSON.stringify(list.map((r) => ({
-        id: `${REMINDER_PREFIX}${r.id}`, day: r.day, hour: 9, minute: 0, title: r.title, body: r.body,
+        id: `${REMINDER_PREFIX}${r.id}`, day: r.day, hour: 9, minute: 0, title: r.title, body: r.body, ...(r.url ? { url: r.url } : {}),
       }))));
       return;
     }

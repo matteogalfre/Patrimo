@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
-import { View, StyleSheet, Platform, TouchableOpacity, Dimensions, AppState } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { View, StyleSheet, Platform, TouchableOpacity, Dimensions, AppState, Linking } from 'react-native';
+import { NavigationContainer, StackActions, useNavigationContainerRef } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import { StatusBar } from 'expo-status-bar';
@@ -13,7 +13,8 @@ import { ThemeProvider, useTheme } from './src/theme/theme';
 import { PortfolioProvider } from './src/context/PortfolioContext';
 import { SettingsProvider, useSettings } from './src/context/SettingsContext';
 import { AlertsProvider } from './src/context/AlertsContext';
-import { PlanningProvider } from './src/context/PlanningContext';
+import { PlanningProvider, usePlanning } from './src/context/PlanningContext';
+import { duePlans, monthKey, planIdFromLink } from './src/core/plans';
 import { BankProvider } from './src/context/BankContext';
 import { DataResetProvider, useDataReset } from './src/context/DataResetContext';
 import { wipeEverything } from './src/services/wipe';
@@ -231,6 +232,34 @@ const AppContent = () => {
     setLockedState(locked);
   }, []);
   const appState = useRef(AppState.currentState);
+
+  // Toucher le rappel d'un achat programmé (patrimo://plan/<id>) ouvre
+  // l'achat pré-rempli, comme le bouton « Saisir » de l'accueil.
+  const navRef = useNavigationContainerRef();
+  const [navReady, setNavReady] = useState(false);
+  const [pendingUrl, setPendingUrl] = useState(null);
+  const { plans, hydrated: planningReady } = usePlanning();
+  useEffect(() => {
+    Linking.getInitialURL().then((url) => url && setPendingUrl(url)).catch(() => {});
+    const sub = Linking.addEventListener('url', ({ url }) => setPendingUrl(url));
+    return () => sub.remove();
+  }, []);
+  useEffect(() => {
+    const id = planIdFromLink(pendingUrl);
+    if (!id || !navReady || !planningReady) return;
+    setPendingUrl(null);
+    const plan = plans.find((p) => p.id === id);
+    if (!plan) return;
+    const due = duePlans([plan])[0];
+    // Un nouveau formulaire, même si un autre est déjà ouvert (il ne relit ses paramètres qu'à l'ouverture).
+    navRef.dispatch(StackActions.push('TransactionForm', {
+      asset: { assetId: plan.assetId, assetType: plan.assetType, symbol: plan.symbol, name: plan.name },
+      account: plan.account,
+      amount: plan.amount,
+      planId: plan.id,
+      planMonth: due?.dueMonth || monthKey(),
+    }));
+  }, [pendingUrl, navReady, planningReady, plans, navRef]);
   const prevPinHash = useRef(pinHash);
   const initialLoadDone = useRef(false);
 
@@ -309,7 +338,7 @@ const AppContent = () => {
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <NavigationContainer theme={navigationTheme}>
+      <NavigationContainer ref={navRef} theme={navigationTheme} onReady={() => setNavReady(true)}>
         <MainNavigator />
       </NavigationContainer>
       <StatusBar style={theme.isDark ? 'light' : 'dark'} />

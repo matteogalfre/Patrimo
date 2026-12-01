@@ -13,7 +13,7 @@ import * as Haptics from 'expo-haptics';
 import { useTheme } from '../theme/theme';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
-import { ConfirmModal } from '../components';
+import { ConfirmModal, InputSheet, OptionSheet } from '../components';
 import DateField from '../components/Transaction/DateField';
 import { earlyRepayment, LOAN_KINDS, loanStatus, monthlyPayment, normalizeLoan } from '../core/loans';
 import { formatDate } from '../utils/formatters';
@@ -49,6 +49,9 @@ const LoanScreen = ({ navigation, route }) => {
   const [extra, setExtra] = useState('');
   const [error, setError] = useState(null);
   const [confirm, setConfirm] = useState(false);
+  // Remboursement anticipé fait : capital restant dû relevé chez la banque, puis ce qui a été gardé.
+  const [adjustInput, setAdjustInput] = useState(false);
+  const [adjustRemaining, setAdjustRemaining] = useState(null);
 
   const draft = useMemo(() => normalizeLoan({
     name: name || 'x', kind, amount: parseNum(amount), rate: parseNum(rate), months: parseNum(months),
@@ -142,7 +145,7 @@ const LoanScreen = ({ navigation, route }) => {
                 <View style={[styles.fill, { width: `${Math.round(status.progress * 100)}%`, backgroundColor: theme.colors.success }]} />
               </View>
               <Text style={[styles.hint, { color: theme.colors.textTertiary }]}>
-                {t('loans.progress', { count: status.paid, pct: Math.round(status.progress * 100), paid: status.paid, total: loan.months })}
+                {t('loans.progress', { count: status.paid, pct: Math.round(status.progress * 100), paid: status.paid, total: status.totalMonths || loan.months })}
               </Text>
               {line(t('loans.monthlyTotal'), formatAmount(status.monthlyTotal))}
               {line(t('loans.end'), formatDate(status.endDate, { locale }))}
@@ -150,6 +153,20 @@ const LoanScreen = ({ navigation, route }) => {
               {line(t('loans.interestLeft'), money(status.interestLeft))}
               {line(t('loans.totalCost'), money(status.totalCost))}
               {loan.share < 100 && <Text style={[styles.hint, { color: theme.colors.textTertiary }]}>{t('loans.shareNote', { pct: loan.share })}</Text>}
+              {loan.adjustment ? (
+                <View style={styles.adjustRow}>
+                  <Text style={[styles.hint, styles.flex, { color: theme.colors.textSecondary }]}>
+                    {t('loans.adjusted', { date: formatDate(loan.adjustment.date, { locale }), amount: money(loan.adjustment.remaining) })}
+                  </Text>
+                  <TouchableOpacity onPress={() => updateLoan(loan.id, { adjustment: null })} style={styles.adjustLink} accessibilityRole="button">
+                    <Text style={[styles.linkText, { color: theme.colors.textSecondary }]}>{t('common.cancel')}</Text>
+                  </TouchableOpacity>
+                </View>
+              ) : !status.done && (
+                <TouchableOpacity onPress={() => setAdjustInput(true)} style={styles.adjustLink} accessibilityRole="button">
+                  <Text style={[styles.linkText, { color: theme.colors.primary }]}>{t('loans.adjustCta')}</Text>
+                </TouchableOpacity>
+              )}
             </View>
           )}
 
@@ -236,6 +253,35 @@ const LoanScreen = ({ navigation, route }) => {
           navigation.goBack();
         }}
       />
+      <InputSheet
+        visible={adjustInput}
+        onClose={() => setAdjustInput(false)}
+        title={t('loans.adjustTitle')}
+        message={t('loans.adjustMessage')}
+        fields={[{ key: 'remaining', label: t('loans.adjustRemaining'), keyboardType: 'decimal-pad', suffix: currencySymbol }]}
+        confirmText={t('common.next')}
+        onSubmit={(v) => {
+          const n = parseNum(v.remaining);
+          if (n === null || Number.isNaN(n) || n < 0) return t('loans.adjustError');
+          setAdjustInput(false);
+          setAdjustRemaining(n);
+          return null;
+        }}
+      />
+      <OptionSheet
+        visible={adjustRemaining !== null}
+        onClose={() => setAdjustRemaining(null)}
+        title={t('loans.adjustKeepTitle')}
+        options={[
+          { key: 'payment', label: t('loans.adjustKeepPayment') },
+          { key: 'duration', label: t('loans.adjustKeepDuration') },
+        ]}
+        value={null}
+        onSelect={(keep) => {
+          updateLoan(loan.id, { adjustment: { date: new Date().toISOString(), remaining: adjustRemaining, keep } });
+          setAdjustRemaining(null);
+        }}
+      />
     </SafeAreaView>
   );
 };
@@ -263,6 +309,10 @@ const styles = StyleSheet.create({
   input: { flex: 1, fontSize: 16, paddingHorizontal: 14, paddingVertical: 12 },
   suffix: { fontSize: 13, fontWeight: '600' },
   hint: { fontSize: 12, lineHeight: 17, marginTop: 6 },
+  adjustRow: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 8 },
+  adjustLink: { minHeight: 48, justifyContent: 'center' },
+  linkText: { fontSize: 14, fontWeight: '600' },
+  flex: { flex: 1 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: { borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 7 },
   chipText: { fontSize: 13, fontWeight: '600' },

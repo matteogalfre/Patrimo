@@ -32,6 +32,7 @@ import { LineChartSkia } from '../components/charts';
 import SegmentedControl from '../components/SegmentedControl';
 import Slider from '../components/Slider';
 import { averageCashRate, projectPortfolio, realRate, SCENARIOS } from '../core/projection';
+import { splitCash } from '../core/cash';
 import { useMyNumbers } from '../hooks/useMyNumbers';
 import { formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
@@ -90,28 +91,30 @@ const ProjectionScreen = ({ navigation }) => {
   const monthly = Math.max(0, Number(normalizeNumber(monthlyInput)) || 0);
   const monthlyCash = Math.max(0, Number(normalizeNumber(keptInput)) || 0);
   const start = Math.max(0, overview.value);
-  const invested = Math.max(0, overview.investedValue ?? overview.value - cash.total);
+  // PEE et PERCOL suivent les marchés : ils comptent avec les placements, pas avec les livrets.
+  const { liquid, funds } = splitCash(cash.accounts);
+  const invested = Math.max(0, overview.investedValue ?? overview.value - cash.total) + funds;
   // Taux affiché : celui des livrets. Taux projeté : après inflation, comme les placements.
-  const cashRate = averageCashRate(cash.total, cash.yearlyInterest);
-  const base = { invested, cash: cash.total, monthly, monthlyCash, years, cashRate: realRate(cashRate) };
+  const cashRate = averageCashRate(liquid, cash.yearlyInterest);
+  const base = { invested, cash: liquid, monthly, monthlyCash, years, cashRate: realRate(cashRate) };
 
   const results = useMemo(() => Object.fromEntries(
     Object.entries(SCENARIOS).map(([key, rate]) => [key, projectPortfolio({ ...base, annualRate: rate })]),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [invested, cash.total, monthly, monthlyCash, years, cashRate]);
+  ), [invested, liquid, monthly, monthlyCash, years, cashRate]);
 
   // Liquidités : sans rien changer, puis avec une part investie, sur leur propre horizon.
   const keep = useMemo(() => Object.fromEntries(
     Object.entries(SCENARIOS).map(([key, rate]) => [key, projectPortfolio({ ...base, years: cashYears, annualRate: rate })]),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [invested, cash.total, monthly, monthlyCash, cashYears, cashRate]);
+  ), [invested, liquid, monthly, monthlyCash, cashYears, cashRate]);
   const allocated = useMemo(() => Object.fromEntries(
     Object.entries(SCENARIOS).map(([key, rate]) => [
       key,
       projectPortfolio({ ...base, years: cashYears, annualRate: rate, share: share / 100, spreadMonths: spread }),
     ]),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  ), [invested, cash.total, monthly, monthlyCash, cashYears, cashRate, share, spread]);
+  ), [invested, liquid, monthly, monthlyCash, cashYears, cashRate, share, spread]);
 
   const current = results[scenario];
   const moved = allocated.median.moved;
@@ -126,7 +129,7 @@ const ProjectionScreen = ({ navigation }) => {
   const cashXLabels = keep.median.points.map((p, i, arr) => (i === 0 || i === arr.length - 1 || (arr.length > 12 && p.year % 5 === 0) ? String(new Date().getFullYear() + p.year) : ''));
   // Garder quelques mois de dépenses : au-delà, le curseur investit l'épargne de précaution.
   const safety = monthlyExpenses > 0 ? monthlyExpenses * SAFETY_MONTHS : 0;
-  const maxSafeShare = cash.total > 0 && safety > 0 ? Math.max(0, Math.floor(((cash.total - safety) / cash.total) * 20) * 5) : null;
+  const maxSafeShare = liquid > 0 && safety > 0 ? Math.max(0, Math.floor(((liquid - safety) / liquid) * 20) * 5) : null;
   // Les trois scénarios sur la même échelle : le choisi en plein, les autres en fin.
   // Sinon chaque courbe remplirait tout le cadre et elles auraient l'air identiques.
   const otherScenarios = Object.keys(SCENARIOS).filter((k) => k !== scenario);
@@ -254,7 +257,7 @@ const ProjectionScreen = ({ navigation }) => {
             />
           </View>
 
-          {cash.total > 0 && (
+          {liquid > 0 && (
             <View style={cardStyle}>
               <TouchableOpacity
                 style={styles.cashHead}
@@ -268,10 +271,10 @@ const ProjectionScreen = ({ navigation }) => {
               <Text style={[styles.sub, styles.cardIntro, { color: theme.colors.textSecondary }]}>
                 {cashRate > 0
                   ? t('projection.cash.intro', {
-                    amount: formatAmount(cash.total, { decimals: 0 }),
+                    amount: formatAmount(liquid, { decimals: 0 }),
                     rate: formatPercent(cashRate, { showSign: false, decimals: 2 }),
                   })
-                  : t('projection.cash.introNoRate', { amount: formatAmount(cash.total, { decimals: 0 }) })}
+                  : t('projection.cash.introNoRate', { amount: formatAmount(liquid, { decimals: 0 }) })}
               </Text>
 
               {/* Un second simulateur, ouvert seulement si on le demande. */}

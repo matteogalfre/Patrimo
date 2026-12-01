@@ -138,13 +138,18 @@ const PropertyScreen = ({ navigation, route }) => {
               {line(t('property.gain'), `${item.gain >= 0 ? '+' : ''}${money(item.gain)}`, item.gain >= 0 ? theme.colors.success : theme.colors.error)}
               {item.debt > 0 && line(t('property.debt'), `−${money(item.debt)}`, theme.colors.error)}
               {item.debt > 0 && line(t('property.equity'), money(item.equity))}
+              {/* Brut : loyers seuls. Net : charges déduites (copropriété, taxe foncière…). */}
               {property.kind === 'rental' && property.rent > 0 && line(
                 t('property.yield'),
+                formatPercent(((property.rent * 12) / (property.purchasePrice + property.fees + property.works)) * 100, { showSign: false, decimals: 1 }),
+              )}
+              {property.kind === 'rental' && property.rent > 0 && property.charges > 0 && line(
+                t('property.yieldNet'),
                 formatPercent((((property.rent - property.charges) * 12) / (property.purchasePrice + property.fees + property.works)) * 100, { showSign: false, decimals: 1 }),
               )}
 
               {field(t('property.newEstimate'), estimate, setEstimate, { suffix: currencySymbol, placeholder: String(Math.round(item.fullValue)), hint: t('property.estimateHint') })}
-              <TouchableOpacity style={[styles.smallButton, { borderColor: theme.colors.primary, opacity: parseNum(estimate) > 0 ? 1 : 0.5 }]} onPress={saveEstimate} disabled={!(parseNum(estimate) > 0)} accessibilityRole="button">
+              <TouchableOpacity style={[styles.smallButton, { borderColor: theme.colors.primary, opacity: parseNum(estimate) > 0 ? 1 : 0.5 }]} onPress={saveEstimate} disabled={!(parseNum(estimate) > 0)} accessibilityRole="button" hitSlop={{ top: 5, bottom: 5 }}>
                 <Text style={[styles.smallText, { color: theme.colors.primary }]}>{t('property.saveEstimate')}</Text>
               </TouchableOpacity>
 

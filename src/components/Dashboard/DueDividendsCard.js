@@ -43,6 +43,7 @@ const DueDividendsCard = ({ navigation }) => {
             <Text style={[styles.skipText, { color: theme.colors.textTertiary }]}>{t('income.due.dismiss')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
+            hitSlop={{ top: 6, bottom: 6 }}
             onPress={() => {
               Haptics.selectionAsync();
               navigation.navigate('TransactionForm', {

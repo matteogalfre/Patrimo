@@ -3,6 +3,7 @@
  */
 export default {
   common: {
+    next: 'Siguiente',
     cancel: 'Cancelar',
     confirm: 'Confirmar',
     delete: 'Eliminar',
@@ -48,6 +49,7 @@ export default {
   },
 
   dashboard: {
+    recentBuys: 'Últimas compras',
     title: 'Mi patrimonio',
     totalValue: 'Valor total',
     today: 'hoy',
@@ -110,10 +112,11 @@ export default {
   },
 
   search: {
+    offline: 'Sin conexión: las acciones y los ETF solo se buscan en línea. Vuelve a intentarlo en un momento.',
     title: 'Elegir un activo',
     placeholder: 'Nombre, ticker o ISIN (p. ej., CW8, Air Liquide, BTC)',
     placeholderStocks: 'Nombre, ticker o ISIN',
-    hint: 'En París, los tickers terminan en .PA (p. ej., AI.PA).',
+    hint: 'Busca por nombre, ticker o ISIN. En París, los tickers terminan en .PA (p. ej. AI.PA).',
     owned: 'Tus activos',
     popular: 'Populares',
     noResults: 'Sin resultados para «{{query}}»',
@@ -126,6 +129,11 @@ export default {
   },
 
   transaction: {
+    amountHint: 'La cantidad, con fracciones, se calcula con el precio.',
+    amountGives: 'Es decir, {{quantity}} al precio indicado',
+    amountInvested: 'Importe invertido (sin comisiones)',
+    byAmount: 'Importe',
+    byQuantity: 'Cantidad',
     title: 'Nueva operación',
     editTitle: 'Editar la operación',
     modes: {
@@ -225,6 +233,12 @@ export default {
   },
 
   cash: {
+    depositGives: 'Nuevo saldo: {{amount}}',
+    depositAmount: 'Importe ingresado (negativo para una retirada)',
+    modeDeposit: 'Ingreso',
+    modeBalance: 'Nuevo saldo',
+    ceilingFull: 'Lleno: límite de {{ceiling}} alcanzado (los intereses pueden superarlo)',
+    ceilingRoom: 'Límite {{ceiling}}: quedan {{room}} de margen',
     title: 'Liquidez',
     add: 'Añadir una cuenta de ahorro o bancaria',
     addShort: 'Añadir',
@@ -275,6 +289,7 @@ export default {
     deleteEntryTitle: '¿Eliminar este saldo?',
     deleteEntryMessage: 'Desaparecerá del histórico y del gráfico.',
     errors: {
+      negative: 'El saldo no puede quedar en negativo.',
       name: 'Ponle un nombre a la cuenta.',
       balance: 'Indica el saldo.',
       rate: 'El tipo debe ser un número positivo.',
@@ -316,6 +331,7 @@ export default {
   },
 
   income: {
+    projectedRent: '· alquileres netos {{rent}}',
     title: 'Ingresos pasivos',
     summary: '≈ {{amount}} en los próximos 12 meses',
     projected: 'Previstos a 12 meses',
@@ -640,6 +656,15 @@ export default {
   },
 
   goals: {
+    deleteMsg: 'El objetivo desaparece. Tu patrimonio no cambia.',
+    deleteTitle: '¿Eliminar «{{name}}»?',
+    sourcesHint: 'Nada marcado: todo tu patrimonio. Marca cuentas para que dos objetivos no cuenten el mismo dinero.',
+    sources: 'Dinero contado',
+    overlap: 'También lo cuenta otro objetivo: {{list}}',
+    countedAll: 'Cuenta todo tu patrimonio',
+    countedFrom: 'Cuenta: {{list}}',
+    editTitle: 'Editar objetivo',
+    editHint: 'Abre el objetivo para editarlo',
     title: 'Objetivos',
     entrySubtitle: 'Un importe, una fecha y el ritmo para llegar',
     fund: {
@@ -724,6 +749,22 @@ export default {
   },
 
   plans: {
+    late: 'Atrasado: vencimiento de {{month}}',
+    deleteMsg: 'Las compras ya registradas se quedan. Solo desaparecen el recordatorio y el aviso de la pantalla de inicio.',
+    deleteTitle: '¿Eliminar este plan?',
+    dayLater: 'Día siguiente',
+    dayEarlier: 'Día anterior',
+    soonTitle: {
+      one: '1 compra programada pronto',
+      other: '{{count}} compras programadas pronto',
+    },
+    soonLine: '{{name}} · {{amount}} · {{date}} ({{when}})',
+    today: 'hoy',
+    tomorrow: 'mañana',
+    inDays: {
+      one: 'en 1 día',
+      other: 'en {{count}} días',
+    },
     title: 'Compras periódicas',
     entrySubtitle: 'Un importe cada mes, con recordatorio',
     intro: 'Patrimo no envía ninguna orden. El día previsto te lo recuerda y rellena la operación: la confirmas tras comprar en tu bróker.',
@@ -972,6 +1013,7 @@ export default {
   },
 
   independence: {
+    rentCovers: 'Tus alquileres netos ({{rent}} al mes) cubren una parte: el capital apunta a los {{rest}} restantes.',
     title: 'Independencia financiera',
     entrySubtitle: 'Cuándo tus inversiones podrían pagarte una renta',
     targetLabel: 'Capital objetivo para {{income}} al mes',
@@ -1004,6 +1046,7 @@ export default {
   },
 
   profile: {
+    restore: 'Tengo una copia de seguridad',
     title: 'Mi perfil',
     entrySubtitle: '2 minutos para un plan a medida',
     entryDone: 'Perfil {{name}} · tu plan de acción',
@@ -1465,6 +1508,15 @@ export default {
   },
 
   loans: {
+    adjustKeepDuration: 'El mismo plazo (la cuota baja)',
+    adjustKeepPayment: 'La misma cuota (el préstamo acaba antes)',
+    adjustKeepTitle: '¿Qué has mantenido?',
+    adjustError: 'Introduce un importe igual o mayor que cero.',
+    adjustRemaining: 'Capital pendiente',
+    adjustMessage: 'El capital pendiente hoy, según tu banco: el calendario se recalcula desde ahí.',
+    adjustTitle: 'Amortización anticipada',
+    adjustCta: 'He hecho una amortización anticipada',
+    adjusted: 'Ajustado el {{date}}: {{amount}} pendiente',
     newTitle: 'Nuevo préstamo',
     formTitle: 'El préstamo',
     editTitle: 'Editar el préstamo',
@@ -1525,6 +1577,7 @@ export default {
   },
 
   property: {
+    yieldNet: 'Rentabilidad neta de gastos',
     newTitle: 'Nuevo inmueble',
     formTitle: 'El inmueble',
     editTitle: 'Editar el inmueble',
@@ -1800,5 +1853,22 @@ export default {
     retry: 'Reintentar',
     syncing: 'Actualizando cotizaciones…',
     updatedAt: 'Actualizado a las {{time}}',
+  },
+
+  empty: {
+    addSavings: 'Añadir una cuenta de ahorro',
+    addDividend: 'Añadir un dividendo',
+    addBuy: 'Añadir una compra',
+  },
+
+  firstSteps: {
+    restore: 'Tengo una copia de seguridad que restaurar',
+    buySub: 'Una acción, un ETF o una cripto que tengas',
+    buy: 'Una primera compra',
+    cashSub: 'Ahorro o corriente: basta con el saldo',
+    cash: 'Una cuenta de ahorro o corriente',
+    accountsSub: 'PEA, cuenta de valores, cripto: dónde y sus comisiones',
+    accounts: 'Tus cuentas y brókers',
+    title: 'Primeros pasos',
   },
 };

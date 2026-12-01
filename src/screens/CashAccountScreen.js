@@ -27,10 +27,11 @@ import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
 import { useBank } from '../context/BankContext';
 import { ConfirmModal, OptionSheet } from '../components';
+import SegmentedControl from '../components/SegmentedControl';
 import DateField from '../components/Transaction/DateField';
 import AssetLogo from '../components/AssetLogo';
 import { CASH_ICONS, InflationCard } from '../components/Portfolio';
-import { ENVELOPE_CASH, INVESTED_KINDS, PICKABLE_KINDS } from '../core/cash';
+import { ceilingRoom, ENVELOPE_CASH, INVESTED_KINDS, PICKABLE_KINDS } from '../core/cash';
 import { usePlanning } from '../context/PlanningContext';
 import { institutionById } from '../core/institutions';
 import { isRegulated, minimumRate, officialRate } from '../core/regulatedRates';
@@ -50,7 +51,7 @@ const KIND_HINTS = ['livretJeune', 'cel', 'pel', 'pee', 'percol', 'peaCash', 'ct
 
 const CashAccountScreen = ({ navigation, route }) => {
   const theme = useTheme();
-  const { t, locale, currency: base, formatAmount } = useSettings();
+  const { t, locale, currency: base, formatAmount, formatPrice } = useSettings();
   const { cash, addCashAccount, updateCashAccount, recordCashBalance, removeCashEntry, deleteCashAccount, demo } = usePortfolio();
   const { links } = useBank();
 
@@ -129,9 +130,15 @@ const CashAccountScreen = ({ navigation, route }) => {
     }
   };
 
+  // Mise à jour : le nouveau solde, ou un versement (négatif pour un retrait) ajouté au solde actuel.
+  const [updateMode, setUpdateMode] = useState('balance');
+  const typed = parseNum(balance);
+  const nextBalance = updateMode === 'deposit' && account && typed !== null && !Number.isNaN(typed) ? account.balance + typed : typed;
+
   const saveBalance = async () => {
-    const amount = parseNum(balance);
+    const amount = nextBalance;
     if (amount === null || Number.isNaN(amount)) return fail({ balance: t('cash.errors.balance') });
+    if (updateMode === 'deposit' && amount < 0) return fail({ balance: t('cash.errors.negative') });
     setSaving(true);
     try {
       await recordCashBalance(account.id, amount, date);
@@ -194,7 +201,7 @@ const CashAccountScreen = ({ navigation, route }) => {
           }}
           placeholder={opts.placeholder}
           placeholderTextColor={theme.colors.textTertiary}
-          keyboardType={opts.numeric ? 'decimal-pad' : 'default'}
+          keyboardType={opts.keyboardType || (opts.numeric ? 'decimal-pad' : 'default')}
           style={[styles.input, { color: theme.colors.text }]}
           accessibilityLabel={label}
         />
@@ -276,6 +283,7 @@ const CashAccountScreen = ({ navigation, route }) => {
           const active = kind === k;
           return (
             <TouchableOpacity
+              hitSlop={{ top: 5, bottom: 5 }}
               key={k}
               onPress={() => pickKind(k)}
               accessibilityRole="radio"
@@ -427,6 +435,17 @@ const CashAccountScreen = ({ navigation, route }) => {
                     {t('cash.accountInterest', { amount: formatAmount(account.yearlyInterest, { decimals: 0 }) })}
                   </Text>
                 )}
+                {(() => {
+                  const c = ceilingRoom(account.kind, account.balance);
+                  if (!c) return null;
+                  return (
+                    <Text style={[styles.hint, { color: c.full ? theme.colors.warning : theme.colors.textSecondary }]}>
+                      {c.full
+                        ? t('cash.ceilingFull', { ceiling: formatAmount(c.ceiling, { decimals: 0, reveal: true }) })
+                        : t('cash.ceilingRoom', { ceiling: formatAmount(c.ceiling, { decimals: 0, reveal: true }), room: formatAmount(c.room, { decimals: 0 }) })}
+                    </Text>
+                  );
+                })()}
               </View>
 
               {syncedBy && (
@@ -444,11 +463,42 @@ const CashAccountScreen = ({ navigation, route }) => {
               {!INVESTED_KINDS.includes(account.kind) && <InflationCard rate={account.rate || 0} value={account.value} />}
 
               <Text style={[styles.section, { color: theme.colors.text }]}>{t('cash.updateTitle')}</Text>
-              {input('balance', t('cash.newBalance'), balance, setBalance, { numeric: true, suffix: account.currency, placeholder: '0' })}
               <View style={styles.field}>
-                <Text style={[styles.label, { color: theme.colors.text }]}>{t('cash.balanceDate')}</Text>
-                <DateField value={date} onChange={setDate} label={t('cash.balanceDate')} />
+                <SegmentedControl
+                  options={[
+                    { key: 'balance', label: t('cash.modeBalance') },
+                    { key: 'deposit', label: t('cash.modeDeposit') },
+                  ]}
+                  value={updateMode}
+                  onChange={(m) => {
+                    setUpdateMode(m);
+                    setBalance('');
+                    // Un versement s'ajoute au solde d'aujourd'hui : la date suit.
+                    if (m === 'deposit') setDate(new Date());
+                  }}
+                  variant="track"
+                  fill
+                />
               </View>
+              {input('balance', updateMode === 'deposit' ? t('cash.depositAmount') : t('cash.newBalance'), balance, setBalance, {
+                numeric: true,
+                // Le pavé « numeric » d'Android a le signe moins, pour un retrait.
+                keyboardType: updateMode === 'deposit' ? 'numeric' : undefined,
+                suffix: account.currency,
+                placeholder: '0',
+                hint: updateMode === 'deposit' && nextBalance !== null && !Number.isNaN(nextBalance)
+                  ? t('cash.depositGives', {
+                    // Dans la devise du compte ; masqué en mode discret comme les autres montants.
+                    amount: account.currency === base ? formatAmount(nextBalance, { decimals: 2 }) : formatPrice(nextBalance, account.currency),
+                  })
+                  : null,
+              })}
+              {updateMode === 'balance' && (
+                <View style={styles.field}>
+                  <Text style={[styles.label, { color: theme.colors.text }]}>{t('cash.balanceDate')}</Text>
+                  <DateField value={date} onChange={setDate} label={t('cash.balanceDate')} />
+                </View>
+              )}
               {primaryButton(t('cash.saveBalance'), saveBalance)}
 
               <Text style={[styles.section, { color: theme.colors.text }]}>{t('cash.history')}</Text>

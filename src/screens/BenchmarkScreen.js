@@ -21,6 +21,7 @@ import { annualizedReturn } from '../core/performance';
 import { rateAt } from '../core/fx';
 import { ACCOUNTS } from '../core/assets';
 import { formatPercent } from '../utils/formatters';
+import EmptyState from '../components/EmptyState';
 
 const DAY = 24 * 60 * 60 * 1000;
 const MAX_POINTS = 90;
@@ -168,10 +169,11 @@ const BenchmarkScreen = ({ navigation }) => {
         <AccountFilter value={account} onChange={setAccount} available={accounts} style={styles.filter} />
 
         {!result ? (
-          <View style={styles.empty}>
-            <Ionicons name="git-compare-outline" size={40} color={theme.colors.textTertiary} />
-            <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>{t('benchmark.empty')}</Text>
-          </View>
+          <EmptyState
+            icon="git-compare-outline"
+            text={t('benchmark.empty')}
+            actions={[{ label: t('empty.addBuy'), onPress: () => navigation.navigate('TransactionForm') }]}
+          />
         ) : loading && !result.shadow ? (
           <View style={styles.empty}><ActivityIndicator color={theme.colors.primary} /></View>
         ) : !result.shadow ? (

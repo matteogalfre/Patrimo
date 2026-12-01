@@ -26,6 +26,7 @@ import { tariffLabel } from '../constants/brokerTariffs';
 import { ACTIVE_FUND_TER, REFERENCE_ETFS } from '../constants/etfBenchmarks';
 import { ACCOUNTS } from '../core/assets';
 import { formatDate, formatPercent } from '../utils/formatters';
+import EmptyState from '../components/EmptyState';
 
 const HIGH_TER = 0.5;
 
@@ -118,10 +119,11 @@ const FeesScreen = ({ navigation, route }) => {
 
       <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
         {empty ? (
-          <View style={styles.empty}>
-            <Ionicons name="receipt-outline" size={40} color={theme.colors.textTertiary} />
-            <Text style={[styles.emptyText, { color: theme.colors.textSecondary }]}>{t('fees.empty')}</Text>
-          </View>
+          <EmptyState
+            icon="receipt-outline"
+            text={t('fees.empty')}
+            actions={[{ label: t('empty.addBuy'), onPress: () => navigation.navigate('TransactionForm') }]}
+          />
         ) : (
           <>
             {/* Bilan */}

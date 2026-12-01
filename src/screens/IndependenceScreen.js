@@ -17,7 +17,7 @@ import SegmentedControl from '../components/SegmentedControl';
 import Slider from '../components/Slider';
 import { useMyNumbers } from '../hooks/useMyNumbers';
 import { ACCOUNTS } from '../core/assets';
-import { INVESTED_KINDS } from '../core/cash';
+import { splitCash } from '../core/cash';
 import { portfolioAssumptions, simulateIndependence, targetCapital, WITHDRAWAL_RATES } from '../core/independence';
 import { formatPercent } from '../utils/formatters';
 
@@ -29,7 +29,7 @@ const IndependenceScreen = ({ navigation }) => {
   const theme = useTheme();
   const { width } = useWindowDimensions();
   const { t, formatAmount } = useSettings();
-  const { overview, totals, cash } = usePortfolio();
+  const { overview, totals, cash, realEstate } = usePortfolio();
   // Garder son train de vie : le revenu visé part de tes dépenses, l'épargne de ton budget.
   const numbers = useMyNumbers();
 
@@ -54,12 +54,15 @@ const IndependenceScreen = ({ navigation }) => {
   const start = Math.max(0, overview.value);
   const crypto = totals.byAccount?.[ACCOUNTS.CRYPTO]?.value || 0;
   // L'épargne salariale est placée en fonds : elle compte avec les actions.
-  const funds = cash.accounts.filter((a) => INVESTED_KINDS.includes(a.kind)).reduce((s, a) => s + a.value, 0);
+  const { funds } = splitCash(cash.accounts);
   const assumptions = useMemo(
     () => portfolioAssumptions({ stock: Math.max(0, totals.value - crypto) + funds, crypto, cash: cash.total - funds }),
     [totals.value, crypto, cash.total, funds],
   );
-  const target = targetCapital(deferredIncome, rate);
+  // Les loyers nets couvrent déjà une partie du revenu visé : le capital n'a à payer que le reste.
+  const rent = realEstate?.rentNetMonthly || 0;
+  const toCover = Math.max(0, deferredIncome - rent);
+  const target = targetCapital(toCover, rate);
 
   const sim = useMemo(
     () => simulateIndependence({ start, monthly: deferredMonthly, target, ...assumptions, years: HORIZON, paths: PATHS }),
@@ -72,7 +75,8 @@ const IndependenceScreen = ({ navigation }) => {
   );
 
   const year = new Date().getFullYear();
-  const progress = target > 0 ? Math.min(1, start / target) : 0;
+  // Objectif nul : les loyers couvrent déjà tout, la jauge est pleine.
+  const progress = target > 0 ? Math.min(1, start / target) : rent > 0 && deferredIncome > 0 ? 1 : 0;
   const shown = Math.min(HORIZON, Math.max(15, (sim.likelyYears ?? HORIZON) + 5));
   // L'échelle suit l'objectif : la ligne verte reste en haut du graphique,
   // les trajectoires qui la dépassent largement sont coupées au plafond.
@@ -104,6 +108,11 @@ const IndependenceScreen = ({ navigation }) => {
         <View style={cardStyle}>
           <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{t('independence.targetLabel', { income: formatAmount(deferredIncome, { decimals: 0 }) })}</Text>
           <Text style={[styles.big, { color: theme.colors.text }]}>{formatAmount(target, { decimals: 0 })}</Text>
+          {rent > 0 && (
+            <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+              {t('independence.rentCovers', { rent: formatAmount(rent, { decimals: 0 }), rest: formatAmount(toCover, { decimals: 0 }) })}
+            </Text>
+          )}
           <View style={[styles.track, { backgroundColor: theme.colors.backgroundSecondary }]}>
             <View style={[styles.fill, { width: `${Math.max(progress > 0 ? 2 : 0, progress * 100)}%`, backgroundColor: theme.colors.primary }]} />
           </View>

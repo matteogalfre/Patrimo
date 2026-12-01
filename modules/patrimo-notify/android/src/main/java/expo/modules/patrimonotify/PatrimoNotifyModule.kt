@@ -7,6 +7,7 @@ import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -36,7 +37,7 @@ class PatrimoNotifyModule : Module() {
       true
     }
 
-    // Remplace tous les rappels mensuels : [{ id, day, hour, minute, title, body }]
+    // Remplace tous les rappels mensuels : [{ id, day, hour, minute, title, body, url? }]
     Function("setMonthlyReminders") { json: String ->
       val context = appContext.reactContext ?: throw IllegalStateException("Contexte Android indisponible")
       Reminders.replace(context, JSONArray(json))
@@ -60,9 +61,11 @@ internal object Notify {
     }
   }
 
-  fun post(context: Context, channel: String, id: Int, title: String, body: String) {
+  /** `url` (patrimo://…) : le toucher ouvre ce lien dans l'app plutôt que l'accueil. */
+  fun post(context: Context, channel: String, id: Int, title: String, body: String, url: String? = null) {
     ensureChannels(context)
-    val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
+    val launch = (if (url.isNullOrEmpty()) context.packageManager.getLaunchIntentForPackage(context.packageName)
+      else Intent(Intent.ACTION_VIEW, Uri.parse(url)).setPackage(context.packageName))
       ?.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
     val open = launch?.let {
       PendingIntent.getActivity(context, id, it, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
@@ -145,7 +148,7 @@ class ReminderReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     val id = intent.getStringExtra("id") ?: return
     val r = Reminders.find(context, id) ?: return
-    Notify.post(context, Notify.REMINDERS, id.hashCode(), r.optString("title"), r.optString("body"))
+    Notify.post(context, Notify.REMINDERS, id.hashCode(), r.optString("title"), r.optString("body"), r.optString("url"))
     Reminders.schedule(context, r)
   }
 }

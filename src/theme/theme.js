@@ -25,7 +25,8 @@ const lightTheme = {
 
     text: '#16171A',
     textSecondary: '#5F6368',
-    textTertiary: '#80858E',
+    // Assez foncé pour les petites indications : 5:1 sur blanc (WCAG AA).
+    textTertiary: '#6B7079',
     textMuted: '#B0B4BA',
 
     success: '#13834E',

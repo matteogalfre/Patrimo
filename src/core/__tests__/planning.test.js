@@ -126,3 +126,37 @@ describe('épargne de précaution : se situer', () => {
     expect(availableCash([{ kind: 'livretA', value: 5000 }, { kind: 'pel', value: 20000 }, { kind: 'pee', value: 8000 }, { kind: 'current', value: 1500 }])).toBe(6500);
   });
 });
+
+describe('argent compté par objectif', () => {
+  // eslint-disable-next-line global-require
+  const { goalMoney, sharedSources } = require('../goals');
+  // eslint-disable-next-line global-require
+  const { splitCash } = require('../cash');
+  const positions = [
+    { account: 'PEA', isHeld: true, value: 10000 },
+    { account: 'CTO', isHeld: true, value: 4000 },
+    { account: 'PEA', isHeld: false, value: 0 },
+  ];
+  const cashAccounts = [
+    { id: 'la', kind: 'livretA', value: 8000 },
+    { id: 'pee', kind: 'pee', value: 3000 },
+  ];
+  const fallback = { invested: 17000, cash: 8000 };
+
+  test('sans source : tout le patrimoine', () => {
+    expect(goalMoney({}, { positions, cashAccounts, fallback })).toBe(fallback);
+  });
+
+  test('avec sources : seulement les enveloppes et comptes choisis, PEE avec les placements', () => {
+    expect(goalMoney({ sources: ['acc:PEA', 'cash:la'] }, { positions, cashAccounts, fallback })).toEqual({ invested: 10000, cash: 8000 });
+    expect(goalMoney({ sources: ['cash:pee'] }, { positions, cashAccounts, fallback })).toEqual({ invested: 3000, cash: 0 });
+  });
+
+  test('sources partagées entre objectifs', () => {
+    expect(sharedSources([{ sources: ['acc:PEA', 'cash:la'] }, { sources: ['cash:la'] }, {}])).toEqual(['cash:la']);
+  });
+
+  test('épargne salariale séparée des liquidités', () => {
+    expect(splitCash(cashAccounts)).toEqual({ liquid: 8000, funds: 3000 });
+  });
+});

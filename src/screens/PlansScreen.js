@@ -24,6 +24,7 @@ import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
 import { usePlanning } from '../context/PlanningContext';
 import AssetLogo from '../components/AssetLogo';
+import { ConfirmModal } from '../components';
 import Toggle from '../components/Toggle';
 import AssetSearchModal from '../components/Transaction/AssetSearchModal';
 import { accountsForType } from '../core/assets';
@@ -47,6 +48,7 @@ const PlansScreen = ({ navigation, route }) => {
   const [form, setForm] = useState(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const [error, setError] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
 
   const monthlyTotal = plans.filter((p) => p.active).reduce((s, p) => s + p.amount, 0);
   // Les investissements du budget pas encore programmés, en un toucher.
@@ -115,6 +117,7 @@ const PlansScreen = ({ navigation, route }) => {
 
   const remove = () => {
     if (form?.id) removePlan(form.id);
+    setConfirmDelete(false);
     setForm(null);
   };
 
@@ -173,6 +176,7 @@ const PlansScreen = ({ navigation, route }) => {
                     </Text>
                   </View>
                   <TouchableOpacity
+                    hitSlop={6}
                     onPress={() => {
                       Haptics.selectionAsync();
                       setError(null);
@@ -216,7 +220,7 @@ const PlansScreen = ({ navigation, route }) => {
                     }}
                     hitSlop={8}
                     accessibilityRole="switch"
-                    accessibilityLabel={t('plans.active')}
+                    accessibilityLabel={`${t('plans.active')} : ${p.name || p.symbol}`}
                     accessibilityState={{ checked: !!p.active }}
                   >
                     <Toggle value={!!p.active} />
@@ -292,11 +296,11 @@ const PlansScreen = ({ navigation, route }) => {
 
               <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('plans.day')}</Text>
               <View style={styles.dayRow}>
-                <TouchableOpacity onPress={() => stepDay(-1)} style={[styles.step, { borderColor: theme.colors.border }]} accessibilityRole="button" accessibilityLabel="−">
+                <TouchableOpacity onPress={() => stepDay(-1)} style={[styles.step, { borderColor: theme.colors.border }]} accessibilityRole="button" accessibilityLabel={t('plans.dayEarlier')}>
                   <Ionicons name="remove" size={18} color={theme.colors.text} />
                 </TouchableOpacity>
                 <Text style={[styles.dayValue, { color: theme.colors.text }]}>{t('plans.dayValue', { day: form.day })}</Text>
-                <TouchableOpacity onPress={() => stepDay(1)} style={[styles.step, { borderColor: theme.colors.border }]} accessibilityRole="button" accessibilityLabel="+">
+                <TouchableOpacity onPress={() => stepDay(1)} style={[styles.step, { borderColor: theme.colors.border }]} accessibilityRole="button" accessibilityLabel={t('plans.dayLater')}>
                   <Ionicons name="add" size={18} color={theme.colors.text} />
                 </TouchableOpacity>
               </View>
@@ -304,15 +308,15 @@ const PlansScreen = ({ navigation, route }) => {
               {!!error && <Text style={[styles.error, { color: theme.colors.error }]}>{error}</Text>}
 
               <View style={styles.actions}>
-                {form.id ? (
-                  <TouchableOpacity onPress={remove} style={styles.secondary} accessibilityRole="button">
+                {/* Fermer ne supprime jamais : la suppression est à part et confirmée. */}
+                {!!form.id && (
+                  <TouchableOpacity onPress={() => setConfirmDelete(true)} style={[styles.secondary, styles.deleteBtn]} accessibilityRole="button">
                     <Text style={[styles.secondaryText, { color: theme.colors.error }]}>{t('common.delete')}</Text>
                   </TouchableOpacity>
-                ) : (
-                  <TouchableOpacity onPress={() => setForm(null)} style={styles.secondary} accessibilityRole="button">
-                    <Text style={[styles.secondaryText, { color: theme.colors.textSecondary }]}>{t('common.cancel')}</Text>
-                  </TouchableOpacity>
                 )}
+                <TouchableOpacity onPress={() => setForm(null)} style={styles.secondary} accessibilityRole="button">
+                  <Text style={[styles.secondaryText, { color: theme.colors.textSecondary }]}>{t('common.cancel')}</Text>
+                </TouchableOpacity>
                 <TouchableOpacity onPress={save} style={[styles.primary, { backgroundColor: theme.colors.primary }]} accessibilityRole="button">
                   <Text style={[styles.primaryText, { color: theme.colors.onPrimary }]}>{t('common.save')}</Text>
                 </TouchableOpacity>
@@ -343,6 +347,15 @@ const PlansScreen = ({ navigation, route }) => {
         onClose={() => setSearchOpen(false)}
         onSelect={pickAsset}
         ownedAssets={assets}
+      />
+      <ConfirmModal
+        visible={confirmDelete}
+        title={t('plans.deleteTitle')}
+        message={t('plans.deleteMsg')}
+        confirmText={t('common.delete')}
+        destructive
+        onClose={() => setConfirmDelete(false)}
+        onConfirm={remove}
       />
     </SafeAreaView>
   );
@@ -377,11 +390,12 @@ const styles = StyleSheet.create({
   chip: { borderRadius: 999, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 8 },
   chipText: { fontSize: 14, fontWeight: '600' },
   dayRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  step: { width: 40, height: 40, borderRadius: 20, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
+  step: { width: 48, height: 48, borderRadius: 24, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   dayValue: { minWidth: 120, textAlign: 'center', fontSize: 16, fontWeight: '700' },
   error: { fontSize: 13, marginTop: 12 },
   actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: 8, marginTop: 18 },
-  secondary: { paddingHorizontal: 14, paddingVertical: 12 },
+  secondary: { paddingHorizontal: 14, paddingVertical: 12, minHeight: 48, justifyContent: 'center' },
+  deleteBtn: { marginRight: 'auto', paddingLeft: 0 },
   secondaryText: { fontSize: 15, fontWeight: '600' },
   primary: { borderRadius: 12, paddingHorizontal: 20, paddingVertical: 12 },
   primaryText: { fontSize: 15, fontWeight: '700' },
