@@ -16,8 +16,6 @@
   <img src="docs/screenshots/asset.jpg" width="200" alt="An asset, with your gains and the currency effect">
   <img src="docs/screenshots/budget.jpg" width="200" alt="Your monthly budget, euro by euro">
   <img src="docs/screenshots/diversification.jpg" width="200" alt="Diversification by country">
-  <img src="docs/screenshots/benchmark.jpg" width="200" alt="Your deposits replayed on an index">
-  <img src="docs/screenshots/markets.jpg" width="200" alt="Markets: where things stand">
 </p>
 
 Sample data from the app's demo mode.
