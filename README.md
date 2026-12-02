@@ -1,19 +1,33 @@
 <div align="center">
   <img src="docs/icon.svg" width="140" height="140" alt="Patrimo icon">
-  <h1>Patrimo</h1>
-  <p>Your whole net worth in one place, made for investors in France. No account, no cloud: everything stays on your phone.</p>
+  <h1>Patrimo for Android</h1>
+  <p>Your whole net worth in one place, made for investors in France.</p>
+  <p>Stocks, ETFs, crypto, savings, loans and real estate. No account, no cloud: everything stays on your phone.</p>
 
-  <img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-b5560f?style=flat-square">
+  <img alt="License" src="https://img.shields.io/github/license/matteogalfre/Patrimo?color=b5560f&style=flat-square">
+  <img alt="Last commit" src="https://img.shields.io/github/last-commit/matteogalfre/Patrimo?color=b5560f&style=flat-square">
   <img alt="Android" src="https://img.shields.io/badge/platform-Android-b5560f?style=flat-square">
-  <img alt="Latest release" src="https://img.shields.io/github/v/release/matteogalfre/Patrimo?color=b5560f&style=flat-square">
-  <img alt="6 languages" src="https://img.shields.io/badge/languages-6-b5560f?style=flat-square">
 
   <p><a href="README.fr.md">Lire en français</a></p>
 </div>
 
-## Made for France
+<p align="center">
+  <img src="docs/screenshots/home.jpg" width="200" alt="Net worth over time">
+  <img src="docs/screenshots/asset.jpg" width="200" alt="An asset, with your gains and the currency effect">
+  <img src="docs/screenshots/budget.jpg" width="200" alt="Your monthly budget, euro by euro">
+  <img src="docs/screenshots/diversification.jpg" width="200" alt="Diversification by country">
+  <img src="docs/screenshots/benchmark.jpg" width="200" alt="Your deposits replayed on an index">
+  <img src="docs/screenshots/markets.jpg" width="200" alt="Markets: where things stand">
+</p>
 
-Patrimo is built around investing in France: the PEA and its cap, the Livret A and other regulated savings accounts, French brokers' fees, French inflation, and the capital gains tax forms. Stocks, ETFs and crypto work from anywhere and the app speaks 6 languages, but the savings, fees and tax pages only make sense if you invest in France.
+Sample data from the app's demo mode.
+
+## Download
+
+[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/matteogalfre/Patrimo)
+[<img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="60">](https://github.com/matteogalfre/Patrimo/releases/latest)
+
+Obtainium keeps the app up to date straight from this repository's releases.
 
 ## Features
 
@@ -32,25 +46,9 @@ Patrimo is built around investing in France: the PEA and its cap, the Livret A a
 - [x] 6 languages: English, French, Spanish, Portuguese, German, Italian
 - [x] Free, no ads, no account, no tracking, entirely open source
 
-## Download
+## Made for France
 
-[<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="60">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/matteogalfre/Patrimo)
-[<img src="https://raw.githubusercontent.com/Kunzisoft/Github-badge/main/get-it-on-github.png" alt="Get it on GitHub" height="60">](https://github.com/matteogalfre/Patrimo/releases/latest)
-
-Obtainium keeps the app up to date straight from this repository's releases.
-
-## Screenshots
-
-<div align="center">
-  <img src="docs/screenshots/home.jpg" width="30%" alt="Net worth over time">
-  <img src="docs/screenshots/asset.jpg" width="30%" alt="An asset, with your gains and the currency effect">
-  <img src="docs/screenshots/budget.jpg" width="30%" alt="Your monthly budget, euro by euro">
-  <img src="docs/screenshots/diversification.jpg" width="30%" alt="Diversification by country">
-  <img src="docs/screenshots/benchmark.jpg" width="30%" alt="Your deposits replayed on an index">
-  <img src="docs/screenshots/markets.jpg" width="30%" alt="Markets: where things stand">
-</div>
-
-Sample data from the app's demo mode.
+Patrimo is built around investing in France: the PEA and its cap, the Livret A and other regulated savings accounts, French brokers' fees, French inflation, and the capital gains tax forms. Stocks, ETFs and crypto work from anywhere and the app speaks 6 languages, but the savings, fees and tax pages only make sense if you invest in France.
 
 ## Bank sync (optional)
 
@@ -74,7 +72,11 @@ Your keys stay in the phone's secure storage and never go into backups. Patrimo 
 
 None of them needs an account or a key, and they only see which symbols are asked for, never your amounts. How each figure is calculated (cost basis, currency effect, IRR, inflation) is explained in the [French README](README.fr.md#comment-les-chiffres-sont-calculés).
 
-## Run it locally
+## Privacy
+
+Patrimo has no server and no account. Your data lives on your phone, and only leaves it when you export a backup yourself. The app only fetches public market data and logos, plus your balances from GoCardless if you turn bank sync on.
+
+## Run it from source
 
 ```bash
 npm install
@@ -93,10 +95,6 @@ npm run verify      # lint, tests and import checks
 ## Translation
 
 Patrimo speaks English, French, Spanish, Portuguese, German and Italian. Found a clumsy sentence, or want your language? Each language is one file in [`src/i18n/translations/`](src/i18n/translations/): copy `en.js`, translate it and open a pull request.
-
-## Privacy
-
-Patrimo has no server and no account. Your data lives on your phone, and only leaves it when you export a backup yourself. The app only fetches public market data and logos, plus your balances from GoCardless if you turn bank sync on.
 
 ## License
 
