@@ -5,6 +5,7 @@
  */
 
 import { KNOWN_TERS } from '../constants/etfFees';
+import { SCENARIOS } from './projection';
 
 /**
  * TER d'un actif : celui saisi, sinon une valeur connue (milieu de sa
@@ -28,7 +29,7 @@ export const effectiveTers = (manual = {}) => ({
  * @param {Object<string, number>} fees - TER en % par actif
  * @param {{years?: number, annualRate?: number}} [opts]
  */
-export const computeFees = (assets, fees = {}, { years = 20, annualRate = 5 } = {}) => {
+export const computeFees = (assets, fees = {}, { years = 20, annualRate = SCENARIOS.median } = {}) => {
   const lines = assets
     .filter((a) => fees[a.assetId] > 0 && a.value > 0)
     .map((a) => {
@@ -107,7 +108,7 @@ export const brokerageFees = ({ transactions = [], fx, today = new Date(), thres
  * @param {Array<{assetId: string, name: string, value: number}>} params.assets - actifs détenus
  * @param {Object<string, number>} params.fees - TER saisis, en %
  */
-export const scanFees = ({ assets = [], fees = {}, transactions = [], fx, totalValue = 0, years = 20, annualRate = 5, today = new Date() }) => {
+export const scanFees = ({ assets = [], fees = {}, transactions = [], fx, totalValue = 0, years = 20, annualRate = SCENARIOS.median, today = new Date() }) => {
   const ter = computeFees(assets, fees, { years, annualRate });
   const brokerage = brokerageFees({ transactions, fx, today });
   const r = annualRate / 100;

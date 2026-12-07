@@ -9,7 +9,7 @@ import { ScrollView, Text, TextInput, TouchableOpacity, View } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useTheme } from '../theme/theme';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -18,7 +18,7 @@ import { usePlanning } from '../context/PlanningContext';
 import { InputSheet, OptionSheet } from '../components';
 import Toggle from '../components/Toggle';
 import DateField from '../components/Transaction/DateField';
-import ScreenHeader from '../components/ScreenHeader';
+import StackHeader from '../components/StackHeader';
 import styles from '../components/Settings/settingsStyles';
 import AssetLogo from '../components/AssetLogo';
 import { institutionById, searchInstitutions } from '../core/institutions';
@@ -114,23 +114,8 @@ const AccountsSettingsScreen = ({ navigation }) => {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]} edges={['top']}>
+      <StackHeader title={t('accountsSettings.title')} onBack={() => navigation.goBack()} backLabel={t('common.back')} />
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        <Animated.View entering={FadeInDown.duration(400)}>
-          <ScreenHeader
-            title={t('accountsSettings.title')}
-            left={
-              <TouchableOpacity
-                onPress={() => navigation.goBack()}
-                style={[styles.backBtn, { backgroundColor: theme.colors.surface }]}
-                accessibilityLabel={t('common.back')}
-                accessibilityRole="button"
-              >
-                <Ionicons name="chevron-back" size={20} color={theme.colors.text} />
-              </TouchableOpacity>
-            }
-            right={<View style={{ width: 40 }} />}
-          />
-        </Animated.View>
 
         {/* PEA */}
         <Animated.View entering={FadeIn.delay(250).duration(400)} style={styles.section}>

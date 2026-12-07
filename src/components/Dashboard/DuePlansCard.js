@@ -40,7 +40,7 @@ const DuePlansCard = ({ navigation }) => {
             <Text key={p.id} style={[styles.sub, { color: theme.colors.textSecondary }]} numberOfLines={1}>
               {t('plans.soonLine', {
                 name: p.name || p.symbol,
-                amount: formatAmount(p.amount, { decimals: 0, reveal: true }),
+                amount: formatAmount(p.amount, { decimals: 0 }),
                 date: formatDate(p.date, { locale, format: 'dayMonth' }),
                 when: p.inDays === 0 ? t('plans.today') : p.inDays === 1 ? t('plans.tomorrow') : t('plans.inDays', { count: p.inDays }),
               })}
@@ -61,7 +61,7 @@ const DuePlansCard = ({ navigation }) => {
           <View style={styles.main}>
             <Text style={[styles.name, { color: theme.colors.text }]} numberOfLines={1}>{p.name || p.symbol}</Text>
             <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
-              {formatAmount(p.amount, { decimals: 0, reveal: true })} · {t(`accounts.short.${p.account}`)}
+              {formatAmount(p.amount, { decimals: 0 })} · {t(`accounts.short.${p.account}`)}
             </Text>
             {p.late && (
               <Text style={[styles.sub, { color: theme.colors.warning }]}>

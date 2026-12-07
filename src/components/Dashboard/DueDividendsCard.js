@@ -18,7 +18,7 @@ import { formatDate } from '../../utils/formatters';
 
 const DueDividendsCard = ({ navigation }) => {
   const theme = useTheme();
-  const { t, locale, formatPrice } = useSettings();
+  const { t, locale, formatMoney } = useSettings();
   const { dividends, transactions } = usePortfolio();
   const { dismissedDividends, dismissDividend } = usePlanning();
   const due = useMemo(
@@ -36,7 +36,7 @@ const DueDividendsCard = ({ navigation }) => {
           <View style={styles.main}>
             <Text style={[styles.name, { color: theme.colors.text }]} numberOfLines={1}>{d.name}</Text>
             <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
-              {t('income.due.line', { amount: formatPrice(d.amount, d.currency), date: formatDate(d.date, { locale }) })}
+              {t('income.due.line', { amount: formatMoney(d.amount, d.currency), date: formatDate(d.date, { locale }) })}
             </Text>
           </View>
           <TouchableOpacity onPress={() => dismissDividend(d.key)} style={styles.skip} accessibilityRole="button">

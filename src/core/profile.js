@@ -85,6 +85,9 @@ export const emergencyMonths = (a = {}) => {
   return Math.min(6, months);
 };
 
+/** Mois de réserve conseillés, 3 sans questionnaire : la même cible dans tous les écrans. */
+export const reserveMonths = (answers) => (answers ? emergencyMonths(answers) : 3);
+
 /** Part de crypto à ne pas dépasser, en % du patrimoine : seulement ce qu'on peut perdre en entier. */
 export const cryptoCap = (a = {}, level = 3) => {
   if (a.crypto === 'no') return 0;

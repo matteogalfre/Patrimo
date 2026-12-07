@@ -43,6 +43,7 @@ import FirstStepsCard from '../components/Dashboard/FirstStepsCard';
 import YearlyPerformanceCard from '../components/Dashboard/YearlyPerformanceCard';
 import { annualizedReturn } from '../core/performance';
 import { averageCashRate } from '../core/projection';
+import { envelopeCash, envelopeOf, splitCash } from '../core/cash';
 import { AccountFilter, CashRow, InflationCard } from '../components/Portfolio';
 import NetworkStatus, { ErrorBanner, SyncStatus } from '../components/NetworkStatus';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
@@ -96,15 +97,34 @@ const DashboardScreen = ({ navigation }) => {
 
   const isCash = account === ACCOUNTS.CASH;
   const availableAccounts = useMemo(
-    () => [...Object.keys(totals.byAccount || {}), ...(cash.accounts.length ? [ACCOUNTS.CASH] : [])],
-    [totals.byAccount, cash.accounts.length],
+    // Une enveloppe qui n'a que des espèces a aussi son filtre ; « Liquidités », s'il reste un compte hors enveloppe.
+    () => [...new Set([
+      ...Object.keys(totals.byAccount || {}),
+      ...cash.accounts.map(envelopeOf).filter(Boolean),
+      ...(cash.accounts.some((a) => !envelopeOf(a)) ? [ACCOUNTS.CASH] : []),
+    ])],
+    [totals.byAccount, cash.accounts],
   );
 
+  // Espèces d'un PEA ou d'un compte-titres : avec leur enveloppe, pas dans « Liquidités ».
+  const envCash = useMemo(() => ({
+    PEA: envelopeCash(cash.accounts, ACCOUNTS.PEA),
+    CTO: envelopeCash(cash.accounts, ACCOUNTS.CTO),
+  }), [cash.accounts]);
+  const freeCash = cash.total - envCash.PEA - envCash.CTO;
+  const cashSplit = useMemo(() => splitCash(cash.accounts), [cash.accounts]);
+  // Vue « Liquidités » : les comptes hors enveloppe ; montant et intérêts sans le PEE, comme la carte inflation.
+  const viewCash = useMemo(() => {
+    const list = cash.accounts.filter((a) => !envelopeOf(a));
+    return { liquid: splitCash(list).liquid, interest: list.reduce((sum, a) => sum + (a.yearlyInterest || 0), 0) };
+  }, [cash.accounts]);
   const summary = useMemo(() => {
     if (!account) return overview;
-    if (isCash) return { value: cash.total, dailyChange: 0, dailyChangePct: 0 };
-    return totals.byAccount?.[account] || overview;
-  }, [account, isCash, overview, totals.byAccount, cash.total]);
+    if (isCash) return { value: freeCash, dailyChange: 0, dailyChangePct: 0 };
+    const acc = totals.byAccount?.[account];
+    if (!acc) return overview;
+    return envCash[account] ? { ...acc, value: acc.value + envCash[account] } : acc;
+  }, [account, isCash, overview, totals.byAccount, freeCash, envCash]);
 
   const chartData = useMemo(
     () => getChartData(period, { account, monthNames: t('months.short'), todayLabel: t('common.today') }),
@@ -116,19 +136,20 @@ const DashboardScreen = ({ navigation }) => {
   const allocation = useMemo(() => {
     if (!account && allocationBy === 'class') {
       return [
+        // PEE et PERCOL sont placés en fonds : avec les actions, comme dans Rééquilibrage.
         ...Object.values(ASSET_TYPES).map((type) => ({
           name: t(`classes.${type}`),
-          value: totals.byClass?.[type]?.value || 0,
+          value: (totals.byClass?.[type]?.value || 0) + (type === ASSET_TYPES.STOCK ? cashSplit.funds : 0),
           color: CLASS_COLORS[type],
         })),
-        { name: t('classes.cash'), value: cash.total, color: CLASS_COLORS.cash },
+        { name: t('classes.cash'), value: cashSplit.liquid, color: CLASS_COLORS.cash },
       ].filter((s) => s.value > 0);
     }
     if (!account && allocationBy === 'account') {
       return ACCOUNT_ORDER
         .map((acc) => ({
           name: t(`accounts.${acc}`),
-          value: acc === ACCOUNTS.CASH ? cash.total : totals.byAccount?.[acc]?.value || 0,
+          value: acc === ACCOUNTS.CASH ? freeCash : (totals.byAccount?.[acc]?.value || 0) + (envCash[acc] || 0),
           color: ACCOUNT_COLORS[acc],
         }))
         .filter((s) => s.value > 0);
@@ -141,9 +162,12 @@ const DashboardScreen = ({ navigation }) => {
       value: a.value,
     });
     let items;
-    if (isCash) items = cash.accounts.map(cashItem);
+    if (isCash) items = cash.accounts.filter((a) => !envelopeOf(a)).map(cashItem);
     else if (account) {
-      items = positions.filter((p) => p.account === account && p.isHeld).map((p) => ({ name: p.symbol, value: p.value }));
+      items = [
+        ...positions.filter((p) => p.account === account && p.isHeld).map((p) => ({ name: p.symbol, value: p.value })),
+        ...cash.accounts.filter((a) => envelopeOf(a) === account).map(cashItem),
+      ];
     } else {
       items = [
         ...assets.filter((a) => a.isHeld).map((a) => ({ name: a.symbol, value: a.value })),
@@ -155,7 +179,7 @@ const DashboardScreen = ({ navigation }) => {
     const rest = items.slice(MAX_SLICES).reduce((s, x) => s + x.value, 0);
     if (rest > 0) slices.push({ name: t('dashboard.others'), value: rest, color: OTHERS_COLOR });
     return slices.filter((s) => s.value > 0);
-  }, [allocationBy, account, isCash, totals, cash, assets, positions, t]);
+  }, [allocationBy, account, isCash, totals, cash, assets, positions, t, cashSplit, freeCash, envCash]);
 
   const performers = useMemo(() => {
     if (isCash) return [];
@@ -545,19 +569,21 @@ const DashboardScreen = ({ navigation }) => {
         {/* Liquidités, dans leur propre vue */}
         {isCash && (
           <View style={cardStyle}>
-            {cash.accounts.map((a, i) => (
-              <CashRow key={a.id} account={a} onPress={openCash} isLast={i === cash.accounts.length - 1} />
+            {/* Les espèces d'un PEA ou d'un compte-titres sont dans leur enveloppe. */}
+            {cash.accounts.filter((a) => !envelopeOf(a)).map((a, i, list) => (
+              <CashRow key={a.id} account={a} onPress={openCash} isLast={i === list.length - 1} />
             ))}
-            {cash.yearlyInterest > 0 && (
+            {viewCash.interest > 0 && (
               <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>
-                {t('cash.yearlyInterest', { amount: formatAmount(cash.yearlyInterest, { decimals: 0 }) })}
+                {t('cash.yearlyInterest', { amount: formatAmount(viewCash.interest, { decimals: 0 }) })}
               </Text>
             )}
           </View>
         )}
         {isCash && (
           <View style={styles.inset}>
-            <InflationCard rate={averageCashRate(cash.total, cash.yearlyInterest)} value={cash.total} />
+            {/* Les mêmes comptes que la liste : hors espèces d'enveloppe et hors PEE. */}
+            <InflationCard rate={averageCashRate(viewCash.liquid, viewCash.interest)} value={viewCash.liquid} />
           </View>
         )}
 

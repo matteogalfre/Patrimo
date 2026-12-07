@@ -29,6 +29,7 @@ import { AssetRow, CashRow, AccountFilter, AccountInstitution } from '../compone
 import ChangeBadge from '../components/ChangeBadge';
 import { ErrorBanner } from '../components/NetworkStatus';
 import { ACCOUNTS } from '../core/assets';
+import { envelopeCash, envelopeOf, splitCash } from '../core/cash';
 
 const PortfolioScreen = ({ navigation }) => {
   const theme = useTheme();
@@ -41,15 +42,25 @@ const PortfolioScreen = ({ navigation }) => {
 
   const isCash = account === ACCOUNTS.CASH;
   const availableAccounts = useMemo(
-    () => [...Object.keys(totals.byAccount || {}), ...(cash.accounts.length ? [ACCOUNTS.CASH] : [])],
-    [totals.byAccount, cash.accounts.length],
+    // Une enveloppe qui n'a que des espèces a aussi son filtre ; « Liquidités », s'il reste un compte hors enveloppe.
+    () => [...new Set([
+      ...Object.keys(totals.byAccount || {}),
+      ...cash.accounts.map(envelopeOf).filter(Boolean),
+      ...(cash.accounts.some((a) => !envelopeOf(a)) ? [ACCOUNTS.CASH] : []),
+    ])],
+    [totals.byAccount, cash.accounts],
   );
 
+  // Les espèces d'un PEA ou d'un compte-titres comptent avec leur enveloppe, comme sur l'accueil.
   const summary = useMemo(() => {
     if (!account) return overview;
-    if (isCash) return { value: cash.total };
-    return totals.byAccount?.[account] || null;
-  }, [account, isCash, overview, totals.byAccount, cash.total]);
+    if (isCash) return { value: cash.accounts.filter((a) => !envelopeOf(a)).reduce((s, a) => s + a.value, 0) };
+    const acc = totals.byAccount?.[account];
+    if (!acc) return null;
+    const extra = envelopeCash(cash.accounts, account);
+    return extra ? { ...acc, value: acc.value + extra } : acc;
+  }, [account, isCash, overview, totals.byAccount, cash.accounts]);
+  const cashSplit = useMemo(() => splitCash(cash.accounts), [cash.accounts]);
 
   const items = useMemo(() => {
     if (isCash) return { held: [], closed: [] };
@@ -65,9 +76,12 @@ const PortfolioScreen = ({ navigation }) => {
   }, [account, isCash, positions, assets, query]);
 
   const cashAccounts = useMemo(() => {
-    if (account && !isCash) return [];
+    // Filtre d'enveloppe : ses espèces ; vue Liquidités : les autres comptes ; sans filtre : tout.
+    const list = !account ? cash.accounts
+      : isCash ? cash.accounts.filter((a) => !envelopeOf(a))
+        : cash.accounts.filter((a) => envelopeOf(a) === account);
     const q = query.trim().toUpperCase();
-    return q ? cash.accounts.filter((a) => a.name.toUpperCase().includes(q)) : cash.accounts;
+    return q ? list.filter((a) => a.name.toUpperCase().includes(q)) : list;
   }, [account, isCash, cash.accounts, query]);
 
   const onRefresh = useCallback(async () => {
@@ -106,7 +120,7 @@ const PortfolioScreen = ({ navigation }) => {
   const isEmpty = !assets.length && !cash.accounts.length;
   const cardStyle = [styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }];
   const showInvestments = !isCash && (items.held.length > 0 || items.closed.length > 0 || query);
-  const showCash = !account || isCash;
+  const showCash = !account || isCash || cashAccounts.length > 0;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]} edges={['top']}>
@@ -180,11 +194,12 @@ const PortfolioScreen = ({ navigation }) => {
                   </View>
                 )}
                 {/* Sans filtre, la valeur compte aussi les liquidités : la plus-value et l'investi, non. */}
-                {!account && cash.total > 0 && (
+                {!account && cashSplit.liquid > 0 && (
                   <Text style={[styles.summarySub, styles.summaryCash, { color: theme.colors.textTertiary }]}>
                     {t('portfolio.ofWhichCash', {
-                      invested: formatAmount(summary.value - cash.total, { decimals: 0 }),
-                      cash: formatAmount(cash.total, { decimals: 0 }),
+                      // PEE et PERCOL sont des placements en fonds, pas des liquidités.
+                      invested: formatAmount(summary.value - cashSplit.liquid, { decimals: 0 }),
+                      cash: formatAmount(cashSplit.liquid, { decimals: 0 }),
                     })}
                   </Text>
                 )}

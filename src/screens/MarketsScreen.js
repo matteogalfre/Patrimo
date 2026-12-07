@@ -23,9 +23,10 @@ import { LineChartSkia } from '../components/charts';
 import SegmentedControl from '../components/SegmentedControl';
 import { marketsService } from '../services/markets';
 import { fearLevel, MARKETS, marketState, movingAverage, opportunity, stepFor } from '../core/markets';
-import { availableCash } from '../core/cash';
+import { availableCash, splitCash } from '../core/cash';
 import { classify } from '../core/exposure';
-import { emergencyMonths, profileTargets } from '../core/profile';
+import { profileTargets, reserveMonths } from '../core/profile';
+import { useMyNumbers } from '../hooks/useMyNumbers';
 import { formatDate, formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
 
@@ -39,7 +40,8 @@ const MarketsScreen = ({ navigation, route }) => {
   const { width } = useWindowDimensions();
   const { t, locale, formatAmount, currencySymbol } = useSettings();
   const { assets, cash, totals } = usePortfolio();
-  const { targets, monthlyExpenses, profile, marketRules, setMarketRule, exposure } = usePlanning();
+  const { targets, profile, marketRules, setMarketRule, exposure } = usePlanning();
+  const numbers = useMyNumbers();
 
   const [id, setId] = useState(route?.params?.market || 'sp500');
   const [period, setPeriod] = useState('1y');
@@ -123,9 +125,12 @@ const MarketsScreen = ({ navigation, route }) => {
       : held.filter((a) => classify(a, exposure?.[a.assetId]).profile === market.exposure);
     return { value: mine.reduce((s, a) => s + (a.value || 0), 0), assets: mine.sort((a, b) => (b.value || 0) - (a.value || 0)) };
   }, [assets, exposure, id, market]);
-  const reserveMonths = Math.max(6, profile?.answers ? emergencyMonths(profile.answers) : 0);
-  const reserve = (monthlyExpenses || 0) * reserveMonths;
-  const values = { stock: totals.byClass?.stock?.value || 0, crypto: totals.byClass?.crypto?.value || 0, cash: cash.total };
+  // La même réserve que l'écran Objectifs.
+  const reserveFor = reserveMonths(profile?.answers);
+  const reserve = (numbers.expenses || 0) * reserveFor;
+  // PEE et PERCOL avec les actions, comme dans Rééquilibrage.
+  const { liquid, funds } = splitCash(cash.accounts);
+  const values = { stock: (totals.byClass?.stock?.value || 0) + funds, crypto: totals.byClass?.crypto?.value || 0, cash: liquid };
   const total = values.stock + values.crypto + values.cash;
   const target = targets || (profile?.answers ? profileTargets(profile.answers, { total }) : null);
   const bucket = id === 'btc' ? 'crypto' : 'stock';
@@ -317,7 +322,7 @@ const MarketsScreen = ({ navigation, route }) => {
                 </Text>
                 {reserve > 0 ? (
                   <Text style={[styles.histLine, { color: theme.colors.text }]}>
-                    {t('markets.surplus', { months: reserveMonths, reserve: money(reserve), surplus: money(opp.surplus) })}
+                    {t('markets.surplus', { months: reserveFor, reserve: money(reserve), surplus: money(opp.surplus) })}
                   </Text>
                 ) : (
                   <TouchableOpacity onPress={() => navigation.navigate('Goals')} style={styles.link} accessibilityRole="button">

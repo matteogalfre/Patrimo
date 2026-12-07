@@ -53,7 +53,7 @@ const LONG_HISTORY_DAYS = 5000;
 
 const AssetDetailScreen = ({ route, navigation }) => {
   const theme = useTheme();
-  const { t, locale, formatAmount, formatPrice, formatQty } = useSettings();
+  const { t, locale, formatAmount, formatPrice, formatMoney, formatQty } = useSettings();
   const {
     getAsset,
     positions,
@@ -436,7 +436,7 @@ const AssetDetailScreen = ({ route, navigation }) => {
               {selectedOps.map((op) => (op.kind === 'div' ? (
                 <Text key={op.id} style={[styles.selectedText, { color: theme.colors.text }]}>
                   {formatDate(op.date, { locale })} · {t('transaction.modes.dividend')}{' '}
-                  <Text style={{ color: theme.colors.secondary, fontWeight: '700' }}>{formatPrice(op.amount, op.currency)}</Text>
+                  <Text style={{ color: theme.colors.secondary, fontWeight: '700' }}>{formatMoney(op.amount, op.currency)}</Text>
                 </Text>
               ) : (
                 <View key={op.id}>
@@ -664,9 +664,9 @@ const AssetDetailScreen = ({ route, navigation }) => {
             const iconName = isDiv ? 'cash-outline' : isSell ? 'arrow-up' : 'arrow-down';
             const iconColor = isDiv ? theme.colors.secondary : isSell ? theme.colors.error : theme.colors.success;
             const total = isDiv
-              ? formatPrice(op.amount, op.currency)
+              ? formatMoney(op.amount, op.currency)
               : op.unitPrice
-                ? formatPrice(op.quantity * op.unitPrice + (isSell ? -op.fees : op.fees), op.currency)
+                ? formatMoney(op.quantity * op.unitPrice + (isSell ? -op.fees : op.fees), op.currency)
                 : t('detail.pricePendingShort');
             return (
               <TouchableOpacity

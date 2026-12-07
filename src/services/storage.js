@@ -173,9 +173,13 @@ export const propertiesRepo = makeRepository(STORAGE_KEYS.PROPERTIES, 'prop', no
 /** Planification d'exemple (profil, budget, objectifs…), écrite par PlanningContext. */
 export const DEMO_PLANNING_KEY = `${STORAGE_KEYS.PLANNING}${DEMO_SUFFIX}`;
 
+/** Alertes de cours de l'exemple, écrites par AlertsContext. */
+export const DEMO_ALERTS_KEY = `${STORAGE_KEYS.PRICE_ALERTS}${DEMO_SUFFIX}`;
+
 const DEMO_KEYS = [
   ...[transactionsRepo, dividendsRepo, cashRepo, loansRepo, propertiesRepo].map((r) => `${r.key}${DEMO_SUFFIX}`),
   DEMO_PLANNING_KEY,
+  DEMO_ALERTS_KEY,
 ];
 
 export const demoMode = {

@@ -51,10 +51,10 @@ export default {
   dashboard: {
     recentBuys: 'Últimas compras',
     title: 'Mi patrimonio',
-    totalValue: 'Valor total',
+    totalValue: 'Patrimonio financiero',
     today: 'hoy',
     netInvested: 'Capital invertido',
-    totalPnl: 'Plusvalía total',
+    totalPnl: 'Ganancia total',
     myAssets: 'Mis activos',
     allocation: 'Distribución',
     allocationBy: {
@@ -69,9 +69,9 @@ export default {
     realizedPnl: 'Plusvalías realizadas',
     dividends: 'Dividendos',
     feesIncluded: 'Comisiones ya descontadas: {{amount}}',
-    investedAt: 'Invertido {{amount}}',
+    investedAt: 'Aportado {{amount}}',
     legendValue: 'Valor',
-    legendInvested: 'Dinero invertido',
+    legendInvested: 'Aportado',
     priceUnavailable: 'Cotización no disponible para {{symbols}}: se valora a precio de coste.',
     staleQuotes: 'Sin conexión: cotizaciones del {{date}}, se actualizan al volver la red.',
     oversold: {
@@ -95,9 +95,9 @@ export default {
   portfolio: {
     title: 'Cartera',
     holdings: 'Posiciones',
-    totalValue: 'Valor total',
+    totalValue: 'Patrimonio financiero',
     ofWhichCash: 'Inversiones {{invested}} · liquidez {{cash}}',
-    netInvested: 'Invertido',
+    netInvested: 'Capital invertido',
     closed: 'Cerrada',
     showClosed: {
       one: 'Ver la posición cerrada',
@@ -221,7 +221,7 @@ export default {
     fxEffect: 'de la cual, efecto divisa',
     realized: 'Plusvalía realizada',
     dividends: 'Dividendos',
-    totalPnl: 'Plusvalía total',
+    totalPnl: 'Ganancia total',
     pricePending: 'Algunas operaciones aún no tienen precio: la plusvalía mostrada es provisional.',
     pricePendingShort: 'Precio pendiente',
     deleteOpTitle: '¿Eliminar esta operación?',
@@ -379,8 +379,8 @@ export default {
       optimistic: 'Optimista',
     },
     contributed: 'Total aportado',
-    gains: 'Plusvalías generadas',
-    monthly: 'Ahorro mensual',
+    gains: 'Ganancias generadas',
+    monthly: 'Invertido cada mes',
     perMonth: 'mes',
     monthlyHint: 'Media de tus últimos 12 meses: {{amount}}',
     horizon: 'Horizonte',
@@ -397,7 +397,7 @@ export default {
       safety: 'Guarda primero un fondo de emergencia disponible (a menudo de 3 a 6 meses de gastos) antes de invertir el resto.',
       shareValue: '{{pct}} · {{amount}}',
       horizon: 'Durante cuánto tiempo',
-      keepFund: 'Para guardar {{amount}} (3 meses de gastos), invierte como máximo el {{pct}}.',
+      keepFund: 'Para guardar {{amount}} ({{months}} meses de gastos), invierte como máximo el {{pct}}.',
       missed: 'Ganancia perdida si estos {{amount}} se quedan en tus cuentas {{count}} años:',
       zero: 'Mueve el control para ver lo que rendiría una parte de tu liquidez.',
     },
@@ -440,7 +440,7 @@ export default {
       title: 'PEA',
       young: 'Mientras no retires nada, no hay nada que declarar. Una retirada antes del {{date}} cierra el plan y hace que las ganancias tributen.',
       mature: 'Más de 5 años: puedes retirar sin cerrar el plan. Las ganancias retiradas están exentas del impuesto sobre la renta, solo se pagan las cotizaciones sociales.',
-      latent: 'Ganancias acumuladas en el PEA',
+      latent: 'Ganancia total del PEA',
     },
     export: 'Exportar en CSV',
     disclaimer: 'Una ayuda para el cálculo, no un asesoramiento fiscal. Compruébalo con el IFU de tu bróker y las instrucciones oficiales antes de declarar.',
@@ -481,12 +481,13 @@ export default {
   },
 
   settings: {
+    deleteAllMsgDemo: 'Estás en modo demo: solo se borra el ejemplo, tus datos reales no se tocan.',
     title: 'Ajustes',
     yourData: 'Tus datos',
     assets: 'Activos',
     transactions: 'Operaciones',
 
-    backupRestore: 'COPIA DE SEGURIDAD E IMPORTACIÓN',
+    backupRestore: 'Copia de seguridad e importación',
     backupInfo: 'Tus datos se quedan en tu teléfono, no se envía nada a ningún servidor. Acuérdate de exportar una copia de seguridad de vez en cuando.',
     lastBackup: 'Última copia',
     crashLog: 'Registro de errores',
@@ -506,7 +507,7 @@ export default {
     importSkipped: '{{count}} línea(s) incompleta(s) ignorada(s) (sin símbolo, cantidad o fecha).',
     importUnknown: 'Este archivo no es una copia de seguridad de Patrimo.',
 
-    preferences: 'PREFERENCIAS',
+    preferences: 'Preferencias',
     currency: 'Divisa de referencia',
     language: 'Idioma',
     theme: 'Tema',
@@ -525,10 +526,10 @@ export default {
     peaDepositsHint: 'El total de tus aportaciones, visible en tu extracto. Déjalo vacío para usar la estimación automática.',
     peaDepositsHintEstimated: 'Estimación actual: {{amount}}. Déjalo vacío para mantenerla.',
 
-    dangerZone: 'ZONA DE PELIGRO',
+    dangerZone: 'Zona de peligro',
     deleteAll: 'Eliminar todos los datos',
     deleteAllTitle: '¿Eliminar todos los datos?',
-    deleteAllMsg: 'Todas tus operaciones y dividendos se eliminarán definitivamente. Exporta antes una copia de seguridad si tienes dudas.',
+    deleteAllMsg: 'Se eliminará todo: operaciones, dividendos, cuentas, préstamos, inmuebles, presupuesto, objetivos, compras programadas, alertas y bancos vinculados. Exporta antes una copia de seguridad si tienes dudas.',
     deleteSuccess: 'Se han eliminado todos los datos.',
 
     pinLock: 'Bloqueo con código',
@@ -603,7 +604,7 @@ export default {
     yearlyTotal: 'Gastos estimados al año',
     ofWealth: 'es decir, {{value}} de tu patrimonio cada año',
     lossLine: 'En {{count}} años, unos {{amount}} de ganancia perdida: lo que ese dinero habría rendido invertido.',
-    scanNote: 'Gastos de los ETF: TER introducido × valor actual. Corretaje: comisiones pagadas en los últimos 12 meses. Se supone una rentabilidad del 5 % anual para la ganancia perdida.',
+    scanNote: 'Gastos de los ETF: TER introducido × valor actual. Corretaje: comisiones pagadas en los últimos 12 meses. Ganancia perdida al {{rate}} anual, como en Proyección.',
     terShort: 'TER {{value}}',
     high: 'alto',
     amountPerYear: '{{amount}}/año',
@@ -668,6 +669,7 @@ export default {
     title: 'Objetivos',
     entrySubtitle: 'Un importe, una fecha y el ritmo para llegar',
     fund: {
+      fromBudget: '{{amount}} al mes, según tu presupuesto',
       title: 'Fondo de emergencia',
       intro: 'El dinero disponible al momento si surge un imprevisto. Se suelen aconsejar de 3 a 6 meses de gastos.',
       expenses: 'Tus gastos mensuales',
@@ -698,7 +700,7 @@ export default {
     errors: {
       form: 'Ponle un nombre y un importe a tu objetivo.',
     },
-    note: 'Calculado sobre todo tu patrimonio: un 5 % anual de media en las inversiones, el tipo de tus cuentas de ahorro para la liquidez y tu ahorro actual de {{monthly}} al mes.',
+    note: 'Calculado sobre tu patrimonio financiero, o sobre las cuentas marcadas: {{rate}} anual de media en inversiones, el tipo de tus cuentas de ahorro en la liquidez, y lo que inviertes cada mes ({{monthly}}).',
     suggest: {
       intro: 'Tus proyectos del cuestionario:',
       home: {
@@ -751,7 +753,7 @@ export default {
   plans: {
     late: 'Atrasado: vencimiento de {{month}}',
     deleteMsg: 'Las compras ya registradas se quedan. Solo desaparecen el recordatorio y el aviso de la pantalla de inicio.',
-    deleteTitle: '¿Eliminar este plan?',
+    deleteTitle: '¿Eliminar esta compra programada?',
     dayLater: 'Día siguiente',
     dayEarlier: 'Día anterior',
     soonTitle: {
@@ -789,11 +791,11 @@ export default {
     remindersTitle: 'Recordatorios',
     reminderPlans: 'Recordarme mis compras periódicas',
     reminderPlansSub: 'Una notificación el día previsto, a las 9 h',
-    reminderCash: 'Actualizar mis cuentas de ahorro',
+    reminderCash: 'Actualizar mis cuentas',
     reminderCashSub: 'Una notificación el día 1 de cada mes',
     notificationTitle: 'Compra periódica',
     notificationBody: 'Hoy toca tu compra de {{name}}. Regístrala en Patrimo cuando la hagas.',
-    cashReminderTitle: 'Tus cuentas de ahorro',
+    cashReminderTitle: 'Tus cuentas',
     cashReminderBody: 'Nuevo mes: acuérdate de actualizar el saldo de tus cuentas.',
     fromBudgetTitle: 'Desde tu presupuesto',
     fromBudgetSub: 'Tus inversiones mensuales aún sin programar: un toque para convertirlas en un recordatorio.',
@@ -868,7 +870,7 @@ export default {
     via: 'vía {{names}}',
     direct: 'en directo',
     holdingsEmpty: 'Ningún ETF reconocido: nada que desglosar por ahora.',
-    holdingsSource: 'Composición a {{date}} (archivos de iShares), 20 primeras líneas de cada índice: los pesos son mínimos. En % de tu patrimonio total.',
+    holdingsSource: 'Composición a {{date}} (archivos de iShares), 20 primeras líneas de cada índice: los pesos son mínimos. En % de tus inversiones.',
     overlapTitle: 'Solapamientos entre tus ETF',
     overlapLine: '{{a}} y {{b}} se solapan al menos un {{pct}}: buena parte del dinero va a las mismas empresas.',
     overlapSame: '{{a}} y {{b}} siguen el mismo índice: dos ETF para lo mismo.',
@@ -1003,7 +1005,7 @@ export default {
     contributed: 'Para {{amount}} aportados en total.',
     perYear: '{{value}} al año',
     you: 'Tú (valor + dividendos)',
-    invested: 'Dinero aportado',
+    invested: 'Aportaciones',
     dividendsNote: 'Tu valor incluye los {{amount}} de dividendos cobrados: el ETF de referencia reinvierte los suyos.',
     method: 'Referencia: {{name}} ({{symbol}}), ETF de acumulación en euros, gastos anuales incluidos en su precio. Cada compra compra participaciones al precio del día, cada venta vende.',
     methodLivret: 'Livret A al tipo oficial de cada periodo, intereses diarios, sin tener en cuenta el límite.',
@@ -1031,7 +1033,7 @@ export default {
     legendGoal: 'Objetivo',
     oddsNote: 'Probabilidad de haber alcanzado el objetivo en cada fecha, sobre 600 trayectorias de mercado simuladas.',
     income: 'Renta mensual objetivo',
-    savings: 'Ahorro mensual',
+    savings: 'Ahorrado cada mes',
     perMonth: '{{amount}}/mes',
     withdrawal: 'Tasa de retirada',
     withdrawalNote: 'La parte del capital retirada cada año. La regla del 4 % viene de un estudio estadounidense sobre 30 años de jubilación; para vivir más tiempo de tus inversiones, un 3 a 3,5 % es más prudente.',
@@ -1336,10 +1338,12 @@ export default {
   },
 
   budget: {
+    removeCategoryMsg: 'La categoría y todas sus partidas desaparecen del presupuesto.',
+    removeCategoryTitle: '¿Eliminar «{{name}}»?',
     title: 'Presupuesto',
     entrySubtitle: 'A dónde va tu dinero cada mes',
-    entryRate: 'Tasa de ahorro: {{rate}}',
-    savingsRate: 'Tasa de ahorro',
+    entryRate: 'Parte invertida: {{rate}}',
+    savingsRate: 'Parte invertida',
     possibleRate: 'Tasa posible',
     stats: {
       income: 'Ingresos',
@@ -1373,7 +1377,7 @@ export default {
     labelField: 'Nombre',
     amountField: 'Importe de {{name}}',
     categoryField: 'Nombre de la categoría',
-    note: 'Importes mensuales, ajustables. Tasa de ahorro: lo que inviertes ÷ tus ingresos. Tasa posible: lo que queda tras los gastos ÷ tus ingresos. Todo se queda en tu teléfono.',
+    note: 'Importes mensuales, ajustables. Parte invertida: lo que inviertes ÷ tus ingresos. Tasa posible: lo que queda tras los gastos ÷ tus ingresos. Todo se queda en tu teléfono.',
     defaults: {
       salary: 'Salario',
       invest: 'Inversiones',
@@ -1393,7 +1397,7 @@ export default {
     },
     export: 'Imagen',
     exportTitle: 'Mi presupuesto del mes',
-    exportSubtitle: 'Tasa de ahorro {{rate}} · Ingresos {{income}} · Sobra {{available}}',
+    exportSubtitle: 'Parte invertida {{rate}} · Ingresos {{income}} · Sobra {{available}}',
     exportFooter: 'Hecho con Patrimo',
     exportError: 'No se pudo crear la imagen. Inténtalo de nuevo en un momento.',
     real: {
@@ -1489,7 +1493,7 @@ export default {
     title: 'Inmuebles y préstamos',
     entrySubtitle: 'Tus inmuebles, tus préstamos y tu patrimonio neto',
     netWorth: 'Patrimonio neto',
-    financial: 'Inversiones y liquidez',
+    financial: 'Patrimonio financiero',
     realEstate: 'Inmuebles',
     debts: 'Préstamos por devolver',
     monthly: 'Cuotas en curso: {{amount}} al mes (tu parte).',
@@ -1798,7 +1802,7 @@ export default {
 
   widget: {
     today: 'hoy',
-    totalGain: 'Plusvalía total',
+    totalGain: 'Ganancia total',
   },
 
   currencies: {

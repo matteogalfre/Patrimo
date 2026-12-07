@@ -62,6 +62,8 @@ const settingsStyles = StyleSheet.create({
     fontSize: 11,
     fontWeight: '700',
     letterSpacing: 1,
+    // Toutes les sections en capitales, quelle que soit la façon dont le texte est écrit.
+    textTransform: 'uppercase',
     marginHorizontal: 20,
     marginBottom: 12,
   },

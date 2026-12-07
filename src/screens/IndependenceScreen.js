@@ -20,6 +20,8 @@ import { ACCOUNTS } from '../core/assets';
 import { splitCash } from '../core/cash';
 import { portfolioAssumptions, simulateIndependence, targetCapital, WITHDRAWAL_RATES } from '../core/independence';
 import { formatPercent } from '../utils/formatters';
+import { DEFAULT_MONTHLY } from '../core/budget';
+import { averageCashRate, realRate } from '../core/projection';
 
 const HORIZON = 40;
 const PATHS = 600;
@@ -34,7 +36,9 @@ const IndependenceScreen = ({ navigation }) => {
   const numbers = useMyNumbers();
 
   const suggestedIncome = Math.round((numbers.expenses || 2000) / 100) * 100;
-  const suggestedMonthly = Math.max(0, Math.round((numbers.savings || 300) / 50) * 50);
+  // Tout ce qui est mis de côté chaque mois construit le capital : l'investi et ce qui reste sur les comptes.
+  const saved = (numbers.monthlyInvest || 0) + (numbers.monthlyKept || 0);
+  const suggestedMonthly = Math.max(0, Math.round((saved || DEFAULT_MONTHLY) / 50) * 50);
   const [income, setIncomeState] = useState(suggestedIncome);
   const [monthly, setMonthlyState] = useState(suggestedMonthly);
   // Tes chiffres arrivent parfois après l'ouverture : tant que tu n'as pas
@@ -56,8 +60,12 @@ const IndependenceScreen = ({ navigation }) => {
   // L'épargne salariale est placée en fonds : elle compte avec les actions.
   const { funds } = splitCash(cash.accounts);
   const assumptions = useMemo(
-    () => portfolioAssumptions({ stock: Math.max(0, totals.value - crypto) + funds, crypto, cash: cash.total - funds }),
-    [totals.value, crypto, cash.total, funds],
+    // Les livrets à leur taux réel, comme dans Projection : les deux écrans font les mêmes hypothèses.
+    () => portfolioAssumptions(
+      { stock: Math.max(0, totals.value - crypto) + funds, crypto, cash: cash.total - funds },
+      { cashMu: realRate(averageCashRate(cash.total - funds, cash.yearlyInterest)) },
+    ),
+    [totals.value, crypto, cash.total, cash.yearlyInterest, funds],
   );
   // Les loyers nets couvrent déjà une partie du revenu visé : le capital n'a à payer que le reste.
   const rent = realEstate?.rentNetMonthly || 0;
@@ -187,15 +195,15 @@ const IndependenceScreen = ({ navigation }) => {
         <View style={cardStyle}>
           <View style={styles.sliderHead}>
             <Text style={[styles.sliderLabel, { color: theme.colors.text }]}>{t('independence.income')}</Text>
-            <Text style={[styles.sliderValue, { color: theme.colors.primary }]}>{t('independence.perMonth', { amount: formatAmount(income, { decimals: 0 }) })}</Text>
+            <Text style={[styles.sliderValue, { color: theme.colors.primary }]}>{t('independence.perMonth', { amount: formatAmount(income, { decimals: 0, reveal: true }) })}</Text>
           </View>
-          <Slider value={income} min={500} max={10000} step={100} onChange={setIncome} accessibilityLabel={t('independence.income')} formatValue={(v) => formatAmount(v, { decimals: 0 })} />
+          <Slider value={income} min={500} max={10000} step={100} onChange={setIncome} accessibilityLabel={t('independence.income')} formatValue={(v) => formatAmount(v, { decimals: 0, reveal: true })} />
 
           <View style={styles.sliderHead}>
             <Text style={[styles.sliderLabel, { color: theme.colors.text }]}>{t('independence.savings')}</Text>
-            <Text style={[styles.sliderValue, { color: theme.colors.primary }]}>{t('independence.perMonth', { amount: formatAmount(monthly, { decimals: 0 }) })}</Text>
+            <Text style={[styles.sliderValue, { color: theme.colors.primary }]}>{t('independence.perMonth', { amount: formatAmount(monthly, { decimals: 0, reveal: true }) })}</Text>
           </View>
-          <Slider value={monthly} min={0} max={5000} step={50} onChange={setMonthly} accessibilityLabel={t('independence.savings')} formatValue={(v) => formatAmount(v, { decimals: 0 })} />
+          <Slider value={monthly} min={0} max={5000} step={50} onChange={setMonthly} accessibilityLabel={t('independence.savings')} formatValue={(v) => formatAmount(v, { decimals: 0, reveal: true })} />
 
           <Text style={[styles.sliderLabel, { color: theme.colors.text, marginTop: 12 }]}>{t('independence.withdrawal')}</Text>
           <SegmentedControl

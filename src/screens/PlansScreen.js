@@ -169,7 +169,7 @@ const PlansScreen = ({ navigation, route }) => {
                     : <View style={[styles.budgetDot, { backgroundColor: theme.colors.backgroundSecondary }]}><Ionicons name="search" size={14} color={theme.colors.textTertiary} /></View>}
                   <View style={styles.flex}>
                     <Text style={[styles.rowTitle, { color: theme.colors.text }]} numberOfLines={1}>
-                      {line.label} · {t('plans.perMonth', { amount: formatAmount(line.amount, { decimals: 0, reveal: true }) })}
+                      {line.label} · {t('plans.perMonth', { amount: formatAmount(line.amount, { decimals: 0 }) })}
                     </Text>
                     <Text style={[styles.small, { color: theme.colors.textTertiary }]} numberOfLines={1}>
                       {line.asset ? line.asset.name || line.asset.symbol : t('plans.fromBudgetPick')}
@@ -210,7 +210,7 @@ const PlansScreen = ({ navigation, route }) => {
                       {p.name || p.symbol}
                     </Text>
                     <Text style={[styles.small, { color: theme.colors.textSecondary }]}>
-                      {t('plans.line', { amount: formatAmount(p.amount, { decimals: 0, reveal: true }), day: p.day, account: t(`accounts.short.${p.account}`) })}
+                      {t('plans.line', { amount: formatAmount(p.amount, { decimals: 0 }), day: p.day, account: t(`accounts.short.${p.account}`) })}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -228,7 +228,7 @@ const PlansScreen = ({ navigation, route }) => {
                 </TouchableOpacity>
               ))}
               <Text style={[styles.total, { color: theme.colors.text }]}>
-                {t('plans.total', { amount: formatAmount(monthlyTotal, { decimals: 0, reveal: true }) })}
+                {t('plans.total', { amount: formatAmount(monthlyTotal, { decimals: 0 }) })}
               </Text>
             </View>
           )}

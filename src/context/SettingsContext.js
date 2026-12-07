@@ -211,7 +211,9 @@ export const SettingsProvider = ({ children }) => {
   const formatAmount = useCallback(
     (amount, options = {}) => {
       const { decimals = 2, compact = false, showSign = false, reveal = false } = options;
-      // Mode discret : on montre les pourcentages, jamais les montants.
+      // Mode discret : on montre les pourcentages, jamais les montants. Seule
+      // exception (`reveal`) : la valeur que tu es en train de régler (champ,
+      // curseur, et ce qui s'en déduit juste à côté).
       if (settings.privacyMode && !reveal) return MASK;
       const num = Number.isFinite(Number(amount)) ? Number(amount) : 0;
       const abs = Math.abs(num);
@@ -260,6 +262,26 @@ export const SettingsProvider = ({ children }) => {
     [locale, settings.currency],
   );
 
+  /**
+   * Montant personnel dans sa propre devise (une opération en dollars, un
+   * dividende, le solde d'un compte étranger) : comme formatPrice, mais masqué
+   * en mode discret, comme formatAmount. Un cours de bourse, lui, reste visible.
+   */
+  const formatMoney = useCallback(
+    (amount, currencyCode, { reveal = false } = {}) => {
+      if (settings.privacyMode && !reveal) return MASK;
+      const num = Number(amount);
+      if (!Number.isFinite(num)) return '—';
+      const code = currencyCode || settings.currency;
+      try {
+        return new Intl.NumberFormat(locale, { style: 'currency', currency: code, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(num);
+      } catch {
+        return `${num.toFixed(2)} ${code}`;
+      }
+    },
+    [locale, settings.currency, settings.privacyMode],
+  );
+
   /** Quantité détenue : masquée en mode discret, comme les montants. */
   const formatQty = useCallback(
     (quantity, assetType) => (settings.privacyMode ? MASK : formatQuantity(quantity, assetType, locale)),
@@ -286,6 +308,7 @@ export const SettingsProvider = ({ children }) => {
       setCurrency,
       formatAmount,
       formatPrice,
+      formatMoney,
       formatQty,
 
       // Mode discret
@@ -317,6 +340,7 @@ export const SettingsProvider = ({ children }) => {
       setCurrency,
       formatAmount,
       formatPrice,
+      formatMoney,
       formatQty,
       togglePrivacyMode,
       setPeaSettings,

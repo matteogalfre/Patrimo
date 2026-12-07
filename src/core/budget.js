@@ -221,11 +221,16 @@ export const newBudgetId = newId;
  * @returns {{income: number|null, expenses: number|null, invest: number|null, savings: number|null, age: number|null, fromBudget: boolean}}
  *   savings : ce qui peut être mis de côté chaque mois (revenus − dépenses)
  */
+/** Montant mensuel pris par défaut quand rien ne le dit (ni budget, ni plans, ni mesure). */
+export const DEFAULT_MONTHLY = 250;
+
 export const householdNumbers = ({ budget, answers = {}, monthlyExpenses, plans = [], measured } = {}) => {
   const t = budget ? budgetTotals(budget) : null;
   const pick = (...values) => values.find((v) => Number(v) > 0) ?? null;
   const income = pick(t?.income, answers.income);
   const expenses = pick(t?.expenses, monthlyExpenses, answers.expenses);
+  // D'où viennent les dépenses : le budget seulement s'il en compte vraiment.
+  const expensesFrom = t?.expenses > 0 ? 'budget' : monthlyExpenses > 0 ? 'manual' : answers.expenses > 0 ? 'answers' : null;
   const planned = plans.filter((p) => p.active && p.amount > 0).reduce((s, p) => s + p.amount, 0);
   const invest = t ? t.invest : pick(planned);
   const savings = income && expenses ? Math.max(0, income - expenses) : pick(measured);
@@ -241,8 +246,14 @@ export const householdNumbers = ({ budget, answers = {}, monthlyExpenses, plans 
     savings,
     // Ce qui reste chaque mois sans être ni dépensé ni investi (budget seulement).
     kept: t ? Math.max(0, t.available) : null,
+    // La même règle dans tous les écrans : ce qui part en placements chaque
+    // mois (le budget, sinon les plans, sinon l'épargne possible), et ce qui
+    // reste sur les comptes (avec un budget seulement).
+    monthlyInvest: t ? t.invest : invest || savings || null,
+    monthlyKept: t ? Math.max(0, t.available) : 0,
     investFrom: t ? 'budget' : invest ? 'plans' : null,
     savingsFrom,
+    expensesFrom,
     age: pick(answers.age),
     fromBudget: !!t,
   };

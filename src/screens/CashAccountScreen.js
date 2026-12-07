@@ -51,7 +51,7 @@ const KIND_HINTS = ['livretJeune', 'cel', 'pel', 'pee', 'percol', 'peaCash', 'ct
 
 const CashAccountScreen = ({ navigation, route }) => {
   const theme = useTheme();
-  const { t, locale, currency: base, formatAmount, formatPrice } = useSettings();
+  const { t, locale, currency: base, formatAmount, formatMoney } = useSettings();
   const { cash, addCashAccount, updateCashAccount, recordCashBalance, removeCashEntry, deleteCashAccount, demo } = usePortfolio();
   const { links } = useBank();
 
@@ -489,7 +489,7 @@ const CashAccountScreen = ({ navigation, route }) => {
                 hint: updateMode === 'deposit' && nextBalance !== null && !Number.isNaN(nextBalance)
                   ? t('cash.depositGives', {
                     // Dans la devise du compte ; masqué en mode discret comme les autres montants.
-                    amount: account.currency === base ? formatAmount(nextBalance, { decimals: 2 }) : formatPrice(nextBalance, account.currency),
+                    amount: formatMoney(nextBalance, account.currency),
                   })
                   : null,
               })}

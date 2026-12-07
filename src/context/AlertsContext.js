@@ -28,6 +28,7 @@ import { STORAGE_KEYS } from '../constants';
 import { usePortfolio } from './PortfolioContext';
 import { useSettings } from './SettingsContext';
 import { presentLocalNotification, ensureNotificationPermission } from '../services/notifications';
+import { DEMO_ALERTS_KEY } from '../services/storage';
 
 const AlertsContext = createContext(undefined);
 
@@ -36,7 +37,11 @@ const genId = () =>
 
 
 export const AlertsProvider = ({ children }) => {
-  const { quotes } = usePortfolio();
+  const { quotes, demo } = usePortfolio();
+  // Mode démo : des alertes à part, comme les opérations d'exemple. Les vraies
+  // ne sonnent pas sur l'exemple et retrouvent leur état au retour.
+  const storageKey = demo ? DEMO_ALERTS_KEY : STORAGE_KEYS.PRICE_ALERTS;
+  const keyRef = useRef(storageKey);
   const { t, formatPrice } = useSettings();
 
   const [alerts, setAlerts] = useState([]);
@@ -44,16 +49,25 @@ export const AlertsProvider = ({ children }) => {
   // Garde-fou contre le double déclenchement entre deux persistances async.
   const firingRef = useRef(new Set());
 
-  // Chargement initial
+  // Chargement initial, et à chaque bascule du mode démo.
   useEffect(() => {
     let alive = true;
+    setHydrated(false);
+    firingRef.current.clear();
     (async () => {
       try {
-        const raw = await AsyncStorage.getItem(STORAGE_KEYS.PRICE_ALERTS);
+        const raw = await AsyncStorage.getItem(storageKey);
         const parsed = raw ? JSON.parse(raw) : [];
-        if (alive && Array.isArray(parsed)) setAlerts(parsed.filter((a) => a && a.assetId));
+        if (alive) {
+          keyRef.current = storageKey;
+          setAlerts(Array.isArray(parsed) ? parsed.filter((a) => a && a.assetId) : []);
+        }
       } catch {
-        // Données corrompues : on repart d'une liste vide.
+        // Données corrompues : on repart d'une liste vide, sur la bonne clé.
+        if (alive) {
+          keyRef.current = storageKey;
+          setAlerts([]);
+        }
       } finally {
         if (alive) setHydrated(true);
       }
@@ -61,10 +75,10 @@ export const AlertsProvider = ({ children }) => {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [storageKey]);
 
   const persist = useCallback((next) => {
-    AsyncStorage.setItem(STORAGE_KEYS.PRICE_ALERTS, JSON.stringify(next)).catch(() => {});
+    AsyncStorage.setItem(keyRef.current, JSON.stringify(next)).catch(() => {});
   }, []);
 
   const updateAlerts = useCallback(
@@ -134,6 +148,8 @@ export const AlertsProvider = ({ children }) => {
       const quote = quotes[a.assetId];
       const current = quote?.price;
       if (typeof current !== 'number' || current <= 0) return false;
+      // Un cours gardé hors ligne peut dater : il ne déclenche rien.
+      if (quote.stale) return false;
       // Un seuil saisi dans une autre devise que la cotation ne se compare pas.
       if (a.currency && quote.currency && a.currency !== quote.currency) return false;
       return a.direction === 'above'

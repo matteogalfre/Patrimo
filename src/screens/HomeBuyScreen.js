@@ -21,24 +21,24 @@ import { availableCash } from '../core/cash';
 import { DEFAULT_INSURANCE, DEFAULT_RATES, MAX_DEBT_RATIO, maxPurchase, simulatePurchase } from '../core/realEstate';
 import { formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
+import { reserveMonths } from '../core/profile';
 
 const parseNum = (s) => {
   const n = Number(normalizeNumber(s ?? ''));
   return Number.isFinite(n) ? n : null;
 };
 const YEARS = [15, 20, 25];
-const RESERVE_MONTHS = 3;
 
 const HomeBuyScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, locale, formatAmount, currencySymbol } = useSettings();
   const { cash, debts } = usePortfolio();
-  const { addGoal, goals, monthlyExpenses } = usePlanning();
+  const { addGoal, goals, profile } = usePlanning();
   const numbers = useMyNumbers();
   const dec = (v) => String(v).replace('.', locale.startsWith('en') ? '.' : ',');
 
   // Apport proposé : l'épargne disponible, moins quelques mois de dépenses à garder.
-  const reserve = (monthlyExpenses || numbers.expenses || 0) * RESERVE_MONTHS;
+  const reserve = (numbers.expenses || 0) * reserveMonths(profile?.answers);
   const spare = Math.max(0, availableCash(cash.accounts) - reserve);
 
   const [price, setPrice] = useState('200000');
@@ -197,7 +197,7 @@ const HomeBuyScreen = ({ navigation }) => {
             {field('works', t('homeBuy.works'), works, setWorks, { suffix: currencySymbol })}
             {field('contribution', t('homeBuy.contribution'), contribution, setContribution, {
               suffix: currencySymbol,
-              hint: t('homeBuy.contributionHint', { amount: money(spare), months: RESERVE_MONTHS }),
+              hint: t('homeBuy.contributionHint', { amount: money(spare), months: reserveMonths(profile?.answers) }),
             })}
             <View style={styles.field}>
               <Text style={[styles.label, { color: theme.colors.text }]}>{t('homeBuy.duration')}</Text>

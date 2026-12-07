@@ -5,7 +5,7 @@
  * information, les achats et ventes qui y ramèneraient d'un coup.
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   View,
   Text,
@@ -40,6 +40,7 @@ import { CLASS_COLORS } from '../utils/assetColors';
 import { formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
 import { splitCash } from '../core/cash';
+import { DEFAULT_MONTHLY } from '../core/budget';
 
 const STEP = 5;
 const roundTo = (v, step) => Math.round(v / step) * step;
@@ -60,10 +61,10 @@ const RebalanceScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, formatAmount, currencySymbol } = useSettings();
   const { totals, cash } = usePortfolio();
-  const { targets: saved, setTargets, monthlyExpenses } = usePlanning();
+  const { targets: saved, setTargets } = usePlanning();
   // Le prochain versement : ce que ton budget investit chaque mois, sinon ton épargne.
   const numbers = useMyNumbers();
-  const monthly = numbers.invest || numbers.savings;
+  const monthly = numbers.monthlyInvest || DEFAULT_MONTHLY;
 
   // L'épargne salariale (PEE, PERCOL) est placée en fonds : elle compte avec les actions.
   const values = useMemo(() => {
@@ -77,11 +78,18 @@ const RebalanceScreen = ({ navigation }) => {
   const current = allocationPct(values);
 
   const [targets, setLocal] = useState(() => (targetsValid(saved) ? saved : initialTargets(current)));
-  const [amountInput, setAmountInput] = useState(String(monthly || 500));
+  const [amountInput, setAmountInput] = useState(String(Math.round(monthly)));
+  // Tes chiffres arrivent parfois après l'ouverture : tant que tu n'as rien tapé, le montant suit.
+  const amountTouched = useRef(false);
+  useEffect(() => {
+    if (!amountTouched.current) setAmountInput(String(Math.round(monthly)));
+  }, [monthly]);
   const amount = Math.max(0, Number(normalizeNumber(amountInput)) || 0);
 
   const split = splitContribution({ values, targets, amount });
   const full = fullRebalance({ values, targets });
+  // Les mêmes dépenses que les autres écrans : le budget, sinon la saisie, sinon le questionnaire.
+  const monthlyExpenses = numbers.expenses;
   const fund = fundBasedTargets({ values, monthlyExpenses });
   const insights = rebalanceInsights({ values, monthlyExpenses });
   const cardStyle = [styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }];
@@ -189,7 +197,10 @@ const RebalanceScreen = ({ navigation }) => {
             <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
               <TextInput
                 value={amountInput}
-                onChangeText={setAmountInput}
+                onChangeText={(v) => {
+                  amountTouched.current = true;
+                  setAmountInput(v);
+                }}
                 keyboardType="decimal-pad"
                 style={[styles.input, { color: theme.colors.text }]}
                 accessibilityLabel={t('rebalance.nextTitle')}

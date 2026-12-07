@@ -51,10 +51,10 @@ export default {
   dashboard: {
     recentBuys: 'Derniers achats',
     title: 'Mon patrimoine',
-    totalValue: 'Valeur totale',
+    totalValue: 'Patrimoine financier',
     today: 'aujourd\'hui',
     netInvested: 'Capital investi',
-    totalPnl: 'Plus-value totale',
+    totalPnl: 'Gain total',
     myAssets: 'Mes actifs',
     allocation: 'Répartition',
     allocationBy: {
@@ -69,9 +69,9 @@ export default {
     realizedPnl: 'Plus-values réalisées',
     dividends: 'Dividendes',
     feesIncluded: 'Frais déjà déduits : {{amount}}',
-    investedAt: 'Investi {{amount}}',
+    investedAt: 'Versé {{amount}}',
     legendValue: 'Valeur',
-    legendInvested: 'Argent investi',
+    legendInvested: 'Versé',
     priceUnavailable: 'Cours indisponible pour {{symbols}} : valorisé à son prix de revient.',
     staleQuotes: 'Hors ligne : cours du {{date}}, mis à jour dès le retour du réseau.',
     oversold: {
@@ -95,9 +95,9 @@ export default {
   portfolio: {
     title: 'Portefeuille',
     holdings: 'Positions',
-    totalValue: 'Valeur totale',
+    totalValue: 'Patrimoine financier',
     ofWhichCash: 'Placements {{invested}} · liquidités {{cash}}',
-    netInvested: 'Investi',
+    netInvested: 'Capital investi',
     closed: 'Soldée',
     showClosed: {
       one: 'Voir la position soldée',
@@ -221,7 +221,7 @@ export default {
     fxEffect: 'dont effet de change',
     realized: 'Plus-value réalisée',
     dividends: 'Dividendes',
-    totalPnl: 'Plus-value totale',
+    totalPnl: 'Gain total',
     pricePending: 'Certaines opérations n\'ont pas encore de prix : la plus-value affichée est provisoire.',
     pricePendingShort: 'Prix à venir',
     deleteOpTitle: 'Supprimer cette opération ?',
@@ -379,8 +379,8 @@ export default {
       optimistic: 'Optimiste',
     },
     contributed: 'Total versé',
-    gains: 'Plus-values générées',
-    monthly: 'Épargne mensuelle',
+    gains: 'Gains générés',
+    monthly: 'Investi chaque mois',
     perMonth: 'mois',
     monthlyHint: 'Moyenne de tes 12 derniers mois : {{amount}}',
     horizon: 'Horizon',
@@ -397,7 +397,7 @@ export default {
       safety: 'Garde d\'abord une épargne de précaution disponible (souvent 3 à 6 mois de dépenses) avant d\'investir le reste.',
       shareValue: '{{pct}} · {{amount}}',
       horizon: 'Sur combien de temps',
-      keepFund: 'Pour garder {{amount}} de côté (3 mois de dépenses), investis au plus {{pct}}.',
+      keepFund: 'Pour garder {{amount}} de côté ({{months}} mois de dépenses), investis au plus {{pct}}.',
       missed: 'Manque à gagner si ces {{amount}} restent sur tes comptes {{count}} ans :',
       zero: 'Déplace le curseur pour voir ce que rapporterait une partie de tes liquidités.',
     },
@@ -440,7 +440,7 @@ export default {
       title: 'PEA',
       young: 'Tant que tu ne retires rien, il n\'y a rien à déclarer. Un retrait avant le {{date}} clôture le plan et rend les gains imposables.',
       mature: 'Plus de 5 ans : tu peux retirer sans clôturer le plan. Les gains retirés sont exonérés d\'impôt sur le revenu, seuls les prélèvements sociaux sont dus.',
-      latent: 'Gains accumulés dans le PEA',
+      latent: 'Gain total du PEA',
     },
     export: 'Exporter en CSV',
     disclaimer: 'Une aide au calcul, pas un conseil fiscal. Vérifie avec l\'IFU de ton courtier et les notices officielles avant de déclarer.',
@@ -481,12 +481,13 @@ export default {
   },
 
   settings: {
+    deleteAllMsgDemo: 'Tu es en mode démo : seul l\'exemple est effacé, tes vraies données ne sont pas touchées.',
     title: 'Réglages',
     yourData: 'Tes données',
     assets: 'Actifs',
     transactions: 'Opérations',
 
-    backupRestore: 'SAUVEGARDE ET IMPORT',
+    backupRestore: 'Sauvegarde et import',
     backupInfo: 'Tes données restent sur ton téléphone, rien n\'est envoyé sur un serveur. Pense à exporter une sauvegarde de temps en temps.',
     lastBackup: 'Dernière sauvegarde',
     crashLog: 'Journal d\'erreurs',
@@ -506,7 +507,7 @@ export default {
     importSkipped: '{{count}} ligne(s) ignorée(s) car incomplètes (sans symbole, quantité ou date).',
     importUnknown: 'Ce fichier n\'est pas une sauvegarde Patrimo.',
 
-    preferences: 'PRÉFÉRENCES',
+    preferences: 'Préférences',
     currency: 'Devise de référence',
     language: 'Langue',
     theme: 'Thème',
@@ -525,10 +526,10 @@ export default {
     peaDepositsHint: 'Le total de tes versements, visible sur ton relevé. Laisse vide pour l\'estimation automatique.',
     peaDepositsHintEstimated: 'Estimation actuelle : {{amount}}. Laisse vide pour la garder.',
 
-    dangerZone: 'ZONE DANGER',
+    dangerZone: 'Zone danger',
     deleteAll: 'Supprimer toutes les données',
     deleteAllTitle: 'Supprimer toutes les données ?',
-    deleteAllMsg: 'Toutes tes opérations et tes dividendes seront définitivement supprimés. Exporte une sauvegarde avant si tu as un doute.',
+    deleteAllMsg: 'Tout sera supprimé : opérations, dividendes, comptes et livrets, crédits, biens, budget, objectifs, achats programmés, alertes et banques reliées. Exporte une sauvegarde avant si tu as un doute.',
     deleteSuccess: 'Toutes les données ont été supprimées.',
 
     pinLock: 'Verrouillage par code',
@@ -603,7 +604,7 @@ export default {
     yearlyTotal: 'Frais estimés par an',
     ofWealth: 'soit {{value}} de ton patrimoine chaque année',
     lossLine: 'Sur {{count}} ans, environ {{amount}} de manque à gagner : ce que cet argent aurait rapporté placé.',
-    scanNote: 'Frais des ETF : TER saisi × valeur actuelle. Courtage : frais réellement payés sur les 12 derniers mois. Rendement supposé de 5 % par an pour le manque à gagner.',
+    scanNote: 'Frais des ETF : TER saisi × valeur actuelle. Courtage : frais réellement payés sur les 12 derniers mois. Manque à gagner calculé à {{rate}} par an, comme dans Projection.',
     terShort: 'TER {{value}}',
     high: 'élevé',
     amountPerYear: '{{amount}}/an',
@@ -668,6 +669,7 @@ export default {
     title: 'Objectifs',
     entrySubtitle: 'Un montant, une date, et le rythme pour y arriver',
     fund: {
+      fromBudget: '{{amount}} par mois, d\'après ton budget',
       title: 'Épargne de précaution',
       intro: 'L\'argent disponible tout de suite en cas de coup dur. On conseille souvent 3 à 6 mois de dépenses.',
       expenses: 'Tes dépenses mensuelles',
@@ -698,7 +700,7 @@ export default {
     errors: {
       form: 'Donne un nom et un montant à ton objectif.',
     },
-    note: 'Calcul sur tout ton patrimoine : 5 % par an en moyenne sur les placements, le taux de tes livrets sur les liquidités, et ton épargne actuelle de {{monthly}} par mois.',
+    note: 'Calcul sur ton patrimoine financier, ou sur les comptes cochés : {{rate}} par an en moyenne sur les placements, le taux de tes livrets sur les liquidités, et ce que tu investis chaque mois ({{monthly}}).',
     suggest: {
       intro: 'Tes projets du questionnaire :',
       home: {
@@ -751,7 +753,7 @@ export default {
   plans: {
     late: 'En retard : échéance de {{month}}',
     deleteMsg: 'Les achats déjà saisis restent. Seuls le rappel et l\'annonce sur l\'accueil disparaissent.',
-    deleteTitle: 'Supprimer ce plan ?',
+    deleteTitle: 'Supprimer cet achat programmé ?',
     dayLater: 'Jour suivant',
     dayEarlier: 'Jour précédent',
     soonTitle: {
@@ -789,11 +791,11 @@ export default {
     remindersTitle: 'Rappels',
     reminderPlans: 'Me rappeler mes achats programmés',
     reminderPlansSub: 'Une notification le jour prévu, à 9 h',
-    reminderCash: 'Mettre à jour mes livrets',
+    reminderCash: 'Mettre à jour mes comptes',
     reminderCashSub: 'Une notification le 1er de chaque mois',
     notificationTitle: 'Achat programmé',
     notificationBody: 'C\'est le jour de ton achat de {{name}}. Saisis-le dans Patrimo une fois passé.',
-    cashReminderTitle: 'Tes livrets',
+    cashReminderTitle: 'Tes comptes',
     cashReminderBody: 'Nouveau mois : pense à mettre à jour le solde de tes comptes.',
     fromBudgetTitle: 'Depuis ton budget',
     fromBudgetSub: 'Tes investissements mensuels pas encore programmés : un toucher pour en faire un rappel.',
@@ -868,7 +870,7 @@ export default {
     via: 'via {{names}}',
     direct: 'en direct',
     holdingsEmpty: 'Aucun ETF reconnu : rien à décomposer pour l\'instant.',
-    holdingsSource: 'Composition au {{date}} (fichiers iShares), 20 premières lignes de chaque indice : les poids sont des minimums. En % de ton patrimoine total.',
+    holdingsSource: 'Composition au {{date}} (fichiers iShares), 20 premières lignes de chaque indice : les poids sont des minimums. En % de tes placements.',
     overlapTitle: 'Doublons entre tes ETF',
     overlapLine: '{{a}} et {{b}} se recoupent à {{pct}} au moins : une bonne partie de l\'argent va dans les mêmes sociétés.',
     overlapSame: '{{a}} et {{b}} suivent le même indice : deux ETF pour la même chose.',
@@ -954,7 +956,7 @@ export default {
   },
 
   accountsSettings: {
-    title: 'Comptes et courtiers',
+    title: 'Enveloppes et courtiers',
     subtitle: 'PEA, établissement de chaque enveloppe, frais de courtage',
   },
 
@@ -1003,7 +1005,7 @@ export default {
     contributed: 'Pour {{amount}} versés au total.',
     perYear: '{{value}} par an',
     you: 'Toi (valeur + dividendes)',
-    invested: 'Argent versé',
+    invested: 'Versements',
     dividendsNote: 'Ta valeur compte les {{amount}} de dividendes touchés : l\'ETF de référence, lui, réinvestit les siens.',
     method: 'Référence : {{name}} ({{symbol}}), ETF capitalisant en euros, frais annuels compris dans son cours. Chaque achat achète des parts au cours du jour, chaque vente en revend.',
     methodLivret: 'Livret A au taux officiel de chaque période, intérêts comptés chaque jour, sans tenir compte du plafond.',
@@ -1031,7 +1033,7 @@ export default {
     legendGoal: 'Objectif',
     oddsNote: 'Chances d\'avoir atteint l\'objectif à chaque date, sur 600 trajectoires de marché simulées.',
     income: 'Revenu mensuel visé',
-    savings: 'Épargne mensuelle',
+    savings: 'Mis de côté chaque mois',
     perMonth: '{{amount}}/mois',
     withdrawal: 'Taux de retrait',
     withdrawalNote: 'La part du capital retirée chaque année. La règle des 4 % vient d\'une étude américaine sur 30 ans de retraite ; pour vivre plus longtemps de ses placements, 3 à 3,5 % est plus prudent.',
@@ -1128,7 +1130,7 @@ export default {
         hint: 'Net, avant impôt sur le revenu. Un ordre d\'idée suffit.',
       },
       expenses: {
-        title: 'Et combien dépensez-vous par mois ?',
+        title: 'Et combien dépenses-tu par mois ?',
         hint: 'Loyer ou crédit, courses, factures… Ça sert à calculer ton épargne de précaution.',
       },
       debts: {
@@ -1336,10 +1338,12 @@ export default {
   },
 
   budget: {
+    removeCategoryMsg: 'La catégorie et tous ses postes disparaissent du budget.',
+    removeCategoryTitle: 'Supprimer « {{name}} » ?',
     title: 'Budget',
     entrySubtitle: 'Où part ton argent chaque mois',
-    entryRate: 'Taux d\'épargne : {{rate}}',
-    savingsRate: 'Taux d\'épargne',
+    entryRate: 'Part investie : {{rate}}',
+    savingsRate: 'Part investie',
     possibleRate: 'Taux possible',
     stats: {
       income: 'Revenus',
@@ -1373,7 +1377,7 @@ export default {
     labelField: 'Nom',
     amountField: 'Montant de {{name}}',
     categoryField: 'Nom de la catégorie',
-    note: 'Montants mensuels, à ajuster librement. Taux d\'épargne : ce que tu investis ÷ tes revenus. Taux possible : ce qui reste une fois les dépenses payées ÷ tes revenus. Tout reste sur ton téléphone.',
+    note: 'Montants mensuels, à ajuster librement. Part investie : ce que tu investis ÷ tes revenus. Taux possible : ce qui reste une fois les dépenses payées ÷ tes revenus. Tout reste sur ton téléphone.',
     defaults: {
       salary: 'Salaire',
       invest: 'Investissements',
@@ -1393,7 +1397,7 @@ export default {
     },
     export: 'Image',
     exportTitle: 'Mon budget du mois',
-    exportSubtitle: 'Taux d\'épargne {{rate}} · Revenus {{income}} · Reste {{available}}',
+    exportSubtitle: 'Part investie {{rate}} · Revenus {{income}} · Reste {{available}}',
     exportFooter: 'Fait avec Patrimo',
     exportError: 'L\'image n\'a pas pu être créée. Réessaie dans un instant.',
     real: {
@@ -1489,7 +1493,7 @@ export default {
     title: 'Immobilier et crédits',
     entrySubtitle: 'Tes biens, tes crédits et ton patrimoine net',
     netWorth: 'Patrimoine net',
-    financial: 'Placements et liquidités',
+    financial: 'Patrimoine financier',
     realEstate: 'Immobilier',
     debts: 'Crédits restant à rembourser',
     monthly: 'Mensualités en cours : {{amount}} par mois (ta part).',
@@ -1798,7 +1802,7 @@ export default {
 
   widget: {
     today: 'auj.',
-    totalGain: 'Plus-value totale',
+    totalGain: 'Gain total',
   },
 
   currencies: {

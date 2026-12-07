@@ -28,7 +28,7 @@ import { fxService } from '../services/fxService';
 import { DUST, computeInvestedSeries, computePortfolio, computePeaStats, computeValueSeries } from '../core/engine';
 import { createFxConverter, rateAt } from '../core/fx';
 import { ACCOUNTS, positionKey } from '../core/assets';
-import { cashValueSeries, computeCash, normalizeCashAccount, withBalance } from '../core/cash';
+import { cashValueSeries, computeCash, envelopeOf, normalizeCashAccount, withBalance } from '../core/cash';
 import { computeIncome } from '../core/income';
 import { computeDebts } from '../core/loans';
 import { computeRealEstate } from '../core/realEstate';
@@ -411,8 +411,11 @@ export const PortfolioProvider = ({ children }) => {
     const tx = onlyCash ? [] : transactions.filter(
       (t) => (!account || t.account === account) && (!assetId || t.assetId === assetId),
     );
-    // Les liquidités comptent dans la vue globale et dans leur propre vue.
-    const cashList = (!account && !assetId) || onlyCash ? cashAccounts : [];
+    // Les liquidités comptent dans la vue globale et dans leur propre vue ; les
+    // espèces d'un PEA ou d'un compte-titres, dans leur enveloppe.
+    const cashList = assetId ? [] : !account ? cashAccounts
+      : onlyCash ? cashAccounts.filter((a) => !envelopeOf(a))
+        : cashAccounts.filter((a) => envelopeOf(a) === account);
     if (!tx.length && !cashList.length) return empty;
 
     const today = new Date();

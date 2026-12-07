@@ -248,10 +248,12 @@ const AddTransactionScreen = ({ navigation, route }) => {
     || (asset?.assetType === ASSET_TYPES.CRYPTO ? 'USD' : null);
   const effectiveCurrency = priceCurrency || assetCurrency || base;
   const expectedCurrency = divEvents.currency || assetCurrency || base;
-  const expectedValue = expected ? expected.net ?? expected.gross : null;
+  // Seulement un montant net : la fiscalité traite chaque dividende saisi comme net. Un
+  // dividende étranger (net inconnu) n'est pas pré-rempli, son brut reste affiché pour info.
+  const expectedValue = expected ? expected.net : null;
   const divOptions = [...new Set([base, assetCurrency, divEvents.currency].filter(Boolean))];
   useEffect(() => {
-    if (!expected || isEdit || amountTouched.current || !divOptions.includes(expectedCurrency)) return;
+    if (!expected || expectedValue == null || isEdit || amountTouched.current || !divOptions.includes(expectedCurrency)) return;
     setDivCurrency(expectedCurrency);
     setAmount(toInput(expectedValue, locale));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -713,7 +715,7 @@ const AddTransactionScreen = ({ navigation, route }) => {
                             rate: formatPercent(flatTaxRate(date.getFullYear()), { showSign: false, decimals: 1 }),
                           })}
                     </Text>
-                    {divOptions.includes(expectedCurrency) && (parseNum(amount) !== Math.round(expectedValue * 100) / 100 || divCurrency !== expectedCurrency) && (
+                    {expectedValue != null && divOptions.includes(expectedCurrency) && (parseNum(amount) !== Math.round(expectedValue * 100) / 100 || divCurrency !== expectedCurrency) && (
                       <TouchableOpacity
                         onPress={() => {
                           Haptics.selectionAsync();

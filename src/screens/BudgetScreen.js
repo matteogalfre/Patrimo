@@ -21,6 +21,7 @@ import { shareSankeyImage } from '../components/charts/sankeyImage';
 import SegmentedControl from '../components/SegmentedControl';
 import { budgetTotals, defaultBudget, groupTotal, newBudgetId, realInvesting } from '../core/budget';
 import { formatPercent } from '../utils/formatters';
+import { ConfirmModal } from '../components';
 
 const TABS = ['income', 'invest', 'expense'];
 const SAVE_DELAY = 400;
@@ -137,6 +138,8 @@ const BudgetScreen = ({ navigation }) => {
       return b;
     });
   };
+  // Une catégorie entière part avec tous ses postes : on demande d'abord.
+  const [confirmGroup, setConfirmGroup] = useState(null);
   const removeGroup = (groupId) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     edit((b) => {
@@ -364,8 +367,8 @@ const BudgetScreen = ({ navigation }) => {
                     accessibilityLabel={t('budget.categoryField')}
                   />
                   <Text style={[styles.groupTotal, { color: theme.colors.textSecondary }]}>{money(groupTotal(g))}</Text>
-                  <TouchableOpacity onPress={() => removeGroup(g.id)} style={styles.trash} accessibilityRole="button" accessibilityLabel={t('budget.removeCategory')}>
-                    <Ionicons name="close-circle-outline" size={18} color={theme.colors.textTertiary} />
+                  <TouchableOpacity onPress={() => setConfirmGroup(g)} style={styles.trash} accessibilityRole="button" accessibilityLabel={t('budget.removeCategory')}>
+                    <Ionicons name="trash-outline" size={16} color={theme.colors.textTertiary} />
                   </TouchableOpacity>
                 </View>
                 {g.items.map((it) => row({
@@ -388,6 +391,18 @@ const BudgetScreen = ({ navigation }) => {
 
         <Text style={[styles.note, { color: theme.colors.textTertiary }]}>{t('budget.note')}</Text>
       </ScrollView>
+      <ConfirmModal
+        visible={!!confirmGroup}
+        title={t('budget.removeCategoryTitle', { name: confirmGroup?.label || confirmGroup?.name || '' })}
+        message={t('budget.removeCategoryMsg')}
+        confirmText={t('common.delete')}
+        destructive
+        onClose={() => setConfirmGroup(null)}
+        onConfirm={() => {
+          removeGroup(confirmGroup.id);
+          setConfirmGroup(null);
+        }}
+      />
     </SafeAreaView>
   );
 };

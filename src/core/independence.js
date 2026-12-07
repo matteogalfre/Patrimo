@@ -38,13 +38,15 @@ export const targetCapital = (monthlyIncome, withdrawalRate) => (
 /**
  * Rendement et volatilité attendus d'après la répartition.
  * @param {{stock: number, crypto: number, cash: number}} values - montants par classe
+ * @param {{cashMu?: number}} [opts] - rendement réel des liquidités (le taux de tes
+ *   livrets moins l'inflation, comme dans Projection) ; 0 par défaut
  * @returns {{mu: number, sigma: number}} en %
  */
-export const portfolioAssumptions = ({ stock = 0, crypto = 0, cash = 0 }) => {
+export const portfolioAssumptions = ({ stock = 0, crypto = 0, cash = 0 }, { cashMu = ASSUMPTIONS.cash.mu } = {}) => {
   const total = stock + crypto + cash;
   if (!(total > 0)) return { ...ASSUMPTIONS.stock };
   const w = { stock: stock / total, crypto: crypto / total, cash: cash / total };
-  const mu = w.stock * ASSUMPTIONS.stock.mu + w.crypto * ASSUMPTIONS.crypto.mu + w.cash * ASSUMPTIONS.cash.mu;
+  const mu = w.stock * ASSUMPTIONS.stock.mu + w.crypto * ASSUMPTIONS.crypto.mu + w.cash * cashMu;
   const s = w.stock * ASSUMPTIONS.stock.sigma;
   const c = w.crypto * ASSUMPTIONS.crypto.sigma;
   const k = w.cash * ASSUMPTIONS.cash.sigma;

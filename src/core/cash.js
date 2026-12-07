@@ -25,6 +25,14 @@ export const PICKABLE_KINDS = Object.freeze(CASH_KINDS.filter((k) => k !== 'brok
 /** Espèces d'une enveloppe de bourse : le type et l'enveloppe qui va avec. */
 export const ENVELOPE_CASH = Object.freeze({ peaCash: 'PEA', ctoCash: 'CTO' });
 
+/** Enveloppe d'un compte d'espèces (PEA, CTO), ou null pour un compte ordinaire. */
+export const envelopeOf = (account) => ENVELOPE_CASH[account?.kind] || null;
+
+/** Valeur des espèces rangées dans une enveloppe : elles comptent avec ses titres, comme sur le relevé du courtier. */
+export const envelopeCash = (accounts = [], envelope) => accounts
+  .filter((a) => envelopeOf(a) === envelope)
+  .reduce((s, a) => s + (a.value || 0), 0);
+
 /**
  * Comptes placés en fonds (épargne salariale) : leur valeur suit les
  * marchés, pas un taux. Ni taux, ni comparaison à l'inflation : on suit le
@@ -34,10 +42,11 @@ export const INVESTED_KINDS = Object.freeze(['pee', 'percol']);
 
 /**
  * Comptes disponibles tout de suite, sans perte : ceux qui comptent pour
- * l'épargne de précaution (pas le PEL, l'épargne salariale, l'assurance-vie
- * ni un compte à terme, bloqués ou longs à récupérer).
+ * l'épargne de précaution (pas le PEL, l'épargne salariale, l'assurance-vie,
+ * les espèces du PEA ni un compte à terme, bloqués ou longs à récupérer ;
+ * les espèces d'un compte-titres, elles, se retirent quand on veut).
  */
-export const AVAILABLE_KINDS = Object.freeze(['livretA', 'ldds', 'lep', 'livretJeune', 'cel', 'current', 'other']);
+export const AVAILABLE_KINDS = Object.freeze(['livretA', 'ldds', 'lep', 'livretJeune', 'cel', 'current', 'ctoCash', 'other']);
 
 /**
  * Plafonds des versements sur les livrets réglementés (les intérêts peuvent

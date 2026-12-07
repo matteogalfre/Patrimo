@@ -166,10 +166,10 @@ const PassiveIncomeScreen = ({ navigation }) => {
                   mutedColor={theme.colors.primaryMuted}
                   textColor={theme.colors.text}
                   labelColor={theme.colors.textTertiary}
-                  formatValue={(v) => formatAmount(v)}
+                  formatValue={(v) => formatAmount(v, { decimals: 0 })}
                 />
                 <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>
-                  {t('income.ttm', { amount: formatAmount(income.ttm) })} · {t('income.allTime', { amount: formatAmount(income.total) })}
+                  {t('income.ttm', { amount: formatAmount(income.ttm, { decimals: 0 }) })} · {t('income.allTime', { amount: formatAmount(income.total, { decimals: 0 }) })}
                 </Text>
               </View>
             )}
@@ -192,7 +192,7 @@ const PassiveIncomeScreen = ({ navigation }) => {
                         {t('income.payments', { count: a.count })} · {t('income.lastPayment', { date: formatDate(a.last, { locale }) })}
                       </Text>
                     </View>
-                    <Text style={[styles.rowValue, { color: theme.colors.text }]}>{formatAmount(a.total)}</Text>
+                    <Text style={[styles.rowValue, { color: theme.colors.text }]}>{formatAmount(a.total, { decimals: 0 })}</Text>
                   </TouchableOpacity>
                 ))}
               </View>

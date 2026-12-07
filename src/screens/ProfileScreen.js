@@ -233,7 +233,8 @@ const ProfileScreen = ({ navigation, route }) => {
       averageTer: computeFees(held, effectiveTers(fees)).averageTer,
       brokeragePct: brokerageFees({ transactions, fx }).last12.pct,
       topCountryPct: country?.pct || 0,
-      topStockPct: overview.value > 0 ? (topStock / overview.value) * 100 : 0,
+      // Même base que le premier pays : les placements, sans les livrets.
+      topStockPct: totals.value > 0 ? (topStock / totals.value) * 100 : 0,
     };
   }, [cash.accounts, totals, overview.value, pea, assets, overrides, fees, transactions, fx]);
 

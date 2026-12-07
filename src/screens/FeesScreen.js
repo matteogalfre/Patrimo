@@ -27,6 +27,7 @@ import { ACTIVE_FUND_TER, REFERENCE_ETFS } from '../constants/etfBenchmarks';
 import { ACCOUNTS } from '../core/assets';
 import { formatDate, formatPercent } from '../utils/formatters';
 import EmptyState from '../components/EmptyState';
+import { SCENARIOS } from '../core/projection';
 
 const HIGH_TER = 0.5;
 
@@ -35,7 +36,7 @@ const FeesScreen = ({ navigation, route }) => {
   const { t, locale, formatAmount } = useSettings();
   const { assets, positions, transactions, fx, overview, totals } = usePortfolio();
   const { fees, brokerRules, ttf, accountInstitutions, plans } = usePlanning();
-  const monthlyInvest = useMyNumbers().invest || 0;
+  const monthlyInvest = useMyNumbers().monthlyInvest || 0;
   const account = route?.params?.account || null;
 
   const held = useMemo(
@@ -176,7 +177,7 @@ const FeesScreen = ({ navigation, route }) => {
                 </Text>
               )}
               <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>
-                {t('fees.scanNote')}{ACTIVE_FUND_TER ? ` ${t('fees.activeSource', { source: ACTIVE_FUND_TER.label })}` : ''}
+                {t('fees.scanNote', { rate: formatPercent(SCENARIOS.median, { showSign: false, decimals: 0 }) })}{ACTIVE_FUND_TER ? ` ${t('fees.activeSource', { source: ACTIVE_FUND_TER.label })}` : ''}
               </Text>
             </View>
 

@@ -29,8 +29,8 @@ import { useMyNumbers } from '../hooks/useMyNumbers';
 import { averageCashRate, realRate, SCENARIOS } from '../core/projection';
 import { emergencyFund, goalMoney, goalStatus, GOAL_ENVELOPES, sharedSources } from '../core/goals';
 import { availableCash, splitCash } from '../core/cash';
-import { emergencyMonths } from '../core/profile';
-import { formatDate } from '../utils/formatters';
+import { reserveMonths } from '../core/profile';
+import { formatDate, formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
 
 const parseNum = (s) => {
@@ -49,7 +49,12 @@ const GoalsScreen = ({ navigation }) => {
   const { t, locale, formatAmount, currencySymbol } = useSettings();
   const { overview, cash, positions } = usePortfolio();
   const { goals, addGoal, updateGoal, removeGoal, monthlyExpenses, setMonthlyExpenses, profile } = usePlanning();
-  const monthly = useMyNumbers().savings || 0;
+  // La même règle que Projection : l'investi va aux placements, le reste du budget dort sur les comptes.
+  const numbers = useMyNumbers();
+  const monthly = numbers.monthlyInvest || 0;
+  const monthlyKept = numbers.monthlyKept || 0;
+  // Avec un budget, ses dépenses font foi (lecture seule ici) ; sinon on les saisit.
+  const expensesFromBudget = numbers.expensesFrom === 'budget';
 
   const [expensesInput, setExpensesInput] = useState(monthlyExpenses ? String(monthlyExpenses) : '');
   const [name, setName] = useState('');
@@ -69,17 +74,18 @@ const GoalsScreen = ({ navigation }) => {
     invested: Math.max(0, overview.investedValue ?? overview.value - cash.total) + split.funds,
     cash: split.liquid,
     // En euros d'aujourd'hui : la cible garde son pouvoir d'achat.
-    cashRate: realRate(averageCashRate(cash.total, cash.yearlyInterest)),
+    cashRate: realRate(averageCashRate(split.liquid, cash.yearlyInterest)),
     annualRate: SCENARIOS.median,
     monthly,
-  }), [overview, cash, monthly, split]);
+    monthlyCash: monthlyKept,
+  }), [overview, cash, monthly, monthlyKept, split]);
 
   // Seul l'argent disponible tout de suite compte ; la cible suit le profil
   // (6 mois pour des revenus irréguliers, plus avec des enfants).
   const fund = emergencyFund({
     cash: availableCash(cash.accounts),
-    monthlyExpenses,
-    target: profile?.answers ? emergencyMonths(profile.answers) : 3,
+    monthlyExpenses: numbers.expenses,
+    target: reserveMonths(profile?.answers),
   });
   const gaugeMax = fund ? Math.max(12, fund.high + 3) : 12;
   const gaugePos = fund ? Math.min(1, fund.months / gaugeMax) : 0;
@@ -181,6 +187,13 @@ const GoalsScreen = ({ navigation }) => {
             <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('goals.fund.title')}</Text>
             <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>{t('goals.fund.intro')}</Text>
             <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.fund.expenses')}</Text>
+            {expensesFromBudget ? (
+              <TouchableOpacity onPress={() => navigation.navigate('Budget')} accessibilityRole="button" style={styles.link}>
+                <Text style={[styles.sub, { color: theme.colors.text }]}>
+                  {t('goals.fund.fromBudget', { amount: formatAmount(numbers.expenses, { decimals: 0 }) })}
+                </Text>
+              </TouchableOpacity>
+            ) : (
             <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
               <TextInput
                 value={expensesInput}
@@ -196,6 +209,7 @@ const GoalsScreen = ({ navigation }) => {
               />
               <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{currencySymbol} / {t('projection.perMonth')}</Text>
             </View>
+            )}
             {fund && (
               <>
                 <Text style={[styles.big, { color: levelColor[fund.level] }]}>
@@ -378,7 +392,10 @@ const GoalsScreen = ({ navigation }) => {
           </View>
 
           <Text style={[styles.note, { color: theme.colors.textTertiary }]}>
-            {t('goals.note', { monthly: formatAmount(monthly, { decimals: 0 }) })}
+            {t('goals.note', {
+              monthly: formatAmount(monthly, { decimals: 0 }),
+              rate: formatPercent(SCENARIOS.median, { showSign: false, decimals: 0 }),
+            })}
           </Text>
         </ScrollView>
       </KeyboardAvoidingView>

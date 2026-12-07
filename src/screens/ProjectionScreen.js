@@ -36,26 +36,27 @@ import { splitCash } from '../core/cash';
 import { useMyNumbers } from '../hooks/useMyNumbers';
 import { formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
+import { DEFAULT_MONTHLY } from '../core/budget';
+import { reserveMonths } from '../core/profile';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CHART_WIDTH = SCREEN_WIDTH - 32 - 32;
 const HORIZONS = [10, 20, 30];
 // Épargne de précaution conseillée avant d'investir ses liquidités.
-const SAFETY_MONTHS = 3;
 
 const ProjectionScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, formatAmount, currencySymbol } = useSettings();
   const { overview, cash } = usePortfolio();
-  const { monthlyExpenses } = usePlanning();
+  const { profile } = usePlanning();
 
   // Ce qui part chaque mois : avec un budget, ce qui est investi va aux
   // placements et ce qui reste dort sur les comptes ; sinon les achats
   // programmés, le questionnaire ou ce que l'app mesure.
   const numbers = useMyNumbers();
   const split = numbers.fromBudget && numbers.invest != null;
-  const suggestedMonthly = Math.round((split ? numbers.invest : numbers.invest || numbers.savings) || (split ? 0 : 250));
-  const suggestedKept = split ? Math.round(numbers.kept || 0) : 0;
+  const suggestedMonthly = Math.round(numbers.monthlyInvest ?? DEFAULT_MONTHLY);
+  const suggestedKept = Math.round(numbers.monthlyKept || 0);
   let monthlyHint = null;
   if (split) monthlyHint = t('projection.hintBudget', { invest: formatAmount(suggestedMonthly, { decimals: 0, reveal: true }), kept: formatAmount(suggestedKept, { decimals: 0, reveal: true }) });
   else if (numbers.investFrom === 'plans') monthlyHint = t('projection.hintPlans');
@@ -128,7 +129,8 @@ const ProjectionScreen = ({ navigation }) => {
   }));
   const cashXLabels = keep.median.points.map((p, i, arr) => (i === 0 || i === arr.length - 1 || (arr.length > 12 && p.year % 5 === 0) ? String(new Date().getFullYear() + p.year) : ''));
   // Garder quelques mois de dépenses : au-delà, le curseur investit l'épargne de précaution.
-  const safety = monthlyExpenses > 0 ? monthlyExpenses * SAFETY_MONTHS : 0;
+  // La même réserve que l'écran Objectifs : tes dépenses × les mois conseillés pour ton profil.
+  const safety = numbers.expenses > 0 ? numbers.expenses * reserveMonths(profile?.answers) : 0;
   const maxSafeShare = liquid > 0 && safety > 0 ? Math.max(0, Math.floor(((liquid - safety) / liquid) * 20) * 5) : null;
   // Les trois scénarios sur la même échelle : le choisi en plein, les autres en fin.
   // Sinon chaque courbe remplirait tout le cadre et elles auraient l'air identiques.
@@ -348,6 +350,7 @@ const ProjectionScreen = ({ navigation }) => {
                 <Text style={[styles.hint, styles.noTop, { color: share > maxSafeShare ? theme.colors.warning : theme.colors.textTertiary }]}>
                   {t('projection.cash.keepFund', {
                     amount: formatAmount(safety, { decimals: 0 }),
+                    months: reserveMonths(profile?.answers),
                     pct: formatPercent(maxSafeShare, { showSign: false, decimals: 0 }),
                   })}
                 </Text>

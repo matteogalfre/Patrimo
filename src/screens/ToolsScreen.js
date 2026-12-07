@@ -20,7 +20,9 @@ import { formatPercent } from '../utils/formatters';
 const ToolsScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, formatAmount } = useSettings();
-  const { assets, income, totals, cash } = usePortfolio();
+  const { assets, income, totals, cash, realEstate } = usePortfolio();
+  // Le même total que l'écran Revenus passifs : dividendes, intérêts et loyers nets.
+  const passiveYear = income.projected + (realEstate?.rentNetMonthly || 0) * 12;
   const { exposure: exposureOverrides, profile, budget } = usePlanning();
   const hasAnything = totals.heldCount > 0 || cash.accounts.length > 0;
 
@@ -44,13 +46,13 @@ const ToolsScreen = ({ navigation }) => {
       title: t('income.title'),
       subtitle: income.upcoming?.items.length
         ? t('income.nextShort', { name: income.upcoming.items[0].name, month: t('months.long')[new Date(income.upcoming.items[0].date).getMonth()] })
-        : income.projected > 0 ? t('income.summary', { amount: formatAmount(income.projected, { decimals: 0 }) }) : null,
+        : passiveYear > 0 ? t('income.summary', { amount: formatAmount(passiveYear, { decimals: 0 }) }) : null,
     },
     { route: 'Diversification', icon: 'globe-outline', title: t('diversification.title'), subtitle: diversificationSummary },
     { route: 'Fees', icon: 'receipt-outline', title: t('fees.title'), subtitle: t('fees.entrySubtitle') },
     { route: 'Benchmark', icon: 'git-compare-outline', title: t('benchmark.title'), subtitle: t('benchmark.entrySubtitle') },
     { route: 'Tax', icon: 'document-text-outline', title: t('tax.title'), subtitle: t('tax.entrySubtitle') },
-  ], [t, income.projected, income.upcoming, formatAmount, diversificationSummary]);
+  ], [t, passiveYear, income.upcoming, formatAmount, diversificationSummary]);
 
   const planTools = useMemo(() => [
     {

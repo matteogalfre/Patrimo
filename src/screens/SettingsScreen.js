@@ -11,7 +11,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import * as Haptics from 'expo-haptics';
-import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
+import Animated, { FadeIn } from 'react-native-reanimated';
 
 import { useTheme } from '../theme/theme';
 import { usePortfolio } from '../context/PortfolioContext';
@@ -24,7 +24,7 @@ import { getCrashLog, clearCrashLog } from '../services/crashLog';
 import { ConfirmModal, InputSheet, ResultModal } from '../components';
 import Toggle from '../components/Toggle';
 import PinLockScreen from '../components/PinLockScreen';
-import ScreenHeader from '../components/ScreenHeader';
+import StackHeader from '../components/StackHeader';
 import styles from '../components/Settings/settingsStyles';
 import {
   LanguageModal,
@@ -400,24 +400,8 @@ const SettingsScreen = ({ navigation, route }) => {
       style={[styles.container, { backgroundColor: theme.colors.background }]}
       edges={['top']}
     >
+      <StackHeader title={t('settings.title')} onBack={() => navigation.goBack()} backLabel={t('common.back')} />
       <ScrollView style={styles.scrollView} showsVerticalScrollIndicator={false}>
-        {/* Header */}
-        <Animated.View entering={FadeInDown.duration(400)}>
-          <ScreenHeader
-            title={t('settings.title')}
-            left={
-              <TouchableOpacity
-                onPress={() => navigation.goBack()}
-                style={[styles.backBtn, { backgroundColor: theme.colors.surface }]}
-                accessibilityLabel={t('common.back')}
-                accessibilityRole="button"
-              >
-                <Ionicons name="chevron-back" size={20} color={theme.colors.text} />
-              </TouchableOpacity>
-            }
-            right={<View style={{ width: 40 }} />}
-          />
-        </Animated.View>
 
         {/* Stats Card */}
         <Animated.View
@@ -962,7 +946,7 @@ const SettingsScreen = ({ navigation, route }) => {
         onClose={() => setResetModal(false)}
         onConfirm={handleReset}
         title={t('settings.deleteAllTitle')}
-        message={t('settings.deleteAllMsg')}
+        message={demo ? t('settings.deleteAllMsgDemo') : t('settings.deleteAllMsg')}
         confirmText={t('common.delete')}
         cancelText={t('common.cancel')}
         destructive

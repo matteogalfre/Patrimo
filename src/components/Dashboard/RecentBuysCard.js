@@ -17,7 +17,7 @@ import { formatDate } from '../../utils/formatters';
 
 const RecentBuysCard = ({ navigation, account = null, limit = 4 }) => {
   const theme = useTheme();
-  const { t, locale, formatAmount, formatPrice, formatQty, privacyMode } = useSettings();
+  const { t, locale, formatAmount, formatMoney, formatQty } = useSettings();
   const { transactions, fx } = usePortfolio();
   const buys = useMemo(() => recentBuys(transactions, { account, limit }), [transactions, account, limit]);
   if (!buys.length) return null;
@@ -27,7 +27,7 @@ const RecentBuysCard = ({ navigation, account = null, limit = 4 }) => {
     if (tx.total == null) return t('detail.pricePendingShort');
     const rate = fx.at(tx.currency, tx.date);
     if (rate > 0) return formatAmount(tx.total * rate, { decimals: tx.total * rate >= 100 ? 0 : 2 });
-    return privacyMode ? formatAmount(0) : formatPrice(tx.total, tx.currency);
+    return formatMoney(tx.total, tx.currency);
   };
 
   return (

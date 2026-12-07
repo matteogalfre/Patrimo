@@ -18,6 +18,7 @@ import { normalizeNumber } from '../../utils/parseNumber';
 
 const AlertsModal = ({ visible, onClose, assetId, symbol, currentPrice, currency, theme, t }) => {
   const { getAlertsFor, addAlert, removeAlert, toggleAlert } = useAlerts();
+  const [pendingDelete, setPendingDelete] = useState(null);
   const { formatPrice } = useSettings();
   const [target, setTarget] = useState('');
   const [direction, setDirection] = useState('above');
@@ -72,17 +73,31 @@ const AlertsModal = ({ visible, onClose, assetId, symbol, currentPrice, currency
             ]}
           />
         </TouchableOpacity>
-        <TouchableOpacity
-          onPress={() => removeAlert(item.id)}
-          accessibilityRole="button"
-          accessibilityLabel={t('common.delete')}
-          style={styles.deleteBtn}
-        >
-          <Ionicons name="trash-outline" size={18} color={theme.colors.error} />
-        </TouchableOpacity>
+        {/* Deux temps : la corbeille, puis « Supprimer » pour confirmer. */}
+        {pendingDelete === item.id ? (
+          <TouchableOpacity
+            onPress={() => {
+              setPendingDelete(null);
+              removeAlert(item.id);
+            }}
+            accessibilityRole="button"
+            style={styles.deleteBtn}
+          >
+            <Text style={[styles.confirmText, { color: theme.colors.error }]}>{t('common.delete')}</Text>
+          </TouchableOpacity>
+        ) : (
+          <TouchableOpacity
+            onPress={() => setPendingDelete(item.id)}
+            accessibilityRole="button"
+            accessibilityLabel={t('common.delete')}
+            style={styles.deleteBtn}
+          >
+            <Ionicons name="trash-outline" size={18} color={theme.colors.error} />
+          </TouchableOpacity>
+        )}
       </View>
     ),
-    [theme, t, toggleAlert, removeAlert, formatPrice, currency],
+    [theme, t, toggleAlert, removeAlert, formatPrice, currency, pendingDelete],
   );
 
   return (
@@ -214,7 +229,8 @@ const styles = StyleSheet.create({
   alertStatus: { fontSize: 12, marginTop: 2 },
   toggle: { width: 44, height: 26, borderRadius: 13, justifyContent: 'center' },
   toggleDot: { width: 22, height: 22, borderRadius: 11 },
-  deleteBtn: { padding: 4 },
+  deleteBtn: { minWidth: 48, minHeight: 48, alignItems: 'center', justifyContent: 'center' },
+  confirmText: { fontSize: 13, fontWeight: '700' },
 });
 
 export default AlertsModal;

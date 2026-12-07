@@ -32,15 +32,16 @@ const INSIGHT_ICONS = { warning: 'alert-circle', info: 'information-circle', goo
 const DiversificationScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, locale, formatAmount } = useSettings();
-  const { assets, overview } = usePortfolio();
+  const { assets, totals } = usePortfolio();
   const { exposure: overrides } = usePlanning();
   const [view, setView] = useState('countries');
 
   const exposure = useMemo(() => computeExposure(assets.filter((a) => a.isHeld), overrides), [assets, overrides]);
   const insights = useMemo(() => diversificationInsights(exposure), [exposure]);
   const companies = useMemo(
-    () => underlyingCompanies(assets.filter((a) => a.isHeld), { overrides, total: overview.value }),
-    [assets, overrides, overview.value],
+    // Poids en % des placements, comme la liste des actifs (pas des livrets).
+    () => underlyingCompanies(assets.filter((a) => a.isHeld), { overrides, total: totals.value }),
+    [assets, overrides, totals.value],
   );
   const pairs = useMemo(() => etfPairs(assets.filter((a) => a.isHeld), overrides), [assets, overrides]);
   const isHoldings = view === 'holdings';

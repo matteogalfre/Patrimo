@@ -16,4 +16,3 @@ export { default as NetworkStatus, ErrorBanner, SyncStatus } from './NetworkStat
 export { BaseModal, ConfirmModal, InputSheet, OptionSheet, ResultModal } from './Modal';
 
 // Layout primitives
-export { default as ScreenHeader } from './ScreenHeader';
