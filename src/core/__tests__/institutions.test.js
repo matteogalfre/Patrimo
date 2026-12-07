@@ -19,6 +19,9 @@ describe('banques et courtiers', () => {
   test('logo par domaine, rien sans domaine fiable', () => {
     expect(institutionLogoUrl(findInstitution('Revolut'))).toContain('domain=revolut.com');
     expect(institutionLogoUrl(findInstitution('Bourse Direct'))).toContain('domain=www.boursedirect.fr');
+    // Logo changé : une nouvelle adresse, pour ne pas garder l'ancien en cache.
+    expect(institutionLogoUrl(findInstitution('Bourse Direct'))).toContain('&v=2');
+    expect(institutionLogoUrl(findInstitution('Revolut'))).not.toContain('&v=');
     // Spirica n'a pas de logo exploitable : ses initiales s'affichent.
     expect(institutionLogoUrl(findInstitution('Spirica'))).toBeNull();
   });

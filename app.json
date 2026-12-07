@@ -2,7 +2,7 @@
   "expo": {
     "name": "Patrimo",
     "slug": "patrimo",
-    "version": "1.2.1",
+    "version": "1.2.2",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",

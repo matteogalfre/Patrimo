@@ -333,7 +333,6 @@ export default {
   income: {
     projectedRent: '· Nettomieten {{rent}}',
     title: 'Passives Einkommen',
-    summary: '≈ {{amount}} in den nächsten 12 Monaten',
     projected: 'Prognose für 12 Monate',
     projectedDetail: 'Dividenden {{dividends}} · Zinsen {{interest}}',
     yieldOnCost: 'Rendite auf den Einstandspreis',
@@ -356,7 +355,6 @@ export default {
     empty: 'Noch kein passives Einkommen. Erfasse eine Dividende über Hinzufügen und dann Dividende, oder gib bei deinen Sparkonten einen Zinssatz an.',
     upcomingTitle: 'Kommende Dividenden',
     next: 'Als Nächstes: {{name}} im {{month}}, etwa {{amount}}.',
-    nextShort: 'Nächste Dividende: {{name}} im {{month}}',
     upcomingNote: 'Schätzung: Jede Zahlung der letzten 12 Monate kommt zur gleichen Zeit wieder, angepasst an deine aktuelle Stückzahl. Der tatsächliche Betrag hängt vom Unternehmen ab.',
     due: {
       title: 'Zu bestätigende Dividenden',
@@ -368,7 +366,6 @@ export default {
 
   projection: {
     title: 'Zukünftiges Vermögen',
-    entrySubtitle: 'Wohin dein Sparen in 10, 20 oder 30 Jahren führt',
     inYears: 'In {{count}} Jahren',
     range: 'Zwischen {{low}} und {{high}}, je nach Rendite',
     legendValue: 'Vermögen',
@@ -413,7 +410,6 @@ export default {
 
   tax: {
     title: 'Steuern',
-    entrySubtitle: 'Gewinne aus Wertpapierdepot und Krypto',
     intro: 'Transaktionen aus {{year}}, anzugeben in der Steuererklärung im Frühjahr {{next}}. Beträge in deiner Referenzwährung.',
     cto: {
       title: 'Wertpapierdepot',
@@ -575,8 +571,28 @@ export default {
   },
 
   tools: {
-    plan: 'Planen',
-    analyze: 'Analysieren',
+    groups: {
+      wealth: 'Mein Vermögen',
+      projects: 'Meine Pläne',
+      manage: 'Im Alltag',
+    },
+    names: {
+      income: 'Passives Einkommen',
+      diversification: 'Streuung',
+      fees: 'Kosten',
+      benchmark: 'Vergleichen',
+      tax: 'Steuern',
+      markets: 'Märkte',
+      goals: 'Ziele',
+      projection: 'Hochrechnung',
+      independence: 'Unabhängigkeit',
+      homeBuy: 'Immobilienkauf',
+      budget: 'Budget',
+      plans: 'Sparpläne',
+      rebalance: 'Rebalancing',
+      wealth: 'Immobilien und Kredite',
+      profile: 'Mein Profil',
+    },
   },
 
   performance: {
@@ -598,7 +614,6 @@ export default {
     terHint: 'Die TER sind die Kosten, die der ETF jedes Jahr einbehält. Trag sie ein, um zu sehen, was sie dich kosten.',
     terHelp: 'Das ist die Zeile „Produktkosten“ (in %) im Kosten-Ausweis deines Brokers oder die laufenden Kosten im Basisinformationsblatt des ETF, meist zwischen 0,05 % und 0,50 %.',
     terError: 'Gib einen Prozentsatz zwischen 0 und 5 ein.',
-    entrySubtitle: 'Was dich deine ETFs und Ordergebühren kosten',
     terTitle: 'ETF-Kosten',
     brokerageTitle: 'Ordergebühren',
     yearlyTotal: 'Geschätzte Kosten pro Jahr',
@@ -667,7 +682,6 @@ export default {
     editTitle: 'Ziel bearbeiten',
     editHint: 'Öffnet das Ziel zum Bearbeiten',
     title: 'Ziele',
-    entrySubtitle: 'Ein Betrag, ein Datum und das Tempo dorthin',
     fund: {
       fromBudget: '{{amount}} pro Monat, laut deinem Budget',
       title: 'Notgroschen',
@@ -720,7 +734,6 @@ export default {
 
   rebalance: {
     title: 'Rebalancing',
-    entrySubtitle: 'Deine Zielaufteilung und wohin die nächste Einzahlung geht',
     intro: 'Stelle Aktien und Krypto ein; Bargeld bekommt den Rest. Die Summe ist immer 100 %.',
     currentLine: 'Heute: {{pct}} · {{amount}}',
     nextTitle: 'Nächste Einzahlung',
@@ -768,7 +781,6 @@ export default {
       other: 'in {{count}} Tagen',
     },
     title: 'Sparpläne',
-    entrySubtitle: 'Ein fester Betrag jeden Monat, mit Erinnerung',
     intro: 'Patrimo gibt keine Orders auf. Am geplanten Tag erinnert es dich und füllt die Buchung vor: Du bestätigst sie nach dem Kauf bei deinem Broker.',
     line: '{{amount}} pro Monat · am {{day}}. · {{account}}',
     active: 'Aktiv',
@@ -823,8 +835,6 @@ export default {
 
   diversification: {
     title: 'Diversifikation',
-    entrySubtitle: 'Deine Anlagen nach Ländern und Sektoren',
-    summary: '{{country}} · {{sector}}',
     views: {
       countries: 'Länder',
       sectors: 'Sektoren',
@@ -988,7 +998,6 @@ export default {
 
   benchmark: {
     title: 'Mit einem Index vergleichen',
-    entrySubtitle: 'Deine Einzahlungen nachgespielt mit einem Welt-ETF, dem S&P 500…',
     intro: 'Deine Käufe und Verkäufe mit einem Index nachgespielt, an denselben Tagen und mit denselben Beträgen. Schlägt deine Auswahl einen einfachen ETF?',
     indices: {
       world: 'MSCI World',
@@ -1017,7 +1026,6 @@ export default {
   independence: {
     rentCovers: 'Deine Nettomieten ({{rent}} pro Monat) decken einen Teil: Das Kapital zielt auf die restlichen {{rest}}.',
     title: 'Finanzielle Unabhängigkeit',
-    entrySubtitle: 'Wann deine Anlagen dir ein Einkommen zahlen könnten',
     targetLabel: 'Zielkapital für {{income}} pro Monat',
     progress: '{{amount}} heute, {{pct}} des Weges',
     reached: 'Mit diesen Annahmen reicht dein Vermögen schon. Glückwunsch!',
@@ -1050,8 +1058,6 @@ export default {
   profile: {
     restore: 'Ich habe eine Sicherung',
     title: 'Mein Profil',
-    entrySubtitle: '2 Minuten für einen Plan nach Maß',
-    entryDone: 'Profil {{name}} · dein Aktionsplan',
     introTitle: 'Dein Profil in 2 Minuten',
     introText: 'Ein paar Fragen zu deiner Situation und deinem Umgang mit Risiko. Am Ende: dein Anlegerprofil und ein Aktionsplan, berechnet mit deinen echten Zahlen.',
     introMeta: 'Höchstens 15 Fragen · alles bleibt auf deinem Handy',
@@ -1341,8 +1347,6 @@ export default {
     removeCategoryMsg: 'Die Kategorie und alle ihre Posten verschwinden aus dem Budget.',
     removeCategoryTitle: '„{{name}}“ löschen?',
     title: 'Budget',
-    entrySubtitle: 'Wohin dein Geld jeden Monat geht',
-    entryRate: 'Investierter Anteil: {{rate}}',
     savingsRate: 'Investierter Anteil',
     possibleRate: 'Mögliche Quote',
     stats: {
@@ -1491,7 +1495,6 @@ export default {
 
   wealth: {
     title: 'Immobilien und Kredite',
-    entrySubtitle: 'Deine Immobilien, deine Kredite und dein Nettovermögen',
     netWorth: 'Nettovermögen',
     financial: 'Finanzvermögen',
     realEstate: 'Immobilien',
@@ -1670,7 +1673,6 @@ export default {
 
   markets: {
     title: 'Märkte',
-    entrySubtitle: 'S&P 500 und Bitcoin: wo wir stehen, was die Geschichte sagt',
     error: 'Kurse konnten nicht geladen werden. Prüfe deine Verbindung.',
     names: {
       sp500: 'S&P 500',

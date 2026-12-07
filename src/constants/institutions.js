@@ -3,6 +3,8 @@
  * de comptes d'épargne salariale courants en France.
  * `domain` sert à afficher le logo (favicon public) ; quand il n'en existe pas
  * de net, on affiche les initiales dans la couleur de la marque.
+ * `logoRev` : à augmenter quand une marque change de logo, pour que le
+ * téléphone recharge l'image au lieu de garder l'ancienne en cache.
  */
 export const INSTITUTIONS = [
   { id: 'sg', name: 'SG', domain: 'particuliers.sg.fr', color: '#E9041E', aliases: ['societe generale', 'sg'], type: 'bank' },
@@ -28,7 +30,8 @@ export const INSTITUTIONS = [
   { id: 'shine', name: 'Shine', domain: 'shine.fr', color: '#1E1E1E', aliases: [], type: 'neobank' },
   { id: 'nickel', name: 'Nickel', domain: 'nickel.eu', color: '#FF5A00', aliases: ['compte nickel'], type: 'neobank' },
   { id: 'sumeria', name: 'Sumeria', domain: 'sumeria.eu', color: '#0066FF', aliases: ['lydia'], type: 'neobank' },
-  { id: 'boursedirect', name: 'Bourse Direct', domain: 'www.boursedirect.fr', color: '#0B3C7D', aliases: ['bd'], type: 'broker' },
+  // Nouvelle identité du 1er décembre 2026 : symbole « BD », bleu électrique et bleu nuit.
+  { id: 'boursedirect', name: 'Bourse Direct', domain: 'www.boursedirect.fr', color: '#0A4DFF', logoRev: 2, aliases: ['bd'], type: 'broker' },
   { id: 'traderepublic', name: 'Trade Republic', domain: 'traderepublic.com', color: '#000000', aliases: ['tr'], type: 'broker' },
   { id: 'degiro', name: 'DEGIRO', domain: 'degiro.fr', color: '#00A3E0', aliases: [], type: 'broker' },
   { id: 'saxo', name: 'Saxo', domain: 'home.saxo', color: '#1C2B39', aliases: ['saxo banque'], type: 'broker' },

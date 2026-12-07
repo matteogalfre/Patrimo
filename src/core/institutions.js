@@ -35,6 +35,8 @@ export const searchInstitutions = (query, { types = null, limit = 8 } = {}) => {
   return [...starts, ...contains].slice(0, limit);
 };
 
-export const institutionLogoUrl = (inst) => (inst?.domain ? `https://www.google.com/s2/favicons?domain=${inst.domain}&sz=128` : null);
+export const institutionLogoUrl = (inst) => (inst?.domain
+  ? `https://www.google.com/s2/favicons?domain=${inst.domain}&sz=128${inst.logoRev ? `&v=${inst.logoRev}` : ''}`
+  : null);
 
 export const institutionById = (id) => INSTITUTIONS.find((i) => i.id === id) || null;

@@ -333,7 +333,6 @@ export default {
   income: {
     projectedRent: '· rendas líquidas {{rent}}',
     title: 'Rendimentos passivos',
-    summary: '≈ {{amount}} nos próximos 12 meses',
     projected: 'Previstos a 12 meses',
     projectedDetail: 'Dividendos {{dividends}} · juros {{interest}}',
     yieldOnCost: 'Rendimento sobre o preço de custo',
@@ -356,7 +355,6 @@ export default {
     empty: 'Ainda não tens rendimentos passivos. Adiciona um dividendo em Adicionar e depois Dividendo, ou uma taxa às tuas contas poupança.',
     upcomingTitle: 'Próximos dividendos',
     next: 'Próximo: {{name}} em {{month}}, cerca de {{amount}}.',
-    nextShort: 'Próximo dividendo: {{name}} em {{month}}',
     upcomingNote: 'Estimativa: cada pagamento dos últimos 12 meses volta na mesma altura, ajustado à tua quantidade atual. O montante real depende da empresa.',
     due: {
       title: 'Dividendos por confirmar',
@@ -368,7 +366,6 @@ export default {
 
   projection: {
     title: 'Património futuro',
-    entrySubtitle: 'Onde te leva a tua poupança daqui a 10, 20 ou 30 anos',
     inYears: 'Daqui a {{count}} anos',
     range: 'Entre {{low}} e {{high}} consoante os rendimentos',
     legendValue: 'Património',
@@ -413,7 +410,6 @@ export default {
 
   tax: {
     title: 'Fiscalidade',
-    entrySubtitle: 'Mais-valias da conta de títulos e das criptos',
     intro: 'Operações de {{year}}, a declarar na primavera de {{next}}. Montantes na tua moeda de referência.',
     cto: {
       title: 'Conta de títulos',
@@ -575,8 +571,28 @@ export default {
   },
 
   tools: {
-    plan: 'Planear',
-    analyze: 'Analisar',
+    groups: {
+      wealth: 'O meu património',
+      projects: 'Os meus projetos',
+      manage: 'No dia a dia',
+    },
+    names: {
+      income: 'Rendimentos passivos',
+      diversification: 'Diversificação',
+      fees: 'Custos',
+      benchmark: 'Comparar',
+      tax: 'Impostos',
+      markets: 'Mercados',
+      goals: 'Objetivos',
+      projection: 'Projeção',
+      independence: 'Independência',
+      homeBuy: 'Comprar casa',
+      budget: 'Orçamento',
+      plans: 'Compras programadas',
+      rebalance: 'Reequilíbrio',
+      wealth: 'Imóveis e créditos',
+      profile: 'O meu perfil',
+    },
   },
 
   performance: {
@@ -598,7 +614,6 @@ export default {
     terHint: 'O TER são os custos que o ETF cobra todos os anos. Adiciona-o para ver quanto te custa.',
     terHelp: 'É a linha «custos do produto» (em %) da ficha de custos e encargos da tua corretora, ou os custos correntes do IFI do ETF, normalmente entre 0,05 % e 0,50 %.',
     terError: 'Introduz uma percentagem entre 0 e 5.',
-    entrySubtitle: 'O que te custam os ETF e a corretagem',
     terTitle: 'Custos dos ETF',
     brokerageTitle: 'Corretagem',
     yearlyTotal: 'Custos estimados por ano',
@@ -667,7 +682,6 @@ export default {
     editTitle: 'Editar objetivo',
     editHint: 'Abre o objetivo para o editar',
     title: 'Objetivos',
-    entrySubtitle: 'Um montante, uma data e o ritmo para lá chegar',
     fund: {
       fromBudget: '{{amount}} por mês, segundo o teu orçamento',
       title: 'Fundo de emergência',
@@ -720,7 +734,6 @@ export default {
 
   rebalance: {
     title: 'Rebalanceamento',
-    entrySubtitle: 'A tua repartição alvo e onde pôr a próxima entrega',
     intro: 'Ajusta as ações e as cripto; a liquidez fica com o resto. O total é sempre 100 %.',
     currentLine: 'Hoje: {{pct}} · {{amount}}',
     nextTitle: 'Próxima entrega',
@@ -768,7 +781,6 @@ export default {
       other: 'dentro de {{count}} dias',
     },
     title: 'Compras programadas',
-    entrySubtitle: 'Um montante todos os meses, com lembrete',
     intro: 'A Patrimo não envia ordens. No dia previsto lembra-te e pré-preenche a operação: confirmas depois de comprar na tua corretora.',
     line: '{{amount}} por mês · dia {{day}} · {{account}}',
     active: 'Ativa',
@@ -823,8 +835,6 @@ export default {
 
   diversification: {
     title: 'Diversificação',
-    entrySubtitle: 'Os teus investimentos por país e setor',
-    summary: '{{country}} · {{sector}}',
     views: {
       countries: 'Países',
       sectors: 'Setores',
@@ -988,7 +998,6 @@ export default {
 
   benchmark: {
     title: 'Comparar com um índice',
-    entrySubtitle: 'As tuas entradas repetidas num ETF mundial, no S&P 500…',
     intro: 'As tuas compras e vendas repetidas num índice, nas mesmas datas e pelos mesmos montantes. As tuas escolhas fazem melhor do que um simples ETF?',
     indices: {
       world: 'MSCI World',
@@ -1017,7 +1026,6 @@ export default {
   independence: {
     rentCovers: 'As tuas rendas líquidas ({{rent}} por mês) cobrem uma parte: o capital visa os {{rest}} restantes.',
     title: 'Independência financeira',
-    entrySubtitle: 'Quando os teus investimentos te poderiam pagar um rendimento',
     targetLabel: 'Capital alvo para {{income}} por mês',
     progress: '{{amount}} hoje, {{pct}} do caminho',
     reached: 'Com estas hipóteses, o teu património já chega. Parabéns!',
@@ -1050,8 +1058,6 @@ export default {
   profile: {
     restore: 'Tenho uma cópia de segurança',
     title: 'O meu perfil',
-    entrySubtitle: '2 minutos para um plano à medida',
-    entryDone: 'Perfil {{name}} · o teu plano de ação',
     introTitle: 'O teu perfil em 2 minutos',
     introText: 'Algumas perguntas sobre a tua situação e a tua forma de ver o risco. No fim: o teu perfil de investidor e um plano de ação calculado com os teus números reais.',
     introMeta: '15 perguntas no máximo · tudo fica no teu telemóvel',
@@ -1341,8 +1347,6 @@ export default {
     removeCategoryMsg: 'A categoria e todas as suas rubricas desaparecem do orçamento.',
     removeCategoryTitle: 'Eliminar «{{name}}»?',
     title: 'Orçamento',
-    entrySubtitle: 'Para onde vai o teu dinheiro todos os meses',
-    entryRate: 'Parte investida: {{rate}}',
     savingsRate: 'Parte investida',
     possibleRate: 'Taxa possível',
     stats: {
@@ -1491,7 +1495,6 @@ export default {
 
   wealth: {
     title: 'Imobiliário e créditos',
-    entrySubtitle: 'Os teus imóveis, os teus créditos e o teu património líquido',
     netWorth: 'Património líquido',
     financial: 'Património financeiro',
     realEstate: 'Imobiliário',
@@ -1670,7 +1673,6 @@ export default {
 
   markets: {
     title: 'Mercados',
-    entrySubtitle: 'S&P 500 e Bitcoin: onde estamos, o que diz a história',
     error: 'Não foi possível carregar as cotações. Verifica a ligação.',
     names: {
       sp500: 'S&P 500',

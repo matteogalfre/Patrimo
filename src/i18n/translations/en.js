@@ -333,7 +333,6 @@ export default {
   income: {
     projectedRent: '· net rent {{rent}}',
     title: 'Passive income',
-    summary: '≈ {{amount}} over the next 12 months',
     projected: 'Projected over 12 months',
     projectedDetail: 'Dividends {{dividends}} · interest {{interest}}',
     yieldOnCost: 'Yield on cost',
@@ -356,7 +355,6 @@ export default {
     empty: 'No passive income yet. Add a dividend from Add then Dividend, or a rate to your savings accounts.',
     upcomingTitle: 'Upcoming dividends',
     next: 'Next: {{name}} in {{month}}, about {{amount}}.',
-    nextShort: 'Next dividend: {{name}} in {{month}}',
     upcomingNote: 'Estimate: each payment from the last 12 months comes back at the same time of year, adjusted to your current quantity. The actual amount depends on the company.',
     due: {
       title: 'Dividends to confirm',
@@ -368,7 +366,6 @@ export default {
 
   projection: {
     title: 'Future net worth',
-    entrySubtitle: 'Where your savings lead in 10, 20 or 30 years',
     inYears: 'In {{count}} years',
     range: 'Between {{low}} and {{high}} depending on returns',
     legendValue: 'Net worth',
@@ -413,7 +410,6 @@ export default {
 
   tax: {
     title: 'Taxes',
-    entrySubtitle: 'Gains on your brokerage account and crypto',
     intro: '{{year}} transactions, to declare in spring {{next}}. Amounts in your base currency.',
     cto: {
       title: 'Brokerage account',
@@ -575,8 +571,28 @@ export default {
   },
 
   tools: {
-    plan: 'Plan',
-    analyze: 'Analyse',
+    groups: {
+      wealth: 'My wealth',
+      projects: 'My plans',
+      manage: 'Day to day',
+    },
+    names: {
+      income: 'Passive income',
+      diversification: 'Diversification',
+      fees: 'Fees',
+      benchmark: 'Compare',
+      tax: 'Tax',
+      markets: 'Markets',
+      goals: 'Goals',
+      projection: 'Projection',
+      independence: 'Independence',
+      homeBuy: 'Buying a home',
+      budget: 'Budget',
+      plans: 'Scheduled buys',
+      rebalance: 'Rebalancing',
+      wealth: 'Property and loans',
+      profile: 'My profile',
+    },
   },
 
   performance: {
@@ -598,7 +614,6 @@ export default {
     terHint: 'The TER is the fee the ETF takes every year. Add it to see what it costs you.',
     terHelp: 'It is the "product costs" line (in %) on your broker\'s costs and charges sheet, or the ongoing charges in the ETF\'s KID, usually between 0.05% and 0.50%.',
     terError: 'Enter a percentage between 0 and 5.',
-    entrySubtitle: 'What your ETFs and brokerage cost you',
     terTitle: 'ETF fees',
     brokerageTitle: 'Brokerage',
     yearlyTotal: 'Estimated fees per year',
@@ -667,7 +682,6 @@ export default {
     editTitle: 'Edit goal',
     editHint: 'Opens the goal to edit it',
     title: 'Goals',
-    entrySubtitle: 'An amount, a date, and the pace to get there',
     fund: {
       fromBudget: '{{amount}} a month, from your budget',
       title: 'Emergency fund',
@@ -720,7 +734,6 @@ export default {
 
   rebalance: {
     title: 'Rebalancing',
-    entrySubtitle: 'Your target allocation and where to put the next deposit',
     intro: 'Set stocks and crypto; cash takes the rest. The total is always 100%.',
     currentLine: 'Today: {{pct}} · {{amount}}',
     nextTitle: 'Next deposit',
@@ -768,7 +781,6 @@ export default {
       other: 'in {{count}} days',
     },
     title: 'Recurring buys',
-    entrySubtitle: 'A fixed amount every month, with a reminder',
     intro: 'Patrimo never places orders. On the planned day it reminds you and prefills the operation: you confirm it after buying at your broker.',
     line: '{{amount}} a month · day {{day}} · {{account}}',
     active: 'Active',
@@ -823,8 +835,6 @@ export default {
 
   diversification: {
     title: 'Diversification',
-    entrySubtitle: 'Your investments by country and sector',
-    summary: '{{country}} · {{sector}}',
     views: {
       countries: 'Countries',
       sectors: 'Sectors',
@@ -988,7 +998,6 @@ export default {
 
   benchmark: {
     title: 'Compare with an index',
-    entrySubtitle: 'Your deposits replayed on a world ETF, the S&P 500…',
     intro: 'Your buys and sells replayed on an index, on the same dates and for the same amounts. Do your picks beat a plain ETF?',
     indices: {
       world: 'MSCI World',
@@ -1017,7 +1026,6 @@ export default {
   independence: {
     rentCovers: 'Your net rent ({{rent}} a month) covers part of it: the capital aims at the remaining {{rest}}.',
     title: 'Financial independence',
-    entrySubtitle: 'When your investments could pay you an income',
     targetLabel: 'Target capital for {{income}} a month',
     progress: '{{amount}} today, {{pct}} of the way',
     reached: 'With these assumptions, your wealth is already enough. Well done!',
@@ -1050,8 +1058,6 @@ export default {
   profile: {
     restore: 'I have a backup',
     title: 'My profile',
-    entrySubtitle: '2 minutes for a tailored plan',
-    entryDone: '{{name}} profile · your action plan',
     introTitle: 'Your profile in 2 minutes',
     introText: 'A few questions about your situation and how you see risk. You get your investor profile and an action plan based on your real numbers.',
     introMeta: '15 questions at most · everything stays on your phone',
@@ -1341,8 +1347,6 @@ export default {
     removeCategoryMsg: 'The category and all its lines disappear from the budget.',
     removeCategoryTitle: 'Delete “{{name}}”?',
     title: 'Budget',
-    entrySubtitle: 'Where your money goes each month',
-    entryRate: 'Share invested: {{rate}}',
     savingsRate: 'Share invested',
     possibleRate: 'Possible rate',
     stats: {
@@ -1491,7 +1495,6 @@ export default {
 
   wealth: {
     title: 'Real estate and loans',
-    entrySubtitle: 'Your property, your loans and your net worth',
     netWorth: 'Net worth',
     financial: 'Financial wealth',
     realEstate: 'Real estate',
@@ -1670,7 +1673,6 @@ export default {
 
   markets: {
     title: 'Markets',
-    entrySubtitle: 'S&P 500 and Bitcoin: where things stand, what history says',
     error: 'Couldn\'t load prices. Check your connection.',
     names: {
       sp500: 'S&P 500',

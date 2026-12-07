@@ -333,7 +333,6 @@ export default {
   income: {
     projectedRent: '· alquileres netos {{rent}}',
     title: 'Ingresos pasivos',
-    summary: '≈ {{amount}} en los próximos 12 meses',
     projected: 'Previstos a 12 meses',
     projectedDetail: 'Dividendos {{dividends}} · intereses {{interest}}',
     yieldOnCost: 'Rentabilidad sobre precio de coste',
@@ -356,7 +355,6 @@ export default {
     empty: 'Aún no tienes ingresos pasivos. Añade un dividendo desde Añadir y luego Dividendo, o un tipo de interés a tus cuentas de ahorro.',
     upcomingTitle: 'Próximos dividendos',
     next: 'Próximo: {{name}} en {{month}}, unos {{amount}}.',
-    nextShort: 'Próximo dividendo: {{name}} en {{month}}',
     upcomingNote: 'Estimación: cada pago de los últimos 12 meses vuelve en la misma época, ajustado a tu cantidad actual. El importe real depende de la empresa.',
     due: {
       title: 'Dividendos por confirmar',
@@ -368,7 +366,6 @@ export default {
 
   projection: {
     title: 'Patrimonio futuro',
-    entrySubtitle: 'Adónde lleva tu ahorro en 10, 20 o 30 años',
     inYears: 'Dentro de {{count}} años',
     range: 'Entre {{low}} y {{high}} según la rentabilidad',
     legendValue: 'Patrimonio',
@@ -413,7 +410,6 @@ export default {
 
   tax: {
     title: 'Fiscalidad',
-    entrySubtitle: 'Plusvalías de la cuenta de valores y de las criptos',
     intro: 'Operaciones de {{year}}, a declarar en la primavera de {{next}}. Importes en tu divisa de referencia.',
     cto: {
       title: 'Cuenta de valores',
@@ -575,8 +571,28 @@ export default {
   },
 
   tools: {
-    plan: 'Planificar',
-    analyze: 'Analizar',
+    groups: {
+      wealth: 'Mi patrimonio',
+      projects: 'Mis proyectos',
+      manage: 'Día a día',
+    },
+    names: {
+      income: 'Ingresos pasivos',
+      diversification: 'Diversificación',
+      fees: 'Gastos',
+      benchmark: 'Comparar',
+      tax: 'Impuestos',
+      markets: 'Mercados',
+      goals: 'Objetivos',
+      projection: 'Proyección',
+      independence: 'Independencia',
+      homeBuy: 'Comprar vivienda',
+      budget: 'Presupuesto',
+      plans: 'Compras programadas',
+      rebalance: 'Reequilibrio',
+      wealth: 'Inmuebles y préstamos',
+      profile: 'Mi perfil',
+    },
   },
 
   performance: {
@@ -598,7 +614,6 @@ export default {
     terHint: 'El TER son los gastos que el ETF cobra cada año. Añádelo para ver lo que te cuesta.',
     terHelp: 'Es la línea «costes del producto» (en %) de la ficha de costes y gastos de tu bróker, o los gastos corrientes del KID del ETF, normalmente entre el 0,05 % y el 0,50 %.',
     terError: 'Introduce un porcentaje entre 0 y 5.',
-    entrySubtitle: 'Lo que te cuestan tus ETF y el corretaje',
     terTitle: 'Gastos de los ETF',
     brokerageTitle: 'Corretaje',
     yearlyTotal: 'Gastos estimados al año',
@@ -667,7 +682,6 @@ export default {
     editTitle: 'Editar objetivo',
     editHint: 'Abre el objetivo para editarlo',
     title: 'Objetivos',
-    entrySubtitle: 'Un importe, una fecha y el ritmo para llegar',
     fund: {
       fromBudget: '{{amount}} al mes, según tu presupuesto',
       title: 'Fondo de emergencia',
@@ -720,7 +734,6 @@ export default {
 
   rebalance: {
     title: 'Reequilibrio',
-    entrySubtitle: 'Tu reparto objetivo y dónde poner la próxima aportación',
     intro: 'Ajusta las acciones y las cripto; la liquidez se queda con el resto. El total siempre es 100 %.',
     currentLine: 'Hoy: {{pct}} · {{amount}}',
     nextTitle: 'Próxima aportación',
@@ -768,7 +781,6 @@ export default {
       other: 'en {{count}} días',
     },
     title: 'Compras periódicas',
-    entrySubtitle: 'Un importe cada mes, con recordatorio',
     intro: 'Patrimo no envía ninguna orden. El día previsto te lo recuerda y rellena la operación: la confirmas tras comprar en tu bróker.',
     line: '{{amount}} al mes · el día {{day}} · {{account}}',
     active: 'Activa',
@@ -823,8 +835,6 @@ export default {
 
   diversification: {
     title: 'Diversificación',
-    entrySubtitle: 'Tus inversiones por país y sector',
-    summary: '{{country}} · {{sector}}',
     views: {
       countries: 'Países',
       sectors: 'Sectores',
@@ -988,7 +998,6 @@ export default {
 
   benchmark: {
     title: 'Comparar con un índice',
-    entrySubtitle: 'Tus aportaciones repetidas en un ETF mundial, el S&P 500…',
     intro: 'Tus compras y ventas repetidas en un índice, en las mismas fechas y por los mismos importes. ¿Lo hacen mejor tus elecciones que un simple ETF?',
     indices: {
       world: 'MSCI World',
@@ -1017,7 +1026,6 @@ export default {
   independence: {
     rentCovers: 'Tus alquileres netos ({{rent}} al mes) cubren una parte: el capital apunta a los {{rest}} restantes.',
     title: 'Independencia financiera',
-    entrySubtitle: 'Cuándo tus inversiones podrían pagarte una renta',
     targetLabel: 'Capital objetivo para {{income}} al mes',
     progress: '{{amount}} hoy, el {{pct}} del camino',
     reached: 'Con estas hipótesis, tu patrimonio ya basta. ¡Enhorabuena!',
@@ -1050,8 +1058,6 @@ export default {
   profile: {
     restore: 'Tengo una copia de seguridad',
     title: 'Mi perfil',
-    entrySubtitle: '2 minutos para un plan a medida',
-    entryDone: 'Perfil {{name}} · tu plan de acción',
     introTitle: 'Tu perfil en 2 minutos',
     introText: 'Unas preguntas sobre tu situación y tu forma de ver el riesgo. Al final: tu perfil de inversor y un plan de acción calculado con tus cifras reales.',
     introMeta: '15 preguntas como máximo · todo se queda en tu teléfono',
@@ -1341,8 +1347,6 @@ export default {
     removeCategoryMsg: 'La categoría y todas sus partidas desaparecen del presupuesto.',
     removeCategoryTitle: '¿Eliminar «{{name}}»?',
     title: 'Presupuesto',
-    entrySubtitle: 'A dónde va tu dinero cada mes',
-    entryRate: 'Parte invertida: {{rate}}',
     savingsRate: 'Parte invertida',
     possibleRate: 'Tasa posible',
     stats: {
@@ -1491,7 +1495,6 @@ export default {
 
   wealth: {
     title: 'Inmuebles y préstamos',
-    entrySubtitle: 'Tus inmuebles, tus préstamos y tu patrimonio neto',
     netWorth: 'Patrimonio neto',
     financial: 'Patrimonio financiero',
     realEstate: 'Inmuebles',
@@ -1670,7 +1673,6 @@ export default {
 
   markets: {
     title: 'Mercados',
-    entrySubtitle: 'S&P 500 y Bitcoin: dónde estamos, qué dice la historia',
     error: 'No se pudieron cargar los precios. Revisa tu conexión.',
     names: {
       sp500: 'S&P 500',
