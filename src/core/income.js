@@ -5,10 +5,15 @@
  * La projection sur 12 mois suppose que les actifs encore détenus versent les
  * mêmes dividendes que sur les 12 derniers mois : c'est une estimation, pas
  * une promesse, et l'écran le dit.
+ *
+ * `calendar` : dividendes par action publiés par le marché, à leur date de
+ * détachement ({ [assetId]: { currency, events: [{ date, amount }] } }). Ils
+ * priment sur les dividendes saisis, qui ne servent que pour un titre dont le
+ * marché ne dit rien.
  */
 
 import { ASSET_TYPES } from './assets';
-import { netFrenchDividend } from './taxRates';
+import { netDividend } from './taxRates';
 import { formatDateKey } from '../utils/formatters';
 
 const DAY = 24 * 60 * 60 * 1000;
@@ -23,22 +28,61 @@ const quantityAt = (transactions, assetId, account, time) => transactions.reduce
   return q + (tx.side === 'sell' ? -n : n);
 }, 0);
 
+const eventsOf = (calendar, assetId) => calendar?.[assetId]?.events || [];
+const noon = (dateKey) => new Date(`${dateKey}T12:00:00`).getTime();
+/** Dernier instant de la veille : il faut avoir l'action avant le détachement. */
+const eveOf = (dateKey) => new Date(`${dateKey}T00:00:00`).getTime() - 1;
+
+/** Titres du calendrier, par enveloppe où ils ont eu des opérations. */
+const calendarHoldings = (calendar, transactions) => {
+  const map = new Map();
+  transactions.forEach((tx) => {
+    if (eventsOf(calendar, tx.assetId).length) {
+      map.set(`${tx.assetId}|${tx.account}`, { assetId: tx.assetId, account: tx.account, symbol: tx.symbol, name: tx.name || tx.symbol });
+    }
+  });
+  return [...map.values()];
+};
+
+// Écart admis d'une année sur l'autre pour un même versement.
+const DRIFT = 20 * DAY;
+
 /**
  * Dividendes attendus sur les 12 prochains mois. Chaque versement des 12
- * derniers mois d'un titre encore détenu revient un an plus tard, ajusté à la
- * quantité détenue aujourd'hui (montant par action × quantité actuelle).
- * Les sociétés versent en général aux mêmes périodes d'une année sur l'autre ;
- * le montant, lui, peut changer : c'est une estimation.
+ * derniers mois d'un titre encore détenu revient un an plus tard, pour la
+ * quantité détenue aujourd'hui. Les sociétés versent en général aux mêmes
+ * périodes d'une année sur l'autre ; le montant, lui, peut changer : c'est
+ * une estimation, nette quand la retenue est connue.
  *
  * @returns {{items: object[], months: Array<{key: string, month: number, year: number, total: number}>, total: number}}
  */
-export const upcomingDividends = ({ dividends = [], transactions = [], fx, today = new Date() }) => {
+export const upcomingDividends = ({ dividends = [], transactions = [], calendar = {}, abroad = false, fx, today = new Date() }) => {
   const now = today.getTime();
   const yearAgo = now - 365 * DAY;
   const items = [];
+
+  calendarHoldings(calendar, transactions).forEach(({ assetId, account, symbol, name }) => {
+    const shares = quantityAt(transactions, assetId, account, now);
+    if (shares <= DUST) return;
+    const { currency } = calendar[assetId];
+    const past = eventsOf(calendar, assetId).filter((e) => noon(e.date) <= now);
+    past.forEach((e) => {
+      // Un peu plus d'un an : le versement de cette année a pris du retard.
+      if (noon(e.date) <= yearAgo - DRIFT) return;
+      const next = new Date(noon(e.date));
+      next.setFullYear(next.getFullYear() + 1);
+      // Celui de cette année est déjà détaché : c'est lui qui reviendra.
+      if (past.some((x) => Math.abs(noon(x.date) - next.getTime()) <= DRIFT)) return;
+      const date = new Date(Math.max(next.getTime(), now));
+      const gross = shares * e.amount;
+      const net = netDividend({ gross, account, symbol, year: date.getFullYear(), abroad });
+      items.push({ assetId, symbol, name, account, date: date.toISOString(), amount: (net ?? gross) * (fx.now(currency) || 0), basedOn: e.date });
+    });
+  });
+
   dividends.forEach((d) => {
     const time = new Date(d.date).getTime();
-    if (!d.assetId || time <= yearAgo || time > now) return;
+    if (!d.assetId || eventsOf(calendar, d.assetId).length || time <= yearAgo || time > now) return;
     const current = quantityAt(transactions, d.assetId, d.account, now);
     if (current <= DUST) return;
     const then = quantityAt(transactions, d.assetId, d.account, time);
@@ -78,9 +122,11 @@ export const upcomingDividends = ({ dividends = [], transactions = [], fx, today
  * @param {{at: Function}} params.fx
  * @param {object[]} params.positions - positions calculées par le moteur
  * @param {number} [params.cashYearlyInterest] - intérêts annuels estimés des livrets
+ * @param {object} [params.calendar] - dividendes publiés par le marché (voir en tête)
+ * @param {boolean} [params.abroad] - non-résident fiscal français
  * @param {Date} [params.today]
  */
-export const computeIncome = ({ dividends = [], transactions = null, fx, positions = [], cashYearlyInterest = 0, today = new Date() }) => {
+export const computeIncome = ({ dividends = [], transactions = null, calendar = {}, abroad = false, fx, positions = [], cashYearlyInterest = 0, today = new Date() }) => {
   const yearAgo = today.getTime() - 365 * DAY;
   const held = new Set(positions.filter((p) => p.isHeld).map((p) => p.assetId));
 
@@ -123,7 +169,7 @@ export const computeIncome = ({ dividends = [], transactions = null, fx, positio
   });
 
   // Avec les opérations, la projection suit les quantités détenues aujourd'hui.
-  const upcoming = transactions ? upcomingDividends({ dividends, transactions, fx, today }) : null;
+  const upcoming = transactions ? upcomingDividends({ dividends, transactions, calendar, abroad, fx, today }) : null;
   const projectedDividends = upcoming ? upcoming.total : ttmHeld;
 
   const stocks = positions.filter((p) => p.isHeld && p.assetType === ASSET_TYPES.STOCK);
@@ -136,8 +182,8 @@ export const computeIncome = ({ dividends = [], transactions = null, fx, positio
     months,
     years: [...years.entries()].sort((a, b) => a[0] - b[0]).map(([year, value]) => ({ year, total: value })),
     byAsset: [...assets.values()].sort((a, b) => b.total - a.total),
-    yieldOnCost: stockCost > 0 ? (ttmHeld / stockCost) * 100 : 0,
-    currentYield: stockValue > 0 ? (ttmHeld / stockValue) * 100 : 0,
+    yieldOnCost: stockCost > 0 ? (projectedDividends / stockCost) * 100 : 0,
+    currentYield: stockValue > 0 ? (projectedDividends / stockValue) * 100 : 0,
     upcoming,
     projectedDividends,
     projectedInterest: cashYearlyInterest,
@@ -145,27 +191,71 @@ export const computeIncome = ({ dividends = [], transactions = null, fx, positio
   };
 };
 
+const DUE_WINDOW = 120 * DAY;
+// Le versement suit le détachement de deux jours ouvrés en Europe, plus ailleurs.
+const PAYMENT_DELAY = 3 * DAY;
+// Au-delà, un dividende saisi ne correspond plus à ce détachement.
+const PAYMENT_MAX = 75 * DAY;
+
+/** Détachements récents d'un titre détenu la veille, sans dividende saisi en face. */
+const dueFromCalendar = ({ dividends, transactions, calendar, abroad, now, dismissed }) => {
+  const out = [];
+  calendarHoldings(calendar, transactions).forEach(({ assetId, account, symbol, name }) => {
+    const events = eventsOf(calendar, assetId);
+    // Chaque dividende saisi répond au dernier détachement qui le précède.
+    const entered = new Set(dividends.filter((d) => d.assetId === assetId && (!d.account || d.account === account)).map((d) => {
+      const time = new Date(d.date).getTime();
+      const before = events.filter((e) => noon(e.date) <= time + PAYMENT_DELAY && time - noon(e.date) <= PAYMENT_MAX);
+      return before.reduce((last, e) => (!last || e.date > last ? e.date : last), null);
+    }));
+    events.forEach((e) => {
+      const age = now - noon(e.date);
+      if (age < PAYMENT_DELAY || age > DUE_WINDOW || entered.has(e.date)) return;
+      const key = `${assetId}:${account}:${e.date}`;
+      // Écarté avant les détachements officiels : la clé était le mois du versement.
+      const months = [e.date.slice(0, 7), monthKey(new Date(noon(e.date) + 30 * DAY))];
+      if (dismissed.includes(key) || months.some((m) => dismissed.includes(`${assetId}:${m}`))) return;
+      const shares = quantityAt(transactions, assetId, account, eveOf(e.date));
+      if (shares <= DUST) return;
+      const gross = Math.round(shares * e.amount * 100) / 100;
+      const net = netDividend({ gross, account, symbol, year: Number(e.date.slice(0, 4)), abroad });
+      out.push({
+        key,
+        assetId,
+        symbol,
+        name,
+        account,
+        exDate: e.date,
+        date: new Date(noon(e.date) + 2 * DAY).toISOString(),
+        amount: net ?? gross,
+        isGross: net === null,
+        currency: calendar[assetId].currency,
+      });
+    });
+  });
+  return out;
+};
+
 /**
- * Dividendes probablement reçus mais pas encore saisis. Règle : un titre
- * encore détenu qui a versé un dividende il y a environ un an en reverse un à
- * la même période ; si la date anniversaire est passée (depuis moins de
- * 4 mois) et qu'aucun dividende de ce titre n'est saisi autour de cette
- * date, on le propose, montant ajusté à la quantité détenue. La fenêtre de
- * 4 mois rattrape aussi un oubli de l'été sans ressortir les vieux versements.
+ * Dividendes probablement reçus mais pas encore saisis : les détachements des
+ * 4 derniers mois publiés par le marché, pour les parts détenues la veille.
+ * Pour un titre dont le marché ne dit rien, on se fie aux saisies : un
+ * dividende reçu il y a environ un an en appelle un à la même période, montant
+ * ajusté à la quantité détenue.
  *
- * @param {{dividends: object[], transactions: object[], today?: Date, dismissed?: string[]}} params
- * @returns {Array<{key: string, assetId: string, symbol: string, name: string, account: string, date: string, amount: number, currency: string}>}
+ * @param {{dividends: object[], transactions: object[], calendar?: object, abroad?: boolean, today?: Date, dismissed?: string[]}} params
+ * @returns {Array<{key: string, assetId: string, symbol: string, name: string, account: string, date: string, amount: number, currency: string, exDate?: string, isGross?: boolean}>}
  */
-export const dueDividends = ({ dividends = [], transactions = [], today = new Date(), dismissed = [] }) => {
+export const dueDividends = ({ dividends = [], transactions = [], calendar = {}, abroad = false, today = new Date(), dismissed = [] }) => {
   const now = today.getTime();
   const MATCH = 45 * DAY;
-  const out = [];
+  const out = dueFromCalendar({ dividends, transactions, calendar, abroad, now, dismissed });
   dividends.forEach((d) => {
-    if (!d.assetId) return;
+    if (!d.assetId || eventsOf(calendar, d.assetId).length) return;
     const next = new Date(d.date);
     next.setFullYear(next.getFullYear() + 1);
     const due = next.getTime();
-    if (due > now || now - due > 120 * DAY) return;
+    if (due > now || now - due > DUE_WINDOW) return;
     const key = `${d.assetId}:${monthKey(next)}`;
     if (dismissed.includes(key) || out.some((x) => x.key === key)) return;
     const already = dividends.some((x) => x.assetId === d.assetId && Math.abs(new Date(x.date).getTime() - due) <= MATCH);
@@ -188,32 +278,27 @@ export const dueDividends = ({ dividends = [], transactions = [], today = new Da
   return out.sort((a, b) => (a.date < b.date ? -1 : 1));
 };
 
-const DAY_MS = 24 * 60 * 60 * 1000;
-
 /**
  * Le dividende attendu pour un versement saisi à une date : le dernier
  * détachement des 120 jours précédents, multiplié par les parts détenues la
  * veille (il faut les avoir avant le détachement). Sur un PEA, le net est le
- * brut ; sur un compte-titres, pour une société française, la banque retient
- * l'acompte d'impôt et les prélèvements sociaux. Ailleurs, la retenue du
- * pays d'origine n'est pas connue : seul le brut est donné.
- * @param {{events: Array<{date: string, amount: number}>, date: any, sharesAt: (dateKey: string) => number, account: string, symbol: string}} params
+ * brut ; sur un compte-titres, voir netDividend (null pour une société
+ * étrangère : seul le brut est donné).
+ * @param {{events: Array<{date: string, amount: number}>, date: any, sharesAt: (dateKey: string) => number, account: string, symbol: string, abroad?: boolean}} params
  * @returns {{exDate: string, perShare: number, shares: number, gross: number, net: number|null}|null}
  */
-export const expectedDividend = ({ events = [], date, sharesAt, account, symbol }) => {
+export const expectedDividend = ({ events = [], date, sharesAt, account, symbol, abroad = false }) => {
   const day = formatDateKey(date);
-  const limit = new Date(`${day}T12:00:00`).getTime() - 120 * DAY_MS;
+  const limit = new Date(`${day}T12:00:00`).getTime() - 120 * DAY;
   const event = [...events]
     .filter((e) => e.date <= day && new Date(`${e.date}T12:00:00`).getTime() >= limit)
     .sort((a, b) => (a.date < b.date ? 1 : -1))[0];
   if (!event) return null;
-  const before = formatDateKey(new Date(new Date(`${event.date}T12:00:00`).getTime() - DAY_MS));
+  const before = formatDateKey(new Date(new Date(`${event.date}T12:00:00`).getTime() - DAY));
   const shares = Number(sharesAt(before)) || 0;
   if (!(shares > 0)) return null;
   const gross = Math.round(shares * event.amount * 100) / 100;
   const year = new Date(`${day}T12:00:00`).getFullYear();
-  let net = null;
-  if (account === 'PEA') net = gross;
-  else if (/\.PA$/i.test(symbol || '')) net = Math.round(netFrenchDividend(gross, year) * 100) / 100;
+  const net = netDividend({ gross, account, symbol, year, abroad });
   return { exDate: event.date, perShare: event.amount, shares, gross, net };
 };

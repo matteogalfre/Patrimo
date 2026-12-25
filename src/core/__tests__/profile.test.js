@@ -94,3 +94,14 @@ describe('plans d’action selon la situation', () => {
     expect(tg.crypto).toBe(5);
   });
 });
+
+describe('en vivant hors de France', () => {
+  const { buildPlan } = require('../profile');
+  const answers = { age: 40, work: 'stable', household: 'single', income: 1500, expenses: 800, debts: ['none'], projects: ['none'], goal: 'retirement', drop: 'wait', blocker: 'none', experience: 'funds', crypto: 'no', tax: '30' };
+  const keys = (abroad) => buildPlan(answers, { abroad }).map((s) => s.key);
+
+  test('ni LEP, ni ouverture de PEA, ni PER', () => {
+    expect(keys(false)).toEqual(expect.arrayContaining(['lep', 'pea', 'per']));
+    ['lep', 'pea', 'per'].forEach((k) => expect(keys(true)).not.toContain(k));
+  });
+});

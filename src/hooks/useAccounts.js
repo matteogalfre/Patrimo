@@ -7,14 +7,17 @@ import { institutionById } from '../core/institutions';
 
 /**
  * Tes enveloppes, avec plusieurs comptes-titres s'il y en a : leur ordre,
- * celles qui acceptent un actif, et leur nom (« Compte-titres Bourse Direct »
+ * celles qui acceptent un actif, et leur nom (« CTO Bourse Direct »
  * dès qu'il faut les distinguer).
  */
 export const useAccounts = () => {
   const { t, language } = useSettings();
   const { ctoAccounts, accountInstitutions } = usePlanning();
   return useMemo(() => {
-    const brokerOf = (account) => institutionById(accountInstitutions?.[account])?.name || null;
+    const brokerOf = (account) => {
+      const inst = institutionById(accountInstitutions?.[account]);
+      return inst?.short || inst?.name || null;
+    };
     const several = ctoAccounts.length > 1;
     return {
       ctoAccounts,
@@ -23,7 +26,8 @@ export const useAccounts = () => {
       envelopes: accountOrder(ctoAccounts).filter((a) => a !== ACCOUNTS.CASH),
       forType: (type) => accountsForType(type, ctoAccounts),
       label: (account, { short = false } = {}) => accountName(account, {
-        base: t(`accounts.${short ? 'short.' : ''}${accountKind(account)}`),
+        // Avec le courtier derrière, « CTO » suffit : « CTO IBKR », « CTO Bourse Direct ».
+        base: t(`accounts.${short || (several && accountKind(account) === ACCOUNTS.CTO) ? 'short.' : ''}${accountKind(account)}`),
         ctoAccounts,
         brokerOf,
       }),

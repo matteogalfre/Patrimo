@@ -3,6 +3,10 @@
  */
 export default {
   common: {
+    showMore: {
+      one: 'Ver mais 1',
+      other: 'Ver mais {{count}}',
+    },
     next: 'Seguinte',
     cancel: 'Cancelar',
     confirm: 'Confirmar',
@@ -190,6 +194,7 @@ export default {
     },
     dividendNetPea: 'No PEA nada é retido: é também o líquido.',
     dividendNetCto: 'Líquido estimado após a flat tax ({{rate}}): {{net}}.',
+    dividendNetAbroad: 'Líquido estimado após a retenção de {{rate}} para não residentes: {{net}}.',
     dividendForeign: 'Ajusta ao líquido recebido: o país da empresa retém uma parte.',
     dividendUse: 'Usar {{amount}}',
   },
@@ -233,6 +238,7 @@ export default {
   },
 
   cash: {
+    currency: 'Moeda',
     depositGives: 'Novo saldo: {{amount}}',
     depositAmount: 'Montante depositado (negativo para um levantamento)',
     modeDeposit: 'Depósito',
@@ -355,9 +361,11 @@ export default {
     empty: 'Ainda não tens rendimentos passivos. Adiciona um dividendo em Adicionar e depois Dividendo, ou uma taxa às tuas contas poupança.',
     upcomingTitle: 'Próximos dividendos',
     next: 'Próximo: {{name}} em {{month}}, cerca de {{amount}}.',
-    upcomingNote: 'Estimativa: cada pagamento dos últimos 12 meses volta na mesma altura, ajustado à tua quantidade atual. O montante real depende da empresa.',
+    upcomingNote: 'Estimativa com base nos dividendos dos últimos 12 meses e nas tuas quantidades atuais. Líquido para ações francesas, bruto para as outras.',
     due: {
       title: 'Dividendos por confirmar',
+      detached: '≈ {{amount}}, ex-dividendo a {{date}}',
+      detachedGross: '{{amount}} brutos, ex-dividendo a {{date}}',
       line: '≈ {{amount}} previsto por volta de {{date}}',
       enter: 'Registar',
       dismiss: 'Não recebido',
@@ -477,6 +485,8 @@ export default {
   },
 
   settings: {
+    abroad: 'Vivo fora de França',
+    abroadSub: 'Retira os cálculos de impostos franceses',
     deleteAllMsgDemo: 'Estás em modo demo: só o exemplo é apagado, os teus dados reais ficam intactos.',
     title: 'Definições',
     yourData: 'Os teus dados',

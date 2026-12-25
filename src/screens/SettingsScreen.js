@@ -65,6 +65,8 @@ const SettingsScreen = ({ navigation, route }) => {
     setPeaSettings,
     privacyMode,
     togglePrivacyMode,
+    abroad,
+    setAbroad,
     pinHash,
     setPinHash,
     clearPin,
@@ -203,6 +205,7 @@ const SettingsScreen = ({ navigation, route }) => {
     }
     if (result.settings?.currency) setCurrency(result.settings.currency);
     if (result.settings?.pea) setPeaSettings(result.settings.pea);
+    if (typeof result.settings?.abroad === 'boolean') setAbroad(result.settings.abroad);
     if (result.settings?.planning) applyImported(result.settings.planning);
     await reload();
     const lines = [t('settings.importDone', { count: result.added })];
@@ -213,7 +216,7 @@ const SettingsScreen = ({ navigation, route }) => {
       title: t('settings.importSuccessTitle'),
       message: lines.join('\n\n'),
     });
-  }, [reload, t, setCurrency, setPeaSettings, applyImported]);
+  }, [reload, t, setCurrency, setPeaSettings, setAbroad, applyImported]);
 
   // Import d'une sauvegarde Patrimo, en remplacement ou en complément.
   const handleImport = useCallback(async (mode) => {
@@ -486,6 +489,31 @@ const SettingsScreen = ({ navigation, route }) => {
                 </View>
               </View>
               <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
+            </TouchableOpacity>
+
+            <View style={[styles.settingDivider, { backgroundColor: theme.colors.border }]} />
+
+            {/* Vie hors de France */}
+            <TouchableOpacity
+              style={styles.settingRow}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                setAbroad(!abroad);
+              }}
+              accessibilityRole="switch"
+              accessibilityLabel={t('settings.abroad')}
+              accessibilityState={{ checked: abroad }}
+            >
+              <View style={styles.settingLeft}>
+                <View style={[styles.settingIcon, { backgroundColor: theme.colors.primaryMuted }]}>
+                  <Ionicons name="airplane" size={18} color={theme.colors.primary} />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={[styles.settingTitle, { color: theme.colors.text }]}>{t('settings.abroad')}</Text>
+                  <Text style={[styles.settingSubtitle, { color: theme.colors.textSecondary }]}>{t('settings.abroadSub')}</Text>
+                </View>
+              </View>
+              <Toggle value={abroad} />
             </TouchableOpacity>
 
             <View style={[styles.settingDivider, { backgroundColor: theme.colors.border }]} />

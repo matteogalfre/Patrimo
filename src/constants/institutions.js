@@ -35,7 +35,7 @@ export const INSTITUTIONS = [
   { id: 'traderepublic', name: 'Trade Republic', domain: 'traderepublic.com', color: '#000000', aliases: ['tr'], type: 'broker' },
   { id: 'degiro', name: 'DEGIRO', domain: 'degiro.fr', color: '#00A3E0', aliases: [], type: 'broker' },
   { id: 'saxo', name: 'Saxo', domain: 'home.saxo', color: '#1C2B39', aliases: ['saxo banque'], type: 'broker' },
-  { id: 'ibkr', name: 'Interactive Brokers', domain: 'interactivebrokers.com', color: '#D81222', aliases: ['ibkr', 'interactive'], type: 'broker' },
+  { id: 'ibkr', name: 'Interactive Brokers', short: 'IBKR', domain: 'interactivebrokers.com', color: '#D81222', aliases: ['ibkr', 'interactive'], type: 'broker' },
   { id: 'linxea', name: 'Linxea', domain: 'linxea.com', color: '#E3005B', aliases: [], type: 'broker' },
   { id: 'yomoni', name: 'Yomoni', domain: 'yomoni.fr', color: '#00B2A9', aliases: [], type: 'broker' },
   { id: 'ramify', name: 'Ramify', domain: 'ramify.fr', color: '#14213D', aliases: [], type: 'broker' },

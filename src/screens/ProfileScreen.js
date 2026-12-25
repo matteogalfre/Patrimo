@@ -99,7 +99,7 @@ const ProfileScreen = ({ navigation, route }) => {
   // Première ouverture de l'app : un accueil avant le questionnaire, qu'on peut passer.
   const onboarding = !!route?.params?.onboarding;
   const theme = useTheme();
-  const { t, locale, formatAmount } = useSettings();
+  const { t, locale, formatAmount, abroad } = useSettings();
   const { profile, setProfile, setTargets, fees, exposure: overrides, setOnboarded } = usePlanning();
   const numbers = useMyNumbers();
   const { cash, totals, overview, pea, assets, transactions, fx, setDemo } = usePortfolio();
@@ -230,13 +230,14 @@ const ProfileScreen = ({ navigation, route }) => {
       cryptoValue: crypto,
       totalValue: overview.value,
       hasPea: !!pea,
+      abroad,
       averageTer: computeFees(held, effectiveTers(fees)).averageTer,
       brokeragePct: brokerageFees({ transactions, fx }).last12.pct,
       topCountryPct: country?.pct || 0,
       // Même base que le premier pays : les placements, sans les livrets.
       topStockPct: totals.value > 0 ? (topStock / totals.value) * 100 : 0,
     };
-  }, [cash.accounts, totals, overview.value, pea, assets, overrides, fees, transactions, fx]);
+  }, [cash.accounts, totals, overview.value, pea, abroad, assets, overrides, fees, transactions, fx]);
 
   const plan = useMemo(() => (saved ? buildPlan(saved, data) : []), [saved, data]);
   const targets = useMemo(() => (saved ? profileTargets(saved, { total: overview.value }) : null), [saved, overview.value]);

@@ -3,6 +3,10 @@
  */
 export default {
   common: {
+    showMore: {
+      one: 'Show 1 more',
+      other: 'Show {{count}} more',
+    },
     next: 'Next',
     cancel: 'Cancel',
     confirm: 'Confirm',
@@ -190,6 +194,7 @@ export default {
     },
     dividendNetPea: 'In a PEA nothing is withheld: that\'s also the net amount.',
     dividendNetCto: 'Estimated net after flat tax ({{rate}}): {{net}}.',
+    dividendNetAbroad: 'Estimated net after the {{rate}} withholding for non-residents: {{net}}.',
     dividendForeign: 'Adjust to the net amount received: the company\'s country withholds part of it.',
     dividendUse: 'Use {{amount}}',
   },
@@ -233,6 +238,7 @@ export default {
   },
 
   cash: {
+    currency: 'Currency',
     depositGives: 'New balance: {{amount}}',
     depositAmount: 'Amount paid in (negative for a withdrawal)',
     modeDeposit: 'Deposit',
@@ -355,9 +361,11 @@ export default {
     empty: 'No passive income yet. Add a dividend from Add then Dividend, or a rate to your savings accounts.',
     upcomingTitle: 'Upcoming dividends',
     next: 'Next: {{name}} in {{month}}, about {{amount}}.',
-    upcomingNote: 'Estimate: each payment from the last 12 months comes back at the same time of year, adjusted to your current quantity. The actual amount depends on the company.',
+    upcomingNote: 'Estimate based on the last 12 months of dividends and your current quantities. Net for French stocks, gross for others.',
     due: {
       title: 'Dividends to confirm',
+      detached: '≈ {{amount}}, ex-dividend {{date}}',
+      detachedGross: '{{amount}} gross, ex-dividend {{date}}',
       line: '≈ {{amount}} expected around {{date}}',
       enter: 'Enter',
       dismiss: 'Not received',
@@ -477,6 +485,8 @@ export default {
   },
 
   settings: {
+    abroad: 'I live outside France',
+    abroadSub: 'Removes French tax calculations',
     deleteAllMsgDemo: 'You\'re in demo mode: only the example is erased, your real data isn\'t touched.',
     title: 'Settings',
     yourData: 'Your data',

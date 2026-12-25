@@ -24,6 +24,27 @@ export const flatTaxRate = (year) => PFU_INCOME_TAX + socialRate(year);
  * l'acompte de 12,8 % et les prélèvements sociaux avant de verser.
  */
 export const netFrenchDividend = (gross, year) => gross * (1 - flatTaxRate(year) / 100);
+
+/**
+ * Non-résident : la France ne retient que l'impôt (12,8 % pour une personne
+ * physique), sans prélèvements sociaux. Une convention fiscale peut prévoir
+ * moins, à réclamer soi-même.
+ */
+export const NON_RESIDENT_RATE = 12.8;
+
+/**
+ * Net d'un dividende au centime, ou null s'il n'est pas connu : rien n'est
+ * prélevé sur un PEA ; sur un compte-titres, seule la retenue des sociétés
+ * françaises est connue, pas celle des autres pays.
+ * @param {{gross: number, account: string, symbol: string, year: number, abroad?: boolean}} params
+ * @returns {number|null}
+ */
+export const netDividend = ({ gross, account, symbol, year, abroad = false }) => {
+  const cents = (v) => Math.round(v * 100) / 100;
+  if (account === 'PEA') return cents(gross);
+  if (!/\.PA$/i.test(symbol || '')) return null;
+  return cents(abroad ? gross * (1 - NON_RESIDENT_RATE / 100) : netFrenchDividend(gross, year));
+};
 export const grossFromNetDividend = (net, year) => net / (1 - flatTaxRate(year) / 100);
 
 /**

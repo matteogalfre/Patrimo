@@ -16,7 +16,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { fetchWithRetry } from './apiClient';
 import { formatDateKey } from '../utils/formatters';
-import { normalizeQuoteCurrency } from '../core/fx';
+import { normalizeQuoteCurrency, rateAt } from '../core/fx';
 
 const YH_BASE = 'https://query1.finance.yahoo.com';
 const YH_HEADERS = { Accept: 'application/json' };
@@ -297,15 +297,48 @@ export const yahooApi = {
   },
 };
 
-/** Taux de change via Yahoo, en secours des devises absentes de la BCE. */
+/**
+ * Taux de change via Yahoo, pour les devises absentes de la BCE.
+ *
+ * Yahoo arrondit à 4 décimales et ne garde l'historique que dans un sens :
+ * MADEUR=X donne 0,0906 et un seul jour, EURMAD=X donne 11 et des années.
+ * On lit donc la paire dans le sens où le nombre est le plus grand. Et comme
+ * beaucoup de paires rares n'existent que contre l'euro, tout passe par lui.
+ */
+const lastValue = (series) => {
+  const keys = Object.keys(series).sort();
+  return keys.length ? series[keys[keys.length - 1]] : 0;
+};
+const invertSeries = (series) => Object.fromEntries(Object.entries(series).map(([day, v]) => [day, 1 / v]));
+
+const pairLatest = async (from, to) => {
+  if (from === to) return 1;
+  const read = async (pair) => (await yahooApi.getQuotes([pair]))[pair]?.price || 0;
+  const inverse = await read(`${to}${from}=X`);
+  if (inverse >= 1) return 1 / inverse;
+  const direct = await read(`${from}${to}=X`);
+  if (direct > inverse) return direct;
+  return inverse > 0 ? 1 / inverse : null;
+};
+
+const pairHistory = async (from, to, fromDate) => {
+  const inverse = (await yahooApi.getHistory(`${to}${from}=X`, fromDate)).series;
+  if (lastValue(inverse) >= 1) return invertSeries(inverse);
+  const direct = (await yahooApi.getHistory(`${from}${to}=X`, fromDate)).series;
+  return lastValue(direct) > lastValue(inverse) ? direct : invertSeries(inverse);
+};
+
 export const yahooFx = {
   async latest(from, to) {
-    const q = await yahooApi.getQuotes([`${from}${to}=X`]);
-    return q[`${from}${to}=X`]?.price || null;
+    const [a, b] = await Promise.all([pairLatest(from, 'EUR'), pairLatest('EUR', to)]);
+    return a && b ? a * b : null;
   },
   async history(from, to, fromDate) {
-    const { series } = await yahooApi.getHistory(`${from}${to}=X`, fromDate);
-    return series;
+    if (to === 'EUR' || from === 'EUR') return pairHistory(from, to, fromDate);
+    const [a, b] = await Promise.all([pairHistory(from, 'EUR', fromDate), pairHistory('EUR', to, fromDate)]);
+    const days = Object.keys(b).sort();
+    if (!days.length) return {};
+    return Object.fromEntries(Object.entries(a).map(([day, v]) => [day, v * rateAt(b, day, days)]));
   },
 };
 

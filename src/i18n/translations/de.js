@@ -3,6 +3,10 @@
  */
 export default {
   common: {
+    showMore: {
+      one: '1 weitere anzeigen',
+      other: '{{count}} weitere anzeigen',
+    },
     next: 'Weiter',
     cancel: 'Abbrechen',
     confirm: 'Bestätigen',
@@ -190,6 +194,7 @@ export default {
     },
     dividendNetPea: 'Im PEA wird nichts einbehalten: das ist auch der Nettobetrag.',
     dividendNetCto: 'Geschätzt netto nach Flat Tax ({{rate}}): {{net}}.',
+    dividendNetAbroad: 'Geschätzt netto nach {{rate}} Quellensteuer für Nichtansässige: {{net}}.',
     dividendForeign: 'Passe ihn an den erhaltenen Nettobetrag an: Das Sitzland der Firma behält einen Teil ein.',
     dividendUse: '{{amount}} übernehmen',
   },
@@ -233,6 +238,7 @@ export default {
   },
 
   cash: {
+    currency: 'Währung',
     depositGives: 'Neuer Saldo: {{amount}}',
     depositAmount: 'Eingezahlter Betrag (negativ für eine Abhebung)',
     modeDeposit: 'Einzahlung',
@@ -355,9 +361,11 @@ export default {
     empty: 'Noch kein passives Einkommen. Erfasse eine Dividende über Hinzufügen und dann Dividende, oder gib bei deinen Sparkonten einen Zinssatz an.',
     upcomingTitle: 'Kommende Dividenden',
     next: 'Als Nächstes: {{name}} im {{month}}, etwa {{amount}}.',
-    upcomingNote: 'Schätzung: Jede Zahlung der letzten 12 Monate kommt zur gleichen Zeit wieder, angepasst an deine aktuelle Stückzahl. Der tatsächliche Betrag hängt vom Unternehmen ab.',
+    upcomingNote: 'Schätzung nach den Dividenden der letzten 12 Monate und deinen aktuellen Stückzahlen. Netto für französische Aktien, brutto für andere.',
     due: {
       title: 'Zu bestätigende Dividenden',
+      detached: '≈ {{amount}}, Ex-Tag {{date}}',
+      detachedGross: '{{amount}} brutto, Ex-Tag {{date}}',
       line: '≈ {{amount}} erwartet um den {{date}}',
       enter: 'Erfassen',
       dismiss: 'Nicht erhalten',
@@ -477,6 +485,8 @@ export default {
   },
 
   settings: {
+    abroad: 'Ich lebe außerhalb Frankreichs',
+    abroadSub: 'Blendet französische Steuerberechnungen aus',
     deleteAllMsgDemo: 'Du bist im Demomodus: Nur das Beispiel wird gelöscht, deine echten Daten bleiben unberührt.',
     title: 'Einstellungen',
     yourData: 'Deine Daten',

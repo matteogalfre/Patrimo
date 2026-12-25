@@ -25,7 +25,7 @@ const GROUPS = [
       { route: 'Diversification', icon: 'globe-outline', key: 'diversification' },
       { route: 'Fees', icon: 'receipt-outline', key: 'fees' },
       { route: 'Benchmark', icon: 'git-compare-outline', key: 'benchmark' },
-      { route: 'Tax', icon: 'document-text-outline', key: 'tax' },
+      { route: 'Tax', icon: 'document-text-outline', key: 'tax', france: true },
       { route: 'Markets', icon: 'pulse-outline', key: 'markets' },
     ],
   },
@@ -52,7 +52,7 @@ const GROUPS = [
 
 const ToolsScreen = ({ navigation }) => {
   const theme = useTheme();
-  const { t } = useSettings();
+  const { t, abroad } = useSettings();
   const { totals, cash } = usePortfolio();
   const hasAnything = totals.heldCount > 0 || cash.accounts.length > 0;
   // Trois tuiles par ligne, quelle que soit la largeur de l'écran.
@@ -69,7 +69,7 @@ const ToolsScreen = ({ navigation }) => {
           <View key={group.key} style={styles.group}>
             <Text style={[styles.groupTitle, { color: theme.colors.textSecondary }]}>{t(`tools.groups.${group.key}`)}</Text>
             <View style={styles.grid}>
-              {group.tools.map((tool) => (
+              {group.tools.filter((tool) => !(tool.france && abroad)).map((tool) => (
                 <TouchableOpacity
                   key={tool.route}
                   onPress={() => {

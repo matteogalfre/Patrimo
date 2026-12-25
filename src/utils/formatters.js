@@ -22,6 +22,21 @@ export const setDisplayLocale = (locale) => {
 export const getDisplayLocale = () => displayLocale;
 
 /**
+ * Nom d'une devise dans la langue de l'app (« dollar canadien »), ou null
+ * si le téléphone ne le connaît pas.
+ */
+export const currencyName = (code, locale = displayLocale) => {
+  try {
+    const name = new Intl.NumberFormat(locale, { style: 'currency', currency: code, currencyDisplay: 'name', maximumFractionDigits: 0, minimumFractionDigits: 0 })
+      .format(1)
+      .replace(/^[\d\s.,]+|[\d\s.,]+$/g, '');
+    return name && name.toUpperCase() !== code ? name : null;
+  } catch {
+    return null;
+  }
+};
+
+/**
  * Formate une date selon différents formats.
  * @param {Date|string|number} date
  * @param {object} [options]

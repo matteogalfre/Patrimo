@@ -3,6 +3,10 @@
  */
 export default {
   common: {
+    showMore: {
+      one: 'Ver 1 más',
+      other: 'Ver {{count}} más',
+    },
     next: 'Siguiente',
     cancel: 'Cancelar',
     confirm: 'Confirmar',
@@ -190,6 +194,7 @@ export default {
     },
     dividendNetPea: 'En el PEA no se retiene nada: también es el neto.',
     dividendNetCto: 'Neto estimado tras la flat tax ({{rate}}): {{net}}.',
+    dividendNetAbroad: 'Neto estimado tras la retención del {{rate}} para no residentes: {{net}}.',
     dividendForeign: 'Ajústalo al neto recibido: el país de la empresa retiene una parte.',
     dividendUse: 'Usar {{amount}}',
   },
@@ -233,6 +238,7 @@ export default {
   },
 
   cash: {
+    currency: 'Divisa',
     depositGives: 'Nuevo saldo: {{amount}}',
     depositAmount: 'Importe ingresado (negativo para una retirada)',
     modeDeposit: 'Ingreso',
@@ -355,9 +361,11 @@ export default {
     empty: 'Aún no tienes ingresos pasivos. Añade un dividendo desde Añadir y luego Dividendo, o un tipo de interés a tus cuentas de ahorro.',
     upcomingTitle: 'Próximos dividendos',
     next: 'Próximo: {{name}} en {{month}}, unos {{amount}}.',
-    upcomingNote: 'Estimación: cada pago de los últimos 12 meses vuelve en la misma época, ajustado a tu cantidad actual. El importe real depende de la empresa.',
+    upcomingNote: 'Estimación según los dividendos de los últimos 12 meses y tus cantidades actuales. Neto para acciones francesas, bruto para las demás.',
     due: {
       title: 'Dividendos por confirmar',
+      detached: '≈ {{amount}}, exdividendo el {{date}}',
+      detachedGross: '{{amount}} brutos, exdividendo el {{date}}',
       line: '≈ {{amount}} previsto hacia el {{date}}',
       enter: 'Registrar',
       dismiss: 'No recibido',
@@ -477,6 +485,8 @@ export default {
   },
 
   settings: {
+    abroad: 'Vivo fuera de Francia',
+    abroadSub: 'Quita los cálculos de impuestos franceses',
     deleteAllMsgDemo: 'Estás en modo demo: solo se borra el ejemplo, tus datos reales no se tocan.',
     title: 'Ajustes',
     yourData: 'Tus datos',

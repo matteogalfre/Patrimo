@@ -3,6 +3,10 @@
  */
 export default {
   common: {
+    showMore: {
+      one: 'Voir l\'autre',
+      other: 'Voir les {{count}} autres',
+    },
     next: 'Suivant',
     cancel: 'Annuler',
     confirm: 'Valider',
@@ -190,6 +194,7 @@ export default {
     },
     dividendNetPea: 'Sur PEA, rien n\'est prélevé : c\'est aussi le net.',
     dividendNetCto: 'Net estimé après flat tax ({{rate}}) : {{net}}.',
+    dividendNetAbroad: 'Net estimé après la retenue de {{rate}} pour un non-résident : {{net}}.',
     dividendForeign: 'Ajuste au montant net reçu : le pays de la société en retient une partie.',
     dividendUse: 'Utiliser {{amount}}',
   },
@@ -233,6 +238,7 @@ export default {
   },
 
   cash: {
+    currency: 'Devise',
     depositGives: 'Nouveau solde : {{amount}}',
     depositAmount: 'Montant versé (négatif pour un retrait)',
     modeDeposit: 'Versement',
@@ -355,9 +361,11 @@ export default {
     empty: 'Pas encore de revenus passifs. Ajoute un dividende depuis Ajouter puis Dividende, ou un taux à tes livrets.',
     upcomingTitle: 'Dividendes à venir',
     next: 'Prochain : {{name}} en {{month}}, environ {{amount}}.',
-    upcomingNote: 'Estimation : chaque versement des 12 derniers mois revient à la même période, ajusté à ta quantité actuelle. Le montant réel dépend de la société.',
+    upcomingNote: 'Estimation d\'après les dividendes des 12 derniers mois et tes quantités actuelles. Net pour les actions françaises, brut pour les autres.',
     due: {
       title: 'Dividendes à confirmer',
+      detached: '≈ {{amount}}, détaché le {{date}}',
+      detachedGross: '{{amount}} brut, détaché le {{date}}',
       line: '≈ {{amount}} attendu vers le {{date}}',
       enter: 'Saisir',
       dismiss: 'Pas reçu',
@@ -477,6 +485,8 @@ export default {
   },
 
   settings: {
+    abroad: 'Je vis hors de France',
+    abroadSub: 'Retire les calculs d\'impôt français',
     deleteAllMsgDemo: 'Tu es en mode démo : seul l\'exemple est effacé, tes vraies données ne sont pas touchées.',
     title: 'Réglages',
     yourData: 'Tes données',

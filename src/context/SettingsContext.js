@@ -3,6 +3,7 @@
  * - langue de l'application
  * - devise de référence (tous les montants du patrimoine y sont calculés)
  * - suivi du PEA (date d'ouverture, versements réels)
+ * - vie hors de France (sans les calculs d'impôt français)
  * - mode discret (montants masqués, pourcentages visibles)
  * - PIN (expo-secure-store, jamais en AsyncStorage) et biométrie
  */
@@ -43,6 +44,7 @@ const DEFAULT_SETTINGS = {
   language: null, // null = langue du système
   currency: 'EUR',
   pea: { openDate: null, depositsOverride: null },
+  abroad: false,
   privacyMode: false,
 };
 
@@ -144,6 +146,8 @@ export const SettingsProvider = ({ children }) => {
     (patch) => persistSettings((prev) => ({ pea: { ...prev.pea, ...patch } })),
     [persistSettings],
   );
+
+  const setAbroad = useCallback((on) => persistSettings({ abroad: !!on }), [persistSettings]);
 
   const setPinHash = useCallback(async (hash) => {
     if (!hash) return;
@@ -319,6 +323,10 @@ export const SettingsProvider = ({ children }) => {
       pea: settings.pea,
       setPeaSettings,
 
+      // Non-résident fiscal français
+      abroad: !!settings.abroad,
+      setAbroad,
+
       // PIN lock
       pinHash,
       setPinHash,
@@ -344,6 +352,7 @@ export const SettingsProvider = ({ children }) => {
       formatQty,
       togglePrivacyMode,
       setPeaSettings,
+      setAbroad,
       pinHash,
       setPinHash,
       clearPin,

@@ -31,13 +31,14 @@ import SegmentedControl from '../components/SegmentedControl';
 import DateField from '../components/Transaction/DateField';
 import AssetLogo from '../components/AssetLogo';
 import { CASH_ICONS, InflationCard } from '../components/Portfolio';
-import { ceilingRoom, ENVELOPE_CASH, envelopeOf, INVESTED_KINDS, PICKABLE_KINDS } from '../core/cash';
+import { ANY_CURRENCY_KINDS, ceilingRoom, ENVELOPE_CASH, envelopeOf, INVESTED_KINDS, PICKABLE_KINDS } from '../core/cash';
 import { usePlanning } from '../context/PlanningContext';
 import { institutionById } from '../core/institutions';
 import { isRegulated, minimumRate, officialRate } from '../core/regulatedRates';
 import { findInstitution, searchInstitutions } from '../core/institutions';
 import { INSTITUTIONS } from '../constants/institutions';
-import { formatDate, formatPercent } from '../utils/formatters';
+import { CASH_CURRENCIES } from '../constants/currencies';
+import { currencyName, formatDate, formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
 import { useAccounts } from '../hooks/useAccounts';
 
@@ -72,6 +73,10 @@ const CashAccountScreen = ({ navigation, route }) => {
   const [institution, setInstitution] = useState(account?.institution || '');
   const [rate, setRate] = useState(account?.customRate != null ? String(account.customRate).replace('.', locale.startsWith('en') ? '.' : ',') : '');
   const [balance, setBalance] = useState('');
+  const [pickedCurrency, setPickedCurrency] = useState(account?.currency || base);
+  // null : jamais ouverte, les noms des devises ne sont pas encore calculés.
+  const [currencySheet, setCurrencySheet] = useState(null);
+  const listCurrencies = currencySheet !== null;
   const [date, setDate] = useState(new Date());
   const [openedAt, setOpenedAt] = useState(account?.openedAt ? new Date(account.openedAt) : new Date());
   const [errors, setErrors] = useState({});
@@ -112,6 +117,19 @@ const CashAccountScreen = ({ navigation, route }) => {
   const invested = INVESTED_KINDS.includes(kind);
   const noRate = regulated || invested;
 
+  // Un livret français est en euros ; un compte courant, une épargne ou des
+  // espèces peuvent être dans n'importe quelle devise. Un compte relié à une
+  // banque garde celle que la banque annonce.
+  const anyCurrency = ANY_CURRENCY_KINDS.includes(kind) && !syncedBy;
+  const currency = anyCurrency ? pickedCurrency
+    : isEdit && (syncedBy || account?.kind === kind) ? account?.currency : 'EUR';
+  const currencyOptions = useMemo(
+    () => (listCurrencies
+      ? [...new Set([base, ...CASH_CURRENCIES, pickedCurrency])].map((code) => ({ key: code, label: code, hint: currencyName(code, locale) }))
+      : []),
+    [listCurrencies, base, pickedCurrency, locale],
+  );
+
   const create = async () => {
     const amount = parseNum(balance);
     const r = noRate ? null : parseNum(rate);
@@ -126,7 +144,7 @@ const CashAccountScreen = ({ navigation, route }) => {
         name: name.trim(),
         kind,
         institution: institution.trim() || null,
-        currency: base,
+        currency,
         rate: r,
         openedAt: kind === 'pel' ? openedAt.toISOString() : null,
         envelope: kind === 'ctoCash' ? envelope : null,
@@ -177,6 +195,7 @@ const CashAccountScreen = ({ navigation, route }) => {
         name: name.trim(),
         kind,
         institution: institution.trim() || null,
+        ...(currency && currency !== account.currency ? { currency } : {}),
         rate: r,
         openedAt: kind === 'pel' ? openedAt.toISOString() : null,
         envelope: kind === 'ctoCash' ? envelope : null,
@@ -218,7 +237,12 @@ const CashAccountScreen = ({ navigation, route }) => {
           style={[styles.input, { color: theme.colors.text }]}
           accessibilityLabel={label}
         />
-        {opts.suffix && <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{opts.suffix}</Text>}
+        {opts.onSuffix ? (
+          <TouchableOpacity onPress={opts.onSuffix} style={styles.suffixButton} accessibilityRole="button" accessibilityLabel={`${t('cash.currency')} : ${opts.suffix}`}>
+            <Text style={[styles.suffix, { color: theme.colors.primary }]}>{opts.suffix}</Text>
+            <Ionicons name="chevron-down" size={14} color={theme.colors.primary} />
+          </TouchableOpacity>
+        ) : !!opts.suffix && <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{opts.suffix}</Text>}
       </View>
       {!!errors[key] && <Text style={[styles.error, { color: theme.colors.error }]}>{errors[key]}</Text>}
       {!errors[key] && !!opts.hint && <Text style={[styles.hint, { color: theme.colors.textTertiary }]}>{opts.hint}</Text>}
@@ -446,7 +470,7 @@ const CashAccountScreen = ({ navigation, route }) => {
                 setName(v);
               })}
               {institutionField}
-              {input('balance', t('cash.balance'), balance, setBalance, { numeric: true, suffix: base, placeholder: '0' })}
+              {input('balance', t('cash.balance'), balance, setBalance, { numeric: true, suffix: currency, onSuffix: anyCurrency ? () => setCurrencySheet(true) : null, placeholder: '0' })}
               <View style={styles.field}>
                 <Text style={[styles.label, { color: theme.colors.text }]}>{t('cash.balanceDate')}</Text>
                 <DateField value={date} onChange={setDate} label={t('cash.balanceDate')} />
@@ -461,8 +485,9 @@ const CashAccountScreen = ({ navigation, route }) => {
                 <View style={styles.balanceHead}>
                   <AssetLogo icon={CASH_ICONS[account.kind] || CASH_ICONS.other} size={40} />
                   <View style={styles.balanceText}>
-                    <Text style={[styles.balanceValue, { color: theme.colors.text }]}>{formatAmount(account.value)}</Text>
+                    <Text style={[styles.balanceValue, { color: theme.colors.text }]}>{formatMoney(account.balance, account.currency)}</Text>
                     <Text style={[styles.hint, { color: theme.colors.textTertiary }]}>
+                      {account.currency !== base && account.value > 0 ? `≈ ${formatAmount(account.value, { decimals: 0 })} · ` : ''}
                       {t('cash.lastUpdate', { date: formatDate(account.lastUpdate, { locale }) })}
                       {account.rate > 0 ? ` · ${t('cash.rateShort', { rate: formatPercent(account.rate, { showSign: false, decimals: 2 }) })}` : ''}
                     </Text>
@@ -498,7 +523,8 @@ const CashAccountScreen = ({ navigation, route }) => {
                 </TouchableOpacity>
               )}
 
-              {!INVESTED_KINDS.includes(account.kind) && <InflationCard rate={account.rate || 0} value={account.value} />}
+              {/* L'inflation française ne dit rien d'un compte dans une autre devise. */}
+              {!INVESTED_KINDS.includes(account.kind) && account.currency === base && <InflationCard rate={account.rate || 0} value={account.value} />}
 
               <Text style={[styles.section, { color: theme.colors.text }]}>{t('cash.updateTitle')}</Text>
               <View style={styles.field}>
@@ -547,7 +573,7 @@ const CashAccountScreen = ({ navigation, route }) => {
                     style={[styles.historyRow, i < arr.length - 1 && { borderBottomColor: theme.colors.borderLight, borderBottomWidth: StyleSheet.hairlineWidth }]}
                   >
                     <Text style={[styles.historyDate, { color: theme.colors.textSecondary }]}>{formatDate(h.date, { locale })}</Text>
-                    <Text style={[styles.historyValue, { color: theme.colors.text }]}>{formatAmount(h.balance)}</Text>
+                    <Text style={[styles.historyValue, { color: theme.colors.text }]}>{formatMoney(h.balance, account.currency)}</Text>
                     {account.history.length > 1 && (
                       <TouchableOpacity
                         onPress={() => setConfirm({ type: 'entry', date: h.date })}
@@ -566,6 +592,19 @@ const CashAccountScreen = ({ navigation, route }) => {
               {kindPicker}
               {input('name', t('cash.name'), name, setName)}
               {institutionField}
+              {anyCurrency && (
+                <View style={styles.field}>
+                  <Text style={[styles.label, { color: theme.colors.text }]}>{t('cash.currency')}</Text>
+                  <TouchableOpacity
+                    onPress={() => setCurrencySheet(true)}
+                    style={[styles.inputRow, styles.currencyRow, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}
+                    accessibilityRole="button"
+                  >
+                    <Text style={[styles.input, { color: theme.colors.text }]}>{currency}</Text>
+                    <Ionicons name="chevron-down" size={16} color={theme.colors.textTertiary} />
+                  </TouchableOpacity>
+                </View>
+              )}
               {openedField}
               {rateField}
               {primaryButton(t('common.save'), saveInfo)}
@@ -593,6 +632,18 @@ const CashAccountScreen = ({ navigation, route }) => {
           const picked = INSTITUTIONS.find((i) => i.id === id);
           if (picked) setInstitution(picked.name);
           setAllInstitutions(false);
+        }}
+      />
+
+      <OptionSheet
+        visible={!!currencySheet}
+        onClose={() => setCurrencySheet(false)}
+        title={t('cash.currency')}
+        options={currencyOptions}
+        value={currency}
+        onSelect={(code) => {
+          setPickedCurrency(code);
+          setCurrencySheet(false);
         }}
       />
 
@@ -640,6 +691,8 @@ const styles = StyleSheet.create({
   instChip: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 999, paddingLeft: 4, paddingRight: 12, paddingVertical: 4 },
   instChipText: { fontSize: 13, fontWeight: '600' },
   suffix: { fontSize: 14, fontWeight: '600' },
+  suffixButton: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingLeft: 8 },
+  currencyRow: { minHeight: 48 },
   hint: { fontSize: 12, lineHeight: 16, marginTop: 6 },
   officialBox: { borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 },
   officialRate: { fontSize: 15, fontWeight: '600' },

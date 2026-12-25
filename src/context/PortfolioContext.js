@@ -89,7 +89,7 @@ const earliestDate = (transactions, dividends, cashAccounts = []) => {
 };
 
 export const PortfolioProvider = ({ children }) => {
-  const { currency: baseCurrency, pea: peaSettings } = useSettings();
+  const { currency: baseCurrency, pea: peaSettings, abroad } = useSettings();
 
   const [transactions, setTransactions] = useState([]);
   const [dividends, setDividends] = useState([]);
@@ -97,6 +97,7 @@ export const PortfolioProvider = ({ children }) => {
   const [loans, setLoans] = useState([]);
   const [properties, setProperties] = useState([]);
   const [quotes, setQuotes] = useState({});
+  const [marketDividends, setMarketDividends] = useState({});
   const quotesRef = useRef({});
   quotesRef.current = quotes;
   const [fxRates, setFxRates] = useState(EMPTY_FX);
@@ -262,6 +263,11 @@ export const PortfolioProvider = ({ children }) => {
       setLastUpdated(new Date());
 
       loadHistories(tx, assets, earliestDate(tx, dv));
+      // Dividendes publiés : en arrière-plan, gardés un jour. Pas en démo, où
+      // ils réclameraient des versements que l'exemple n'a pas.
+      if (!isDemo) {
+        marketData.getDividendCalendar(held).then((c) => isMounted.current && setMarketDividends(c)).catch(() => {});
+      }
     } catch (err) {
       if (isMounted.current) setError(err.message || 'Loading error');
     } finally {
@@ -354,9 +360,10 @@ export const PortfolioProvider = ({ children }) => {
 
   const cash = useMemo(() => computeCash({ accounts: cashAccounts, fx }), [cashAccounts, fx]);
 
+  const dividendCalendar = useMemo(() => (demo ? {} : marketDividends), [demo, marketDividends]);
   const income = useMemo(
-    () => computeIncome({ dividends, transactions, fx, positions, cashYearlyInterest: cash.yearlyInterest }),
-    [dividends, transactions, fx, positions, cash.yearlyInterest],
+    () => computeIncome({ dividends, transactions, calendar: dividendCalendar, abroad, fx, positions, cashYearlyInterest: cash.yearlyInterest }),
+    [dividends, transactions, dividendCalendar, abroad, fx, positions, cash.yearlyInterest],
   );
 
   // Crédits et immobilier : ta part, à la date du jour.
@@ -578,8 +585,10 @@ export const PortfolioProvider = ({ children }) => {
     const { data: record, error: err } = await cashRepo.update(id, patch);
     if (err) throw err;
     setCashAccounts((prev) => prev.map((a) => (a.id === id ? record : a)));
+    // Autre devise : il faut son taux de change.
+    if (patch.currency) reload();
     return record;
-  }, []);
+  }, [reload]);
 
   /** Nouveau solde à une date (remplace celui du même jour). */
   const recordCashBalance = useCallback(async (id, balance, date = new Date()) => {
@@ -656,6 +665,7 @@ export const PortfolioProvider = ({ children }) => {
     cash,
     cashAccounts,
     income,
+    dividendCalendar,
     warnings,
     quotesAsOf,
     pea,
@@ -706,7 +716,7 @@ export const PortfolioProvider = ({ children }) => {
     getChartData, getSparkline, getPriceAtDate, getAssetHistory, getValuesAt, addTransaction, updateTransaction, deleteTransactions,
     deletePosition, addDividend, updateDividend, deleteDividends, getAsset,
     getPosition, getTransactionsFor, getDividendsFor, getHeldQuantity,
-    overview, cash, cashAccounts, income, addCashAccount, updateCashAccount,
+    overview, cash, cashAccounts, income, dividendCalendar, addCashAccount, updateCashAccount,
     recordCashBalance, removeCashEntry, deleteCashAccount,
     loans, properties, debts, realEstate, addLoan, updateLoan, deleteLoan,
     addProperty, updateProperty, recordPropertyValue, deleteProperty,

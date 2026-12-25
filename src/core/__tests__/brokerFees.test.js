@@ -1,25 +1,25 @@
 import { bourseDirectFee, estimateFees, isTtfStock, ttfRate } from '../brokerFees';
 
 describe('frais de courtage estimés', () => {
-  test('grille Bourse Direct : tes avis d’opéré', () => {
-    expect(bourseDirectFee(1601.37)).toBe(2.9);
-    expect(bourseDirectFee(1999.27)).toBe(2.9);
-    expect(bourseDirectFee(2016.86)).toBe(3.8);
-    expect(bourseDirectFee(87.6)).toBe(0.99);
-    expect(bourseDirectFee(9923.1)).toBe(8.93);
+  test('grille Bourse Direct', () => {
+    expect(bourseDirectFee(1600)).toBe(2.9);
+    expect(bourseDirectFee(1990)).toBe(2.9);
+    expect(bourseDirectFee(2100)).toBe(3.8);
+    expect(bourseDirectFee(90)).toBe(0.99);
+    expect(bourseDirectFee(9900)).toBe(8.91);
   });
 
   test('TTF sur les grandes actions françaises, à l’achat seulement', () => {
     expect(isTtfStock('MC.PA')).toBe(true);
     expect(isTtfStock('ESE.PA')).toBe(false);
     expect(isTtfStock('ALVMG.PA')).toBe(false);
-    expect(ttfRate('2023-10-30')).toBe(0.3);
+    expect(ttfRate('2023-10-02')).toBe(0.3);
     expect(ttfRate('2026-11-03')).toBe(0.4);
     const base = { rule: { type: 'bourseDirect' }, assetType: 'stock', currency: 'EUR' };
-    // LVMH le 30/10/2023 : 1,90 € de courtage + 0,3 % de 668,80 € = 3,91 €, comme ton relevé.
-    expect(estimateFees({ ...base, amount: 668.8, side: 'buy', symbol: 'MC.PA', date: new Date('2023-10-30') })).toEqual({ total: 3.91, brokerage: 1.9, ttf: 2.01 });
-    expect(estimateFees({ ...base, amount: 668.8, side: 'sell', symbol: 'MC.PA', date: new Date('2026-10-30') }).ttf).toBe(0);
-    expect(estimateFees({ ...base, amount: 2016.86, side: 'buy', symbol: 'ESE.PA' })).toEqual({ total: 3.8, brokerage: 3.8, ttf: 0 });
+    // 1,90 € de courtage + 0,3 % de 600 € = 3,70 €.
+    expect(estimateFees({ ...base, amount: 600, side: 'buy', symbol: 'MC.PA', date: new Date('2023-10-02') })).toEqual({ total: 3.7, brokerage: 1.9, ttf: 1.8 });
+    expect(estimateFees({ ...base, amount: 600, side: 'sell', symbol: 'MC.PA', date: new Date('2026-10-30') }).ttf).toBe(0);
+    expect(estimateFees({ ...base, amount: 2100, side: 'buy', symbol: 'ESE.PA' })).toEqual({ total: 3.8, brokerage: 3.8, ttf: 0 });
   });
 
   test('pourcentage avec minimum, montant fixe, aucune règle', () => {
@@ -104,19 +104,17 @@ describe('plafond du PEA et barèmes particuliers', () => {
   const { scheduleFee, tariffById, tariffSchedule } = require('../brokerFees');
   const bd = { rule: { type: 'tariff', id: 'boursedirect' }, side: 'buy', assetType: 'stock', currency: 'EUR' };
 
-  test('tes avis d’opéré Bourse Direct sur PEA : courtage plafonné à 0,5 %', () => {
-    // Teleperformance, 13/06/2023 : 0,77 € de courtage + 0,46 € de TTF = 1,23 €.
-    expect(estimateFees({ ...bd, account: 'PEA', amount: 153.2, symbol: 'TEP.PA', date: new Date('2023-06-13') }))
-      .toEqual({ total: 1.23, brokerage: 0.77, ttf: 0.46 });
-    // Pernod Ricard, 11/12/2023 et 03/01/2024 : 1,25 € les deux fois.
-    expect(estimateFees({ ...bd, account: 'PEA', amount: 156.5, symbol: 'RI.PA', date: new Date('2023-12-11') }).total).toBe(1.25);
-    expect(estimateFees({ ...bd, account: 'PEA', amount: 155.45, symbol: 'RI.PA', date: new Date('2024-01-03') }).total).toBe(1.25);
-    // Petite valeur, sans TTF : 0,07 € à l'achat, 0,03 € à la vente.
-    expect(estimateFees({ ...bd, account: 'PEA', amount: 14.47, symbol: 'ALVMG.PA' }).total).toBe(0.07);
-    expect(estimateFees({ ...bd, account: 'PEA', amount: 5.97, side: 'sell', symbol: 'ALVMG.PA' }).total).toBe(0.03);
+  test('Bourse Direct sur PEA : courtage plafonné à 0,5 %', () => {
+    // 100 € : 0,50 € de courtage + 0,30 € de TTF.
+    expect(estimateFees({ ...bd, account: 'PEA', amount: 100, symbol: 'OR.PA', date: new Date('2024-02-01') }))
+      .toEqual({ total: 0.8, brokerage: 0.5, ttf: 0.3 });
+    expect(estimateFees({ ...bd, account: 'PEA', amount: 120, symbol: 'OR.PA', date: new Date('2024-02-01') }).total).toBe(0.96);
+    // Petite valeur, sans TTF : 0,10 € à l'achat, 0,05 € à la vente.
+    expect(estimateFees({ ...bd, account: 'PEA', amount: 20, symbol: 'ALTST.PA' }).total).toBe(0.1);
+    expect(estimateFees({ ...bd, account: 'PEA', amount: 10, side: 'sell', symbol: 'ALTST.PA' }).total).toBe(0.05);
     // Sur un compte-titres, pas de plafond.
-    expect(estimateFees({ ...bd, account: 'CTO', amount: 87.6, symbol: 'ESE.PA' }).total).toBe(0.99);
-    expect(estimateFees({ ...bd, account: 'PEA', amount: 87.6, symbol: 'ESE.PA' }).total).toBe(0.44);
+    expect(estimateFees({ ...bd, account: 'CTO', amount: 80, symbol: 'ESE.PA' }).total).toBe(0.99);
+    expect(estimateFees({ ...bd, account: 'PEA', amount: 80, symbol: 'ESE.PA' }).total).toBe(0.4);
   });
 
   test('ETF à part, titres à part', () => {

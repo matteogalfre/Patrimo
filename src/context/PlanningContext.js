@@ -305,8 +305,8 @@ export const PlanningProvider = ({ children }) => {
 
   // --- Sauvegarde ------------------------------------------------------------
   const backupSettings = useCallback(
-    () => ({ currency, pea: settings.pea, planning: exportable(state) }),
-    [currency, settings.pea, state],
+    () => ({ currency, pea: settings.pea, abroad: !!settings.abroad, planning: exportable(state) }),
+    [currency, settings.pea, settings.abroad, state],
   );
 
   const setBackupPassword = useCallback(async (password) => {

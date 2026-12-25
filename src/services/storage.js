@@ -439,6 +439,7 @@ export const backupService = {
       STORAGE_KEYS.PLANNING,
       STORAGE_KEYS.BANK_LINKS,
       STORAGE_KEYS.LAST_QUOTES,
+      STORAGE_KEYS.DIVIDEND_CALENDAR,
     ]);
     await historyCache.clear();
   },

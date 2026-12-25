@@ -3,6 +3,10 @@
  */
 export default {
   common: {
+    showMore: {
+      one: 'Mostra un altro',
+      other: 'Mostra altri {{count}}',
+    },
     next: 'Avanti',
     cancel: 'Annulla',
     confirm: 'Conferma',
@@ -190,6 +194,7 @@ export default {
     },
     dividendNetPea: 'Nel PEA non viene trattenuto nulla: è anche il netto.',
     dividendNetCto: 'Netto stimato dopo la flat tax ({{rate}}): {{net}}.',
+    dividendNetAbroad: 'Netto stimato dopo la ritenuta del {{rate}} per i non residenti: {{net}}.',
     dividendForeign: 'Adegualo al netto ricevuto: il paese della società ne trattiene una parte.',
     dividendUse: 'Usa {{amount}}',
   },
@@ -233,6 +238,7 @@ export default {
   },
 
   cash: {
+    currency: 'Valuta',
     depositGives: 'Nuovo saldo: {{amount}}',
     depositAmount: 'Importo versato (negativo per un prelievo)',
     modeDeposit: 'Versamento',
@@ -355,9 +361,11 @@ export default {
     empty: 'Ancora nessuna rendita passiva. Aggiungi un dividendo da Aggiungi e poi Dividendo, oppure un tasso ai tuoi conti di risparmio.',
     upcomingTitle: 'Dividendi in arrivo',
     next: 'Prossimo: {{name}} a {{month}}, circa {{amount}}.',
-    upcomingNote: 'Stima: ogni pagamento degli ultimi 12 mesi torna nello stesso periodo, adeguato alla quantità attuale. L\'importo reale dipende dalla società.',
+    upcomingNote: 'Stima in base ai dividendi degli ultimi 12 mesi e alle quantità attuali. Netto per le azioni francesi, lordo per le altre.',
     due: {
       title: 'Dividendi da confermare',
+      detached: '≈ {{amount}}, staccato il {{date}}',
+      detachedGross: '{{amount}} lordi, staccato il {{date}}',
       line: '≈ {{amount}} previsto verso il {{date}}',
       enter: 'Registra',
       dismiss: 'Non ricevuto',
@@ -477,6 +485,8 @@ export default {
   },
 
   settings: {
+    abroad: 'Vivo fuori dalla Francia',
+    abroadSub: 'Toglie i calcoli delle imposte francesi',
     deleteAllMsgDemo: 'Sei in modalità demo: viene cancellato solo l\'esempio, i tuoi dati reali restano intatti.',
     title: 'Impostazioni',
     yourData: 'I tuoi dati',

@@ -23,6 +23,12 @@ export const CASH_KINDS = Object.freeze([
 /** Les types proposés à la création d'un compte. */
 export const PICKABLE_KINDS = Object.freeze(CASH_KINDS.filter((k) => k !== 'broker'));
 
+/**
+ * Comptes qui peuvent être tenus dans n'importe quelle devise. Les autres sont
+ * des produits français, toujours en euros.
+ */
+export const ANY_CURRENCY_KINDS = Object.freeze(['current', 'ctoCash', 'term', 'lifeInsurance', 'other', 'broker']);
+
 /** Espèces d'une enveloppe de bourse : le type et l'enveloppe qui va avec. */
 export const ENVELOPE_CASH = Object.freeze({ peaCash: 'PEA', ctoCash: 'CTO' });
 

@@ -19,6 +19,8 @@ import { formatDate, formatPercent } from '../utils/formatters';
 import EmptyState from '../components/EmptyState';
 import { useAccounts } from '../hooks/useAccounts';
 
+const UPCOMING_SHOWN = 4;
+
 const PassiveIncomeScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, locale, formatAmount } = useSettings();
@@ -44,6 +46,9 @@ const PassiveIncomeScreen = ({ navigation }) => {
   }, [income, view, locale]);
 
   const upcoming = income.upcoming;
+  const [allUpcoming, setAllUpcoming] = useState(false);
+  const upcomingItems = allUpcoming ? upcoming?.items || [] : (upcoming?.items || []).slice(0, UPCOMING_SHOWN);
+  const hiddenUpcoming = (upcoming?.items.length || 0) - upcomingItems.length;
   const monthName = (date) => {
     const d = new Date(date);
     return `${t('months.long')[d.getMonth()]} ${d.getFullYear()}`;
@@ -56,7 +61,7 @@ const PassiveIncomeScreen = ({ navigation }) => {
   })), [upcoming, locale]);
 
   const interestAccounts = cash.accounts.filter((a) => a.yearlyInterest > 0);
-  const isEmpty = income.total <= 0 && income.projectedInterest <= 0 && rentYear <= 0;
+  const isEmpty = income.total <= 0 && income.projected <= 0 && rentYear <= 0;
   const cardStyle = [styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }];
 
   return (
@@ -128,11 +133,11 @@ const PassiveIncomeScreen = ({ navigation }) => {
                   labelColor={theme.colors.textTertiary}
                   formatValue={(v) => formatAmount(v, { decimals: 0 })}
                 />
-                {upcoming.items.map((it, i) => (
+                {upcomingItems.map((it, i) => (
                   <TouchableOpacity
-                    key={`${it.assetId}-${it.date}`}
+                    key={`${it.assetId}-${it.account}-${it.basedOn}`}
                     onPress={() => navigation.navigate('AssetDetail', { assetId: it.assetId })}
-                    style={[styles.row, i === 0 && styles.firstRow, i < upcoming.items.length - 1 && { borderBottomColor: theme.colors.borderLight, borderBottomWidth: StyleSheet.hairlineWidth }]}
+                    style={[styles.row, i === 0 && styles.firstRow, i < upcomingItems.length - 1 && { borderBottomColor: theme.colors.borderLight, borderBottomWidth: StyleSheet.hairlineWidth }]}
                     accessibilityRole="button"
                   >
                     <AssetLogo assetId={it.assetId} symbol={it.symbol} size={32} />
@@ -145,6 +150,11 @@ const PassiveIncomeScreen = ({ navigation }) => {
                     <Text style={[styles.rowValue, { color: theme.colors.text }]}>≈ {formatAmount(it.amount, { decimals: 0 })}</Text>
                   </TouchableOpacity>
                 ))}
+                {hiddenUpcoming > 0 && (
+                  <TouchableOpacity onPress={() => setAllUpcoming(true)} style={styles.more} accessibilityRole="button">
+                    <Text style={[styles.moreText, { color: theme.colors.primary }]}>{t('common.showMore', { count: hiddenUpcoming })}</Text>
+                  </TouchableOpacity>
+                )}
                 <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>{t('income.upcomingNote')}</Text>
               </View>
             )}
@@ -242,6 +252,8 @@ const styles = StyleSheet.create({
   listTitle: { marginBottom: 4 },
   upcomingLead: { marginBottom: 12 },
   firstRow: { marginTop: 8 },
+  more: { minHeight: 44, justifyContent: 'center' },
+  moreText: { fontSize: 14, fontWeight: '600' },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12 },
   rowMain: { flex: 1, gap: 2 },
   rowName: { fontSize: 14, fontWeight: '600' },

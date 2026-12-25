@@ -33,6 +33,7 @@ export const STORAGE_KEYS = {
   PROPERTIES: '@patrimo_properties',
   BANK_INSTITUTIONS: '@patrimo_bank_institutions',
   LAST_QUOTES: '@patrimo_last_quotes',
+  DIVIDEND_CALENDAR: '@patrimo_dividend_calendar',
 };
 
 // Les cours passes ne changent plus : un rafraichissement par jour suffit.

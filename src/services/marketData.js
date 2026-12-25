@@ -16,6 +16,7 @@ import { isIsin } from '../core/listings';
 import { CRYPTO_METADATA } from '../constants/cryptoMetadata';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { STORAGE_KEYS } from '../constants';
+import { formatDateKey } from '../utils/formatters';
 
 /** Les paires Binance sont contre USDT, assimilé au dollar. */
 export const CRYPTO_QUOTE_CURRENCY = 'USD';
@@ -133,6 +134,11 @@ const lastQuotes = {
   },
 };
 
+// Un détachement par trimestre au plus souvent : une lecture par jour suffit.
+const CALENDAR_TTL = DAY;
+// De quoi couvrir les 12 derniers mois et les versements en retard.
+const CALENDAR_DAYS = 500;
+
 /** Cours gardés pour ces actifs, marqués comme anciens (sans variation du jour). */
 const staleQuotes = (map, assets) => {
   const out = {};
@@ -227,16 +233,48 @@ export const marketData = {
     return staleQuotes(await lastQuotes.read(), assets);
   },
 
-  /**
-   * Cours de clôture à une date, pour pré-remplir le prix d'une opération.
-   * @returns {Promise<{price: number, currency: string}|null>}
-   */
   /** Dividendes par action d'une action ou d'un ETF (aucun pour une crypto). */
   async getDividendEvents(asset) {
     if (!asset?.symbol || asset.assetType === ASSET_TYPES.CRYPTO) return { currency: null, events: [] };
     return yahooApi.getDividendEvents(asset.symbol);
   },
 
+  /**
+   * Dividendes par action des titres détenus, à leur date de détachement,
+   * gardés un jour sur le téléphone. Un titre dont la source ne répond pas
+   * garde ses dates connues, sinon il est absent du résultat.
+   * @returns {Promise<Object<string, {currency: string, events: Array<{date: string, amount: number}>}>>}
+   */
+  async getDividendCalendar(assets = []) {
+    const stocks = assets.filter((a) => a.symbol && a.assetType !== ASSET_TYPES.CRYPTO);
+    let cached = {};
+    try {
+      cached = JSON.parse((await AsyncStorage.getItem(STORAGE_KEYS.DIVIDEND_CALENDAR)) || '{}') || {};
+    } catch {
+      // Cache illisible : on relit tout.
+    }
+    const out = {};
+    stocks.forEach((a) => {
+      if (cached[a.assetId]) out[a.assetId] = cached[a.assetId];
+    });
+    const stale = stocks.filter((a) => !(Date.now() - (cached[a.assetId]?.at || 0) < CALENDAR_TTL));
+    if (!stale.length) return out;
+    const since = formatDateKey(new Date(Date.now() - CALENDAR_DAYS * DAY));
+    for (let i = 0; i < stale.length; i += 4) {
+      // eslint-disable-next-line no-await-in-loop
+      await Promise.all(stale.slice(i, i + 4).map(async (a) => {
+        const r = await yahooApi.getDividendEvents(a.symbol);
+        if (r.currency) out[a.assetId] = { at: Date.now(), currency: r.currency, events: r.events.filter((e) => e.date >= since) };
+      }));
+    }
+    AsyncStorage.setItem(STORAGE_KEYS.DIVIDEND_CALENDAR, JSON.stringify(out)).catch(() => {});
+    return out;
+  },
+
+  /**
+   * Cours de clôture à une date, pour pré-remplir le prix d'une opération.
+   * @returns {Promise<{price: number, currency: string}|null>}
+   */
   async getPriceAt(asset, date) {
     const d = new Date(date);
     const isToday = d.toDateString() === new Date().toDateString();

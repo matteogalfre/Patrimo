@@ -31,11 +31,13 @@ export const CASH_ICONS = {
 
 const CashRow = memo(({ account, onPress, isLast }) => {
   const theme = useTheme();
-  const { t, formatAmount } = useSettings();
+  const { t, formatAmount, formatMoney, currency: base } = useSettings();
   const institution = findInstitution(account.institution);
   const subtitle = [
     institution?.name || account.institution || t(`cash.kinds.${account.kind}`),
     account.rate > 0 ? t('cash.rateShort', { rate: formatPercent(account.rate, { showSign: false, decimals: 2 }) }) : null,
+    // Compte dans une autre devise : son solde tel que la banque l'affiche.
+    account.currency && account.currency !== base ? formatMoney(account.balance, account.currency) : null,
   ].filter(Boolean).join(' · ');
 
   return (

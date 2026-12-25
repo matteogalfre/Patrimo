@@ -55,17 +55,17 @@ describe('repères de frais', () => {
   test('mêmes ordres, autres courtiers : plafond PEA et TTF compris', () => {
     const fx = { at: () => 1 };
     const transactions = [
-      { account: 'PEA', side: 'buy', symbol: 'ESE.PA', name: 'BNP Paribas Easy S&P 500 UCITS ETF', assetType: 'stock', quantity: 60, unitPrice: 33.32, fees: 2.9, currency: 'EUR', date: '2026-07-06' },
-      { account: 'PEA', side: 'buy', symbol: 'ESE.PA', name: 'BNP Paribas Easy S&P 500 UCITS ETF', assetType: 'stock', quantity: 5, unitPrice: 33, fees: 0.83, currency: 'EUR', date: '2026-08-01' },
+      { account: 'PEA', side: 'buy', symbol: 'ESE.PA', name: 'BNP Paribas Easy S&P 500 UCITS ETF', assetType: 'stock', quantity: 50, unitPrice: 40, fees: 2.9, currency: 'EUR', date: '2026-07-01' },
+      { account: 'PEA', side: 'buy', symbol: 'ESE.PA', name: 'BNP Paribas Easy S&P 500 UCITS ETF', assetType: 'stock', quantity: 4, unitPrice: 40, fees: 0.8, currency: 'EUR', date: '2026-08-01' },
     ];
     const c = compareBrokers({ transactions, fx, account: 'PEA', today: new Date('2026-11-04') });
     expect(c.orders).toBe(2);
-    expect(c.paid).toBeCloseTo(3.73, 2);
+    expect(c.paid).toBeCloseTo(3.7, 2);
     const bd = c.options.find((o) => o.tariff.id === 'boursedirect');
-    expect(bd.total).toBeCloseTo(2.9 + 0.83, 2);
+    expect(bd.total).toBeCloseTo(2.9 + 0.8, 2);
     const tr = c.options.find((o) => o.tariff.id === 'traderepublic');
-    // 1 € par ordre, plafonné à 0,5 % pour le petit : 1 + 0,83.
-    expect(tr.total).toBeCloseTo(1.83, 2);
+    // 1 € par ordre, plafonné à 0,5 % pour le petit : 1 + 0,80.
+    expect(tr.total).toBeCloseTo(1.8, 2);
     expect(c.options[0].total).toBeLessThanOrEqual(c.options[c.options.length - 1].total);
   });
 });

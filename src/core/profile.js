@@ -104,6 +104,7 @@ export const cryptoCap = (a = {}, level = 3) => {
  *   stockValue?: number, cryptoValue?: number, totalValue?: number,
  *   hasPea?: boolean, averageTer?: number, brokeragePct?: number,
  *   topCountryPct?: number, topStockPct?: number,
+ *   abroad?: boolean,
  * }} data - patrimoine réel
  * @returns {Array<{key: string, status: 'todo'|'warning'|'done'|'info', params?: object, route?: string}>}
  */
@@ -142,7 +143,9 @@ export const buildPlan = (a = {}, data = {}) => {
   // 4. Le LEP, le meilleur livret, si les revenus le permettent.
   const hasLep = cashAccounts.some((c) => c.kind === 'lep');
   const lepIncome = { single: 2000, singleKids: 2800, couple: 3000, coupleKids: 3800 }[a.household] ?? 2000;
-  if (!hasLep && income > 0 && income <= lepIncome) push('lep', 'todo', { rate: officialRate('lep', data.today || new Date())?.rate });
+  // Le LEP et l'ouverture d'un PEA demandent d'être résident fiscal français ;
+  // le PER se déduit de l'impôt français : rien de tout ça en vivant ailleurs.
+  if (!data.abroad && !hasLep && income > 0 && income <= lepIncome) push('lep', 'todo', { rate: officialRate('lep', data.today || new Date())?.rate });
 
   // Le reste suppose de pouvoir investir à long terme.
   const longTerm = ['growth', 'retirement', 'income'].includes(a.goal) && level >= 2;
@@ -151,8 +154,8 @@ export const buildPlan = (a = {}, data = {}) => {
   // 5. Les enveloppes : le PEA prend date dès l'ouverture, le PER sert surtout aux tranches hautes.
   if (longTerm) {
     if (data.hasPea) push('peaDone', 'done');
-    else push('pea', 'todo');
-    if ((a.tax === '30' || a.tax === '41') && (a.goal === 'retirement' || Number(a.age) >= 35)) push('per', 'info', { tmi: Number(a.tax) });
+    else if (!data.abroad) push('pea', 'todo');
+    if (!data.abroad && (a.tax === '30' || a.tax === '41') && (a.goal === 'retirement' || Number(a.age) >= 35)) push('per', 'info', { tmi: Number(a.tax) });
   }
 
   // 6. Investir le surplus, petit à petit si l'idée fait peur.

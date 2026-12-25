@@ -36,7 +36,7 @@ import AssetSearchModal from '../components/Transaction/AssetSearchModal';
 import DateField from '../components/Transaction/DateField';
 import { marketData } from '../services/marketData';
 import { expectedDividend } from '../core/income';
-import { flatTaxRate } from '../core/taxRates';
+import { flatTaxRate, NON_RESIDENT_RATE } from '../core/taxRates';
 import { fxService } from '../services/fxService';
 import { createFxConverter } from '../core/fx';
 import { ACCOUNTS, ASSET_TYPES, isCto } from '../core/assets';
@@ -84,7 +84,7 @@ const toStoredDate = (d) => {
 
 const AddTransactionScreen = ({ navigation, route }) => {
   const theme = useTheme();
-  const { t, locale, currency: base, formatPrice, formatAmount } = useSettings();
+  const { t, locale, currency: base, formatPrice, formatAmount, abroad } = useSettings();
   const { label: accountLabel, forType: accountsForType, namesBroker } = useAccounts();
   const {
     assets,
@@ -115,7 +115,7 @@ const AddTransactionScreen = ({ navigation, route }) => {
   const [fees, setFees] = useState('');
   // Dividende attendu : montant pré-rempli, modifiable.
   const [amount, setAmount] = useState(() => (params.dividendAmount > 0 ? toInput(params.dividendAmount, locale) : ''));
-  const [divCurrency, setDivCurrency] = useState(base);
+  const [divCurrency, setDivCurrency] = useState(params.dividendCurrency || base);
   const [notes, setNotes] = useState('');
   const [errors, setErrors] = useState({});
   const [searchOpen, setSearchOpen] = useState(false);
@@ -227,10 +227,11 @@ const AddTransactionScreen = ({ navigation, route }) => {
       date,
       account,
       symbol: asset.symbol,
+      abroad,
       sharesAt: (key) => getHeldQuantity(asset.assetId, account, new Date(`${key}T23:59:59`)),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isDividend, asset, account, divEvents, dateKey, getHeldQuantity]);
+  }, [isDividend, asset, account, divEvents, dateKey, getHeldQuantity, abroad]);
 
   // Cours de clôture du jour choisi.
   useEffect(() => {
@@ -729,9 +730,9 @@ const AddTransactionScreen = ({ navigation, route }) => {
                         ? t('transaction.dividendForeign')
                         : account === ACCOUNTS.PEA
                           ? t('transaction.dividendNetPea')
-                          : t('transaction.dividendNetCto', {
+                          : t(abroad ? 'transaction.dividendNetAbroad' : 'transaction.dividendNetCto', {
                             net: formatPrice(expected.net, expectedCurrency),
-                            rate: formatPercent(flatTaxRate(date.getFullYear()), { showSign: false, decimals: 1 }),
+                            rate: formatPercent(abroad ? NON_RESIDENT_RATE : flatTaxRate(date.getFullYear()), { showSign: false, decimals: 1 }),
                           })}
                     </Text>
                     {expectedValue != null && divOptions.includes(expectedCurrency) && (parseNum(amount) !== Math.round(expectedValue * 100) / 100 || divCurrency !== expectedCurrency) && (
