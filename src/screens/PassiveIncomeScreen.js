@@ -17,10 +17,12 @@ import SegmentedControl from '../components/SegmentedControl';
 import { CashRow } from '../components/Portfolio';
 import { formatDate, formatPercent } from '../utils/formatters';
 import EmptyState from '../components/EmptyState';
+import { useAccounts } from '../hooks/useAccounts';
 
 const PassiveIncomeScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, locale, formatAmount } = useSettings();
+  const { label: accountLabel } = useAccounts();
   const { income, cash, realEstate } = usePortfolio();
   // Loyers nets de charges, à l'année : un revenu passif comme les dividendes.
   const rentYear = (realEstate?.rentNetMonthly || 0) * 12;
@@ -137,7 +139,7 @@ const PassiveIncomeScreen = ({ navigation }) => {
                     <View style={styles.rowMain}>
                       <Text style={[styles.rowName, { color: theme.colors.text }]} numberOfLines={1}>{it.name}</Text>
                       <Text style={[styles.rowSub, { color: theme.colors.textTertiary }]}>
-                        {monthName(it.date)} · {t(`accounts.short.${it.account}`)}
+                        {monthName(it.date)} · {accountLabel(it.account, { short: true })}
                       </Text>
                     </View>
                     <Text style={[styles.rowValue, { color: theme.colors.text }]}>≈ {formatAmount(it.amount, { decimals: 0 })}</Text>

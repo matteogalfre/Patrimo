@@ -26,6 +26,8 @@ import { syncMonthlyReminders } from '../services/notifications';
 import { markHandled, newPlanHandled, planLink, resumeHandled } from '../core/plans';
 import { ruleForInstitution, tariffOf } from '../core/brokerFees';
 import { budgetTotals } from '../core/budget';
+import { ACCOUNTS, isCto, sortAccounts } from '../core/assets';
+import { envelopeOf } from '../core/cash';
 
 const PlanningContext = createContext(undefined);
 
@@ -41,6 +43,8 @@ const DEFAULT = {
   dismissedDividends: [],
   brokerRules: {},
   accountInstitutions: {},
+  // Comptes-titres en plus du premier (`CTO`) : `CTO:<id>`, dans l'ordre d'ajout.
+  extraAccounts: [],
   ttf: true,
   reminders: { plans: true, cash: false },
   // Profil d'investisseur : réponses au questionnaire et date.
@@ -64,6 +68,7 @@ const exportable = (state) => ({
   dismissedDividends: state.dismissedDividends,
   brokerRules: state.brokerRules,
   accountInstitutions: state.accountInstitutions,
+  extraAccounts: state.extraAccounts,
   ttf: state.ttf,
   reminders: state.reminders,
   marketRules: state.marketRules,
@@ -71,6 +76,19 @@ const exportable = (state) => ({
   budget: state.budget,
   onboarded: state.onboarded,
 });
+
+/** Pose (ou retire) l'établissement d'un compte, et sa grille de frais si elle est connue. */
+const withInstitution = (p, account, id) => {
+  const accountInstitutions = { ...p.accountInstitutions };
+  const previous = accountInstitutions[account];
+  if (id) accountInstitutions[account] = id;
+  else delete accountInstitutions[account];
+  const known = id ? ruleForInstitution(id, account) : null;
+  const current = p.brokerRules?.[account];
+  const replaceable = !current || (previous && tariffOf(current)?.institution === previous);
+  const brokerRules = known && replaceable ? { ...p.brokerRules, [account]: known } : p.brokerRules;
+  return { accountInstitutions, brokerRules };
+};
 
 const newId = (prefix) => {
   try {
@@ -85,7 +103,7 @@ export const PlanningProvider = ({ children }) => {
   const [state, setState] = useState(DEFAULT);
   const [hydrated, setHydrated] = useState(false);
   const [hasPassword, setHasPassword] = useState(false);
-  const { demo } = usePortfolio();
+  const { demo, transactions, dividends, cashAccounts } = usePortfolio();
   const [isDemo, setIsDemo] = useState(false);
   // Clé où écrire : celle de l'exemple en mode démo. Elle change en même temps
   // que l'état, pour qu'une écriture ne mélange jamais l'exemple et le vrai.
@@ -206,17 +224,48 @@ export const PlanningProvider = ({ children }) => {
    * aucune règle n'est choisie, ou si la règle était la grille de l'ancien
    * établissement : une règle saisie à la main n'est jamais écrasée.
    */
-  const setAccountInstitution = useCallback((account, id) => update((p) => {
-    const accountInstitutions = { ...p.accountInstitutions };
-    const previous = accountInstitutions[account];
-    if (id) accountInstitutions[account] = id;
-    else delete accountInstitutions[account];
-    const known = id ? ruleForInstitution(id, account) : null;
-    const current = p.brokerRules?.[account];
-    const replaceable = !current || (previous && tariffOf(current)?.institution === previous);
-    const brokerRules = known && replaceable ? { ...p.brokerRules, [account]: known } : p.brokerRules;
-    return { accountInstitutions, brokerRules };
-  }), [update]);
+  const setAccountInstitution = useCallback((account, id) => update((p) => withInstitution(p, account, id)), [update]);
+
+  // --- Comptes-titres --------------------------------------------------------
+  // Comptes qui portent des données : opérations, dividendes, espèces, achats programmés.
+  const usedAccounts = useMemo(() => new Set([
+    ...transactions.map((x) => x.account),
+    ...dividends.map((x) => x.account),
+    ...cashAccounts.map(envelopeOf).filter(Boolean),
+    ...state.plans.map((x) => x.account),
+  ]), [transactions, dividends, cashAccounts, state.plans]);
+  // Le premier, ceux ajoutés, et ceux trouvés dans des opérations importées.
+  const ctoAccounts = useMemo(() => {
+    const extra = Array.isArray(state.extraAccounts) ? state.extraAccounts : [];
+    return [...new Set([ACCOUNTS.CTO, ...extra, ...sortAccounts([...usedAccounts].filter(isCto))])];
+  }, [state.extraAccounts, usedAccounts]);
+
+  /**
+   * Ajoute un compte-titres chez un courtier et renvoie son identifiant. Tant
+   * que le premier n'a ni courtier ni opération, c'est lui qu'on remplit.
+   */
+  const addCtoAccount = useCallback((institutionId) => {
+    const firstIsFree = !state.accountInstitutions?.[ACCOUNTS.CTO] && !usedAccounts.has(ACCOUNTS.CTO);
+    const account = firstIsFree ? ACCOUNTS.CTO : `${ACCOUNTS.CTO}:${newId('cto').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64)}`;
+    update((p) => ({
+      ...withInstitution(p, account, institutionId),
+      ...(firstIsFree ? {} : { extraAccounts: [...(p.extraAccounts || []), account] }),
+    }));
+    return account;
+  }, [update, state.accountInstitutions, usedAccounts]);
+
+  /** Retire un compte-titres ajouté ; refusé s'il porte encore des données. */
+  const removeCtoAccount = useCallback((account) => {
+    if (account === ACCOUNTS.CTO || usedAccounts.has(account)) return false;
+    update((p) => {
+      const accountInstitutions = { ...p.accountInstitutions };
+      const brokerRules = { ...p.brokerRules };
+      delete accountInstitutions[account];
+      delete brokerRules[account];
+      return { accountInstitutions, brokerRules, extraAccounts: (p.extraAccounts || []).filter((a) => a !== account) };
+    });
+    return true;
+  }, [update, usedAccounts]);
 
   const setReminders = useCallback((patch) => update((p) => ({ reminders: { ...p.reminders, ...patch } })), [update]);
 
@@ -276,6 +325,10 @@ export const PlanningProvider = ({ children }) => {
 
   const value = useMemo(() => ({
     ...state,
+    ctoAccounts,
+    usedAccounts,
+    addCtoAccount,
+    removeCtoAccount,
     hydrated,
     hasPassword,
     addGoal,
@@ -303,7 +356,7 @@ export const PlanningProvider = ({ children }) => {
     backupSettings,
     applyImported,
   }), [
-    state, hydrated, hasPassword, addGoal, updateGoal, removeGoal, setMonthlyExpenses, setTargets, setMarketRule,
+    state, ctoAccounts, usedAccounts, addCtoAccount, removeCtoAccount, hydrated, hasPassword, addGoal, updateGoal, removeGoal, setMonthlyExpenses, setTargets, setMarketRule,
     addPlan, updatePlan, removePlan, handlePlan, setFee, setExposure, dismissDividend, setBrokerRule, setTtf, setAccountInstitution, setReminders,
     setProfile, setBudget, setOnboarded, setBackupPassword, getBackupPassword, backupSettings, applyImported,
   ]);

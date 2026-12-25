@@ -971,6 +971,12 @@ export default {
   },
 
   envelopes: {
+    addCto: 'Aggiungi un conto titoli',
+    addCtoShort: '+ Altro conto titoli',
+    addCtoTitle: 'Nuovo conto titoli presso…',
+    addCtoMessage: 'Avrà le sue posizioni, il suo prezzo di carico e le sue commissioni. Quello che hai già inserito non cambia.',
+    removeCto: 'Rimuovi questo conto',
+    change: 'Cambia broker',
     section: 'I miei conti',
     none: 'Non indicato',
     pickTitle: '{{account}} presso…',

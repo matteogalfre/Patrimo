@@ -12,14 +12,16 @@ import { useTheme } from '../../theme/theme';
 import { useSettings } from '../../context/SettingsContext';
 import AssetLogo from '../AssetLogo';
 import ChangeBadge from '../ChangeBadge';
+import { useAccounts } from '../../hooks/useAccounts';
 
 const AssetRow = memo(({ item, onPress, isLast }) => {
   const theme = useTheme();
   const { t, formatAmount } = useSettings();
+  const { label: accountLabel } = useAccounts();
 
   const held = item.isHeld;
   const accounts = item.accounts || (item.account ? [item.account] : []);
-  const subtitle = [item.symbol, ...accounts.map((a) => t(`accounts.short.${a}`))].join(' · ');
+  const subtitle = [item.symbol, ...accounts.map((a) => accountLabel(a, { short: true }))].join(' · ');
   const closedPnl = item.realized + (item.dividends || 0);
 
   return (

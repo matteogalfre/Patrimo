@@ -10,9 +10,6 @@ const MONTH = 30.44 * 24 * 60 * 60 * 1000;
 /** Nombre de mois (arrondi) entre aujourd'hui et une date. */
 export const monthsUntil = (date, today = new Date()) => Math.max(0, Math.round((new Date(date) - today) / MONTH));
 
-/** Enveloppes de bourse qu'un objectif peut compter. */
-export const GOAL_ENVELOPES = Object.freeze(['PEA', 'CTO', 'CRYPTO']);
-
 /**
  * Argent compté pour un objectif. Sans `sources`, tout le patrimoine (comme
  * avant) ; avec, seulement les enveloppes (`acc:PEA`) et les comptes

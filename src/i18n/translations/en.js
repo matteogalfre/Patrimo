@@ -971,6 +971,12 @@ export default {
   },
 
   envelopes: {
+    addCto: 'Add a brokerage account',
+    addCtoShort: '+ Another brokerage account',
+    addCtoTitle: 'New brokerage account at…',
+    addCtoMessage: 'It gets its own holdings, cost basis and fees. What you already entered doesn\'t move.',
+    removeCto: 'Remove this account',
+    change: 'Change broker',
     section: 'My accounts',
     none: 'Not set',
     pickTitle: '{{account}} with…',

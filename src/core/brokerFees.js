@@ -21,6 +21,7 @@
 
 import { STOCK_SECTORS } from '../constants/exposureData';
 import { BROKER_TARIFFS } from '../constants/brokerTariffs';
+import { accountKind } from './assets';
 
 export const RULE_TYPES = ['none', 'tariff', 'percent', 'fixed'];
 
@@ -48,7 +49,7 @@ export const tariffById = (id) => BROKER_TARIFFS.find((x) => x.id === id) || nul
 
 /** Les grilles proposées pour une enveloppe (celles de son établissement d'abord). */
 export const tariffsFor = (account, institutionId) => {
-  const list = BROKER_TARIFFS.filter((x) => x.accounts.includes(account));
+  const list = BROKER_TARIFFS.filter((x) => x.accounts.includes(accountKind(account)));
   return [...list.filter((x) => x.institution === institutionId), ...list.filter((x) => x.institution !== institutionId)];
 };
 
@@ -125,6 +126,6 @@ export const estimateFees = ({ rule: stored, amount, side, symbol, assetType, da
  * si le catalogue la connaît pour ce type d'enveloppe.
  */
 export const ruleForInstitution = (institutionId, account) => {
-  const tariff = BROKER_TARIFFS.find((x) => x.institution === institutionId && x.accounts.includes(account));
+  const tariff = BROKER_TARIFFS.find((x) => x.institution === institutionId && x.accounts.includes(accountKind(account)));
   return tariff ? { type: 'tariff', id: tariff.id } : null;
 };

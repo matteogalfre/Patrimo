@@ -971,6 +971,12 @@ export default {
   },
 
   envelopes: {
+    addCto: 'Ajouter un compte-titres',
+    addCtoShort: '+ Autre compte-titres',
+    addCtoTitle: 'Nouveau compte-titres chez…',
+    addCtoMessage: 'Il aura ses propres positions, son prix de revient et ses frais. Ce que tu as déjà saisi ne bouge pas.',
+    removeCto: 'Retirer ce compte-titres',
+    change: 'Changer de courtier',
     section: 'Mes enveloppes',
     none: 'Non précisé',
     pickTitle: '{{account}} chez…',

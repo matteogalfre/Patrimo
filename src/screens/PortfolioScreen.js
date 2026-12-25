@@ -30,10 +30,12 @@ import ChangeBadge from '../components/ChangeBadge';
 import { ErrorBanner } from '../components/NetworkStatus';
 import { ACCOUNTS } from '../core/assets';
 import { envelopeCash, envelopeOf, splitCash } from '../core/cash';
+import { useAccounts } from '../hooks/useAccounts';
 
 const PortfolioScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, formatAmount, privacyMode, togglePrivacyMode } = useSettings();
+  const { label: accountLabel } = useAccounts();
   const { assets, positions, totals, overview, cash, isLoading, isRefreshing, refresh, error } = usePortfolio();
 
   const [account, setAccount] = useState(null);
@@ -56,8 +58,8 @@ const PortfolioScreen = ({ navigation }) => {
     if (!account) return overview;
     if (isCash) return { value: cash.accounts.filter((a) => !envelopeOf(a)).reduce((s, a) => s + a.value, 0) };
     const acc = totals.byAccount?.[account];
-    if (!acc) return null;
     const extra = envelopeCash(cash.accounts, account);
+    if (!acc) return extra ? { value: extra } : null;
     return extra ? { ...acc, value: acc.value + extra } : acc;
   }, [account, isCash, overview, totals.byAccount, cash.accounts]);
   const cashSplit = useMemo(() => splitCash(cash.accounts), [cash.accounts]);
@@ -177,7 +179,7 @@ const PortfolioScreen = ({ navigation }) => {
               <View style={styles.summary}>
                 <View style={styles.summaryHead}>
                   <Text style={[styles.summaryLabel, { color: theme.colors.textSecondary }]}>
-                    {account ? t(`accounts.${account}`) : t('portfolio.totalValue')}
+                    {account ? accountLabel(account) : t('portfolio.totalValue')}
                   </Text>
                   {account && <AccountInstitution account={account} />}
                 </View>

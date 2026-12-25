@@ -31,7 +31,7 @@ import SegmentedControl from '../components/SegmentedControl';
 import DateField from '../components/Transaction/DateField';
 import AssetLogo from '../components/AssetLogo';
 import { CASH_ICONS, InflationCard } from '../components/Portfolio';
-import { ceilingRoom, ENVELOPE_CASH, INVESTED_KINDS, PICKABLE_KINDS } from '../core/cash';
+import { ceilingRoom, ENVELOPE_CASH, envelopeOf, INVESTED_KINDS, PICKABLE_KINDS } from '../core/cash';
 import { usePlanning } from '../context/PlanningContext';
 import { institutionById } from '../core/institutions';
 import { isRegulated, minimumRate, officialRate } from '../core/regulatedRates';
@@ -39,6 +39,7 @@ import { findInstitution, searchInstitutions } from '../core/institutions';
 import { INSTITUTIONS } from '../constants/institutions';
 import { formatDate, formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
+import { useAccounts } from '../hooks/useAccounts';
 
 const parseNum = (s) => {
   const str = normalizeNumber(s ?? '');
@@ -52,6 +53,7 @@ const KIND_HINTS = ['livretJeune', 'cel', 'pel', 'pee', 'percol', 'peaCash', 'ct
 const CashAccountScreen = ({ navigation, route }) => {
   const theme = useTheme();
   const { t, locale, currency: base, formatAmount, formatMoney } = useSettings();
+  const { label: accountLabel, ctoAccounts } = useAccounts();
   const { cash, addCashAccount, updateCashAccount, recordCashBalance, removeCashEntry, deleteCashAccount, demo } = usePortfolio();
   const { links } = useBank();
 
@@ -80,12 +82,21 @@ const CashAccountScreen = ({ navigation, route }) => {
   // Espèces du PEA ou du compte-titres : l'établissement est celui de
   // l'enveloppe, s'il est indiqué dans les réglages (PEA chez Bourse Direct…).
   const { accountInstitutions } = usePlanning();
+  // Plusieurs comptes-titres : auquel appartiennent ces espèces.
+  const [envelope, setEnvelope] = useState(() => (account?.kind === 'ctoCash' ? envelopeOf(account) : ctoAccounts[0]));
+  const brokerNames = Object.values(accountInstitutions || {}).map((id) => institutionById(id)?.name).filter(Boolean);
+  const pickEnvelope = (acc) => {
+    Haptics.selectionAsync();
+    setEnvelope(acc);
+    const broker = institutionById(accountInstitutions?.[acc]);
+    if (broker && (!institution.trim() || brokerNames.includes(institution))) setInstitution(broker.name);
+  };
   const pickKind = (k) => {
     Haptics.selectionAsync();
     setKind(k);
     if (!nameTouched) setName(t(`cash.kinds.${k}`));
-    const envelopeBank = institutionById(accountInstitutions?.[ENVELOPE_CASH[k]]);
-    if (envelopeBank && (!institution.trim() || Object.values(ENVELOPE_CASH).some((e) => institutionById(accountInstitutions?.[e])?.name === institution))) {
+    const envelopeBank = institutionById(accountInstitutions?.[k === 'ctoCash' ? envelope : ENVELOPE_CASH[k]]);
+    if (envelopeBank && (!institution.trim() || brokerNames.includes(institution))) {
       setInstitution(envelopeBank.name);
     }
   };
@@ -118,6 +129,7 @@ const CashAccountScreen = ({ navigation, route }) => {
         currency: base,
         rate: r,
         openedAt: kind === 'pel' ? openedAt.toISOString() : null,
+        envelope: kind === 'ctoCash' ? envelope : null,
         balance: amount,
         date,
       });
@@ -167,6 +179,7 @@ const CashAccountScreen = ({ navigation, route }) => {
         institution: institution.trim() || null,
         rate: r,
         openedAt: kind === 'pel' ? openedAt.toISOString() : null,
+        envelope: kind === 'ctoCash' ? envelope : null,
       });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setErrors({});
@@ -304,6 +317,31 @@ const CashAccountScreen = ({ navigation, route }) => {
         })}
       </View>
       {!!kindHint && <Text style={[styles.hint, { color: theme.colors.textSecondary }]}>{kindHint}</Text>}
+      {kind === 'ctoCash' && ctoAccounts.length > 1 && (
+        <View style={[styles.chips, styles.envelopeChips]}>
+          {ctoAccounts.map((acc) => {
+            const active = envelope === acc;
+            return (
+              <TouchableOpacity
+                key={acc}
+                hitSlop={{ top: 5, bottom: 5 }}
+                onPress={() => pickEnvelope(acc)}
+                accessibilityRole="radio"
+                accessibilityState={{ selected: active }}
+                style={[
+                  styles.chip,
+                  {
+                    backgroundColor: active ? theme.colors.primaryMuted : theme.colors.surface,
+                    borderColor: active ? theme.colors.primary : theme.colors.border,
+                  },
+                ]}
+              >
+                <Text style={[styles.chipText, { color: active ? theme.colors.primary : theme.colors.textSecondary }]}>{accountLabel(acc)}</Text>
+              </TouchableOpacity>
+            );
+          })}
+        </View>
+      )}
     </View>
   );
 
@@ -607,6 +645,7 @@ const styles = StyleSheet.create({
   officialRate: { fontSize: 15, fontWeight: '600' },
   error: { fontSize: 12, marginTop: 6, fontWeight: '600' },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  envelopeChips: { marginTop: 10 },
   chip: { minHeight: 38, paddingHorizontal: 12, borderRadius: 10, borderWidth: 1, alignItems: 'center', justifyContent: 'center' },
   chipText: { fontSize: 13, fontWeight: '600' },
   button: { minHeight: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 4, marginBottom: 8 },

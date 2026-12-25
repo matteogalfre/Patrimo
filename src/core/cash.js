@@ -11,6 +11,7 @@
 import { minimumRate, officialRate } from './regulatedRates';
 import { formatDateKey } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
+import { accountKind } from './assets';
 
 // `peaCash`, `ctoCash` : l'argent non investi qui attend sur le PEA ou le
 // compte-titres (un dividende pas encore réinvesti…). `broker` est l'ancien
@@ -25,8 +26,15 @@ export const PICKABLE_KINDS = Object.freeze(CASH_KINDS.filter((k) => k !== 'brok
 /** Espèces d'une enveloppe de bourse : le type et l'enveloppe qui va avec. */
 export const ENVELOPE_CASH = Object.freeze({ peaCash: 'PEA', ctoCash: 'CTO' });
 
-/** Enveloppe d'un compte d'espèces (PEA, CTO), ou null pour un compte ordinaire. */
-export const envelopeOf = (account) => ENVELOPE_CASH[account?.kind] || null;
+/**
+ * Enveloppe d'un compte d'espèces (PEA, CTO), ou null pour un compte ordinaire.
+ * `envelope` précise lequel quand on a plusieurs comptes-titres.
+ */
+export const envelopeOf = (account) => {
+  const base = ENVELOPE_CASH[account?.kind];
+  if (!base) return null;
+  return account.envelope && accountKind(account.envelope) === base ? account.envelope : base;
+};
 
 /** Valeur des espèces rangées dans une enveloppe : elles comptent avec ses titres, comme sur le relevé du courtier. */
 export const envelopeCash = (accounts = [], envelope) => accounts
@@ -127,6 +135,8 @@ export const normalizeCashAccount = (raw) => {
     rate: rate !== null && rate >= 0 && !INVESTED_KINDS.includes(raw.kind) ? rate : null,
     // PEL : la date d'ouverture fixe le taux pour toute la vie du plan.
     ...(raw.kind === 'pel' && raw.openedAt && toIsoDate(raw.openedAt) ? { openedAt: toIsoDate(raw.openedAt) } : {}),
+    // Espèces d'un compte-titres supplémentaire : lequel.
+    ...(envelopeOf(raw) && envelopeOf(raw) !== ENVELOPE_CASH[raw.kind] ? { envelope: raw.envelope } : {}),
     history,
     createdAt: raw.createdAt || history[0].date,
     updatedAt: raw.updatedAt || null,

@@ -18,7 +18,7 @@
  * cours de clôture du jour.
  */
 
-import { ACCOUNTS } from './assets';
+import { ACCOUNTS, isCto } from './assets';
 
 export const CRYPTO_EXEMPTION_THRESHOLD = 305;
 
@@ -53,14 +53,15 @@ const amounts = (tx, fx) => {
 };
 
 /**
- * Cessions du compte-titres d'une année.
+ * Cessions du compte-titres d'une année, tous comptes-titres confondus : le
+ * prix moyen pondéré porte sur les titres de même nature, pas sur un courtier.
  * @returns {{sales: object[], proceeds: number, cost: number, gains: number, losses: number, net: number, dividends: number}}
  */
 export const computeCtoTax = ({ transactions = [], dividends = [], fx, year }) => {
   const lots = new Map();
   const sales = [];
   // Les années suivantes ne changent rien à celle-ci.
-  sorted(transactions.filter((t) => t.account === ACCOUNTS.CTO && yearOf(t.date) <= year)).forEach((tx) => {
+  sorted(transactions.filter((t) => isCto(t.account) && yearOf(t.date) <= year)).forEach((tx) => {
     const lot = lots.get(tx.assetId) || { qty: 0, cost: 0, approx: false };
     const a = amounts(tx, fx);
     if (tx.side === 'sell') {
@@ -101,7 +102,7 @@ export const computeCtoTax = ({ transactions = [], dividends = [], fx, year }) =
 
   const gains = sales.reduce((s, x) => s + Math.max(0, x.gain), 0);
   const losses = sales.reduce((s, x) => s + Math.min(0, x.gain), 0);
-  const ctoDividends = dividends.filter((d) => d.account === ACCOUNTS.CTO && yearOf(d.date) === year);
+  const ctoDividends = dividends.filter((d) => isCto(d.account) && yearOf(d.date) === year);
   return {
     sales,
     proceeds: sales.reduce((s, x) => s + x.proceeds, 0),
@@ -204,10 +205,10 @@ export const computeCryptoTax = ({ transactions = [], fx, priceAt, year }) => {
 export const taxYears = ({ transactions = [], dividends = [] }) => {
   const years = new Set();
   transactions.forEach((t) => {
-    if (t.side === 'sell' && (t.account === ACCOUNTS.CTO || t.account === ACCOUNTS.CRYPTO)) years.add(yearOf(t.date));
+    if (t.side === 'sell' && (isCto(t.account) || t.account === ACCOUNTS.CRYPTO)) years.add(yearOf(t.date));
   });
   dividends.forEach((d) => {
-    if (d.account === ACCOUNTS.CTO) years.add(yearOf(d.date));
+    if (isCto(d.account)) years.add(yearOf(d.date));
   });
   return [...years].sort((a, b) => b - a);
 };

@@ -27,11 +27,12 @@ import DateField from '../components/Transaction/DateField';
 import { ConfirmModal } from '../components';
 import { useMyNumbers } from '../hooks/useMyNumbers';
 import { averageCashRate, realRate, SCENARIOS } from '../core/projection';
-import { emergencyFund, goalMoney, goalStatus, GOAL_ENVELOPES, sharedSources } from '../core/goals';
+import { emergencyFund, goalMoney, goalStatus, sharedSources } from '../core/goals';
 import { availableCash, splitCash } from '../core/cash';
 import { reserveMonths } from '../core/profile';
 import { formatDate, formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
+import { useAccounts } from '../hooks/useAccounts';
 
 const parseNum = (s) => {
   const n = Number(normalizeNumber(s ?? ''));
@@ -47,6 +48,7 @@ const inFiveYears = () => {
 const GoalsScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, locale, formatAmount, currencySymbol } = useSettings();
+  const { label: accountLabel, envelopes } = useAccounts();
   const { overview, cash, positions } = usePortfolio();
   const { goals, addGoal, updateGoal, removeGoal, monthlyExpenses, setMonthlyExpenses, profile } = usePlanning();
   // La même règle que Projection : l'investi va aux placements, le reste du budget dort sur les comptes.
@@ -159,11 +161,11 @@ const GoalsScreen = ({ navigation }) => {
 
   // Comptes qu'un objectif peut compter : les enveloppes détenues, puis chaque compte.
   const sourceOptions = useMemo(() => [
-    ...GOAL_ENVELOPES
+    ...envelopes
       .filter((acc) => positions.some((p) => p.isHeld && p.account === acc))
-      .map((acc) => ({ key: `acc:${acc}`, label: t(`accounts.short.${acc}`) })),
+      .map((acc) => ({ key: `acc:${acc}`, label: accountLabel(acc, { short: true }) })),
     ...cash.accounts.map((a) => ({ key: `cash:${a.id}`, label: a.name })),
-  ], [positions, cash.accounts, t]);
+  ], [positions, cash.accounts, envelopes, accountLabel]);
   const toggleSource = (key) => {
     Haptics.selectionAsync();
     setSources((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));

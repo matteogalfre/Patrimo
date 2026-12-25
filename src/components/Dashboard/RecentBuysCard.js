@@ -14,10 +14,12 @@ import { usePortfolio } from '../../context/PortfolioContext';
 import AssetLogo from '../AssetLogo';
 import { recentBuys } from '../../core/activity';
 import { formatDate } from '../../utils/formatters';
+import { useAccounts } from '../../hooks/useAccounts';
 
 const RecentBuysCard = ({ navigation, account = null, limit = 4 }) => {
   const theme = useTheme();
   const { t, locale, formatAmount, formatMoney, formatQty } = useSettings();
+  const { label: accountLabel } = useAccounts();
   const { transactions, fx } = usePortfolio();
   const buys = useMemo(() => recentBuys(transactions, { account, limit }), [transactions, account, limit]);
   if (!buys.length) return null;
@@ -48,7 +50,7 @@ const RecentBuysCard = ({ navigation, account = null, limit = 4 }) => {
           <View style={styles.main}>
             <Text style={[styles.name, { color: theme.colors.text }]} numberOfLines={1}>{tx.name || tx.symbol}</Text>
             <Text style={[styles.sub, { color: theme.colors.textSecondary }]} numberOfLines={1}>
-              {formatDate(tx.date, { locale })} · {t(`accounts.short.${tx.account}`)} · {formatQty(Math.abs(tx.quantity), tx.assetType)}
+              {formatDate(tx.date, { locale })} · {accountLabel(tx.account, { short: true })} · {formatQty(Math.abs(tx.quantity), tx.assetType)}
             </Text>
           </View>
           <Text style={[styles.amount, { color: tx.total == null ? theme.colors.warning : theme.colors.text }]}>{amountOf(tx)}</Text>

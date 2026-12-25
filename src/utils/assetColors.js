@@ -30,6 +30,16 @@ export const ACCOUNT_COLORS = {
   [ACCOUNTS.CASH]: '#4FB59B',
 };
 
+// Comptes-titres supplémentaires : la même famille de violets, bien distincte du premier.
+const EXTRA_CTO_COLORS = ['#C77DD1', '#5E55B8', '#B9A9F2'];
+
+/** Couleur d'un compte ; `ctoAccounts` donne le rang d'un compte-titres supplémentaire. */
+export const accountColor = (account, ctoAccounts = []) => {
+  if (ACCOUNT_COLORS[account]) return ACCOUNT_COLORS[account];
+  const rank = Math.max(1, ctoAccounts.indexOf(account));
+  return EXTRA_CTO_COLORS[(rank - 1) % EXTRA_CTO_COLORS.length];
+};
+
 export const CLASS_COLORS = {
   [ASSET_TYPES.STOCK]: '#5B8DEF',
   [ASSET_TYPES.CRYPTO]: '#F2A65A',

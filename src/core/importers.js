@@ -72,7 +72,7 @@ export const normalizeDividend = (raw) => {
   const date = toIsoDate(raw.date);
   const symbol = normalizeSymbol(raw.symbol);
   if (!(amount > 0) || !date) return null;
-  const account = [ACCOUNTS.PEA, ACCOUNTS.CTO].includes(raw.account) ? raw.account : ACCOUNTS.CTO;
+  const account = isValidAccountForType(raw.account, ASSET_TYPES.STOCK) ? raw.account : ACCOUNTS.CTO;
   return {
     id: String(raw.id || ''),
     assetId: symbol ? makeAssetId(ASSET_TYPES.STOCK, symbol) : null,

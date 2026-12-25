@@ -20,7 +20,7 @@
  *                      dénominateur du rendement.
  */
 
-import { ACCOUNT_ORDER, ASSET_TYPES, PEA_DEPOSIT_CEILING, PEA_MATURITY_YEARS, positionKey } from './assets';
+import { ASSET_TYPES, PEA_DEPOSIT_CEILING, PEA_MATURITY_YEARS, positionKey, sortAccounts } from './assets';
 import { formatDateKey } from '../utils/formatters';
 
 /** En dessous, une quantité est considérée comme nulle (1 satoshi). */
@@ -214,7 +214,7 @@ export const computePortfolio = ({ transactions = [], dividends = [], quotes = {
   totals.roi = roiOf(totals);
 
   const byAccount = {};
-  ACCOUNT_ORDER.forEach((acc) => {
+  sortAccounts(new Set([...positions.map((p) => p.account), ...Object.keys(orphanByAccount)])).forEach((acc) => {
     const list = positions.filter((p) => p.account === acc);
     if (list.length || orphanByAccount[acc]) {
       const agg = aggregate(list);

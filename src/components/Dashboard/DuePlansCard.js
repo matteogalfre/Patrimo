@@ -16,10 +16,12 @@ import { usePlanning } from '../../context/PlanningContext';
 import AssetLogo from '../AssetLogo';
 import { duePlans, upcomingPlans } from '../../core/plans';
 import { formatDate } from '../../utils/formatters';
+import { useAccounts } from '../../hooks/useAccounts';
 
 const DuePlansCard = ({ navigation }) => {
   const theme = useTheme();
   const { t, formatAmount, locale } = useSettings();
+  const { label: accountLabel } = useAccounts();
   const { plans, handlePlan } = usePlanning();
   const due = duePlans(plans);
   const upcoming = upcomingPlans(plans);
@@ -61,7 +63,7 @@ const DuePlansCard = ({ navigation }) => {
           <View style={styles.main}>
             <Text style={[styles.name, { color: theme.colors.text }]} numberOfLines={1}>{p.name || p.symbol}</Text>
             <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
-              {formatAmount(p.amount, { decimals: 0 })} · {t(`accounts.short.${p.account}`)}
+              {formatAmount(p.amount, { decimals: 0 })} · {accountLabel(p.account, { short: true })}
             </Text>
             {p.late && (
               <Text style={[styles.sub, { color: theme.colors.warning }]}>

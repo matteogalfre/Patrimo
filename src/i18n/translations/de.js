@@ -971,6 +971,12 @@ export default {
   },
 
   envelopes: {
+    addCto: 'Depot hinzufügen',
+    addCtoShort: '+ Weiteres Depot',
+    addCtoTitle: 'Neues Depot bei…',
+    addCtoMessage: 'Es hat eigene Positionen, Einstandspreise und Gebühren. Bereits Erfasstes bleibt unverändert.',
+    removeCto: 'Dieses Depot entfernen',
+    change: 'Broker wechseln',
     section: 'Meine Konten',
     none: 'Nicht angegeben',
     pickTitle: '{{account}} bei…',

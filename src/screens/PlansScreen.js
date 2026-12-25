@@ -27,10 +27,10 @@ import AssetLogo from '../components/AssetLogo';
 import { ConfirmModal } from '../components';
 import Toggle from '../components/Toggle';
 import AssetSearchModal from '../components/Transaction/AssetSearchModal';
-import { accountsForType } from '../core/assets';
 import { budgetPlanSuggestions } from '../core/plans';
 import AccountInstitution from '../components/Portfolio/AccountInstitution';
 import { normalizeNumber } from '../utils/parseNumber';
+import { useAccounts } from '../hooks/useAccounts';
 
 const parseNum = (s) => {
   const n = Number(normalizeNumber(s ?? ''));
@@ -42,6 +42,7 @@ const EMPTY_FORM = { id: null, asset: null, account: null, amount: '', day: 5 };
 const PlansScreen = ({ navigation, route }) => {
   const theme = useTheme();
   const { t, formatAmount, currencySymbol } = useSettings();
+  const { label: accountLabel, forType: accountsForType } = useAccounts();
   const { assets, transactions } = usePortfolio();
   const { plans, addPlan, updatePlan, removePlan, reminders, setReminders, accountInstitutions, budget } = usePlanning();
 
@@ -210,7 +211,7 @@ const PlansScreen = ({ navigation, route }) => {
                       {p.name || p.symbol}
                     </Text>
                     <Text style={[styles.small, { color: theme.colors.textSecondary }]}>
-                      {t('plans.line', { amount: formatAmount(p.amount, { decimals: 0 }), day: p.day, account: t(`accounts.short.${p.account}`) })}
+                      {t('plans.line', { amount: formatAmount(p.amount, { decimals: 0 }), day: p.day, account: accountLabel(p.account, { short: true }) })}
                     </Text>
                   </View>
                   <TouchableOpacity
@@ -270,7 +271,7 @@ const PlansScreen = ({ navigation, route }) => {
                           accessibilityState={{ selected: on }}
                         >
                           <View style={styles.accountChip}>
-                            <Text style={[styles.chipText, { color: on ? theme.colors.primary : theme.colors.text }]}>{t(`accounts.${acc}`)}</Text>
+                            <Text style={[styles.chipText, { color: on ? theme.colors.primary : theme.colors.text }]}>{accountLabel(acc)}</Text>
                             <AccountInstitution account={acc} size={16} showName={false} />
                           </View>
                         </TouchableOpacity>

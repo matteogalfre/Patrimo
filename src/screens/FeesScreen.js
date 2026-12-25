@@ -24,16 +24,17 @@ import { institutionById } from '../core/institutions';
 import { normalizeRule } from '../core/brokerFees';
 import { tariffLabel } from '../constants/brokerTariffs';
 import { ACTIVE_FUND_TER, REFERENCE_ETFS } from '../constants/etfBenchmarks';
-import { ACCOUNTS } from '../core/assets';
 import { formatDate, formatPercent } from '../utils/formatters';
 import EmptyState from '../components/EmptyState';
 import { SCENARIOS } from '../core/projection';
+import { useAccounts } from '../hooks/useAccounts';
 
 const HIGH_TER = 0.5;
 
 const FeesScreen = ({ navigation, route }) => {
   const theme = useTheme();
   const { t, locale, formatAmount } = useSettings();
+  const { label: accountLabel, envelopes } = useAccounts();
   const { assets, positions, transactions, fx, overview, totals } = usePortfolio();
   const { fees, brokerRules, ttf, accountInstitutions, plans } = usePlanning();
   const monthlyInvest = useMyNumbers().monthlyInvest || 0;
@@ -54,11 +55,11 @@ const FeesScreen = ({ navigation, route }) => {
 
   // Les mêmes ordres chez les autres courtiers, enveloppe par enveloppe.
   const comparisons = useMemo(
-    () => [ACCOUNTS.PEA, ACCOUNTS.CTO, ACCOUNTS.CRYPTO]
+    () => envelopes
       .filter((a) => !account || a === account)
       .map((a) => compareBrokers({ transactions, fx, account: a, ttf }))
       .filter((c) => c && c.paid > 0 && c.options.length > 1),
-    [account, transactions, fx, ttf],
+    [account, transactions, fx, ttf, envelopes],
   );
 
   // Tes achats des 12 prochains mois chez chaque courtier : achats programmés, sinon le budget.
@@ -114,7 +115,7 @@ const FeesScreen = ({ navigation, route }) => {
           <Ionicons name="chevron-back" size={26} color={theme.colors.text} />
         </TouchableOpacity>
         <Text style={[styles.title, { color: theme.colors.text }]}>
-          {t('fees.title')}{account ? ` · ${t(`accounts.short.${account}`)}` : ''}
+          {t('fees.title')}{account ? ` · ${accountLabel(account, { short: true })}` : ''}
         </Text>
       </View>
 
@@ -259,7 +260,7 @@ const FeesScreen = ({ navigation, route }) => {
                 </Text>
                 {brokerage.byAccount.map((a) => (
                   <View key={a.account} style={styles.lineRow}>
-                    <Text style={[styles.lineLabel, { color: theme.colors.textSecondary }]}>{t(`accounts.${a.account}`)}</Text>
+                    <Text style={[styles.lineLabel, { color: theme.colors.textSecondary }]}>{accountLabel(a.account)}</Text>
                     <Text style={[styles.lineValue, { color: theme.colors.text }]}>
                       {formatAmount(a.fees, { decimals: 2 })} · {formatPercent(a.pct, { showSign: false, decimals: 2 })}
                     </Text>
@@ -317,7 +318,7 @@ const FeesScreen = ({ navigation, route }) => {
               const cheaper = c.paid - best.total;
               return (
                 <View key={c.account} style={cardStyle}>
-                  <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('fees.compareTitle', { account: t(`accounts.${c.account}`) })}</Text>
+                  <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('fees.compareTitle', { account: accountLabel(c.account) })}</Text>
                   <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
                     {t(c.period === 'last12' ? 'fees.compareSub' : 'fees.compareSubAll', { count: c.orders, amount: formatAmount(c.amount, { decimals: 0 }) })}
                   </Text>
@@ -370,7 +371,7 @@ const FeesScreen = ({ navigation, route }) => {
               const saving = c.current != null ? c.current - best.total : null;
               return (
                 <View key={`next-${c.account}`} style={cardStyle}>
-                  <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('fees.nextTitle', { account: t(`accounts.${c.account}`) })}</Text>
+                  <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('fees.nextTitle', { account: accountLabel(c.account) })}</Text>
                   <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
                     {t(upcoming.source === 'plans' ? 'fees.nextFromPlans' : 'fees.nextFromBudget', { amount: formatAmount(c.monthly, { decimals: 0 }) })}
                   </Text>

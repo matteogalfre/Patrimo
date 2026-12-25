@@ -39,7 +39,7 @@ import { expectedDividend } from '../core/income';
 import { flatTaxRate } from '../core/taxRates';
 import { fxService } from '../services/fxService';
 import { createFxConverter } from '../core/fx';
-import { ACCOUNTS, ASSET_TYPES, accountsForType } from '../core/assets';
+import { ACCOUNTS, ASSET_TYPES, isCto } from '../core/assets';
 import AccountInstitution from '../components/Portfolio/AccountInstitution';
 import { DUST } from '../core/engine';
 import { duePlans, quantityForAmount } from '../core/plans';
@@ -50,6 +50,8 @@ import AssetLogo from '../components/AssetLogo';
 import SegmentedControl from '../components/SegmentedControl';
 import { formatDate, formatDateKey, formatPercent, formatQuantity } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
+import { useAccounts } from '../hooks/useAccounts';
+import AddCtoSheet from '../components/Portfolio/AddCtoSheet';
 
 const parseNum = (s) => {
   const str = normalizeNumber(s ?? '');
@@ -83,6 +85,7 @@ const toStoredDate = (d) => {
 const AddTransactionScreen = ({ navigation, route }) => {
   const theme = useTheme();
   const { t, locale, currency: base, formatPrice, formatAmount } = useSettings();
+  const { label: accountLabel, forType: accountsForType, namesBroker } = useAccounts();
   const {
     assets,
     transactions,
@@ -172,22 +175,26 @@ const AddTransactionScreen = ({ navigation, route }) => {
   const dateKey = formatDateKey(date);
 
   const allowedAccounts = useMemo(() => {
-    if (isDividend) return [ACCOUNTS.PEA, ACCOUNTS.CTO];
+    if (isDividend) return accountsForType(ASSET_TYPES.STOCK);
     return asset ? accountsForType(asset.assetType) : [];
-  }, [asset, isDividend]);
+  }, [asset, isDividend, accountsForType]);
   // Tes enveloppes : celles dont tu as indiqué l'établissement (PEA chez
   // Bourse Direct…) ou qui ont déjà des opérations. Les autres restent à un
   // toucher (« Autre enveloppe »), pour une première opération ailleurs.
   const [showAllAccounts, setShowAllAccounts] = useState(false);
   const ownedAccounts = useMemo(() => {
     const used = new Set(transactions.map((x) => x.account));
-    return allowedAccounts.filter((acc) => accountInstitutions?.[acc] || used.has(acc));
+    // Un compte-titres ajouté est à toi, même sans courtier ni opération.
+    return allowedAccounts.filter((acc) => accountInstitutions?.[acc] || used.has(acc) || (isCto(acc) && acc !== ACCOUNTS.CTO));
   }, [allowedAccounts, accountInstitutions, transactions]);
   const accountOptions = useMemo(() => {
     if (showAllAccounts || isEdit || !ownedAccounts.length) return allowedAccounts;
     return allowedAccounts.filter((acc) => ownedAccounts.includes(acc) || acc === account);
   }, [allowedAccounts, ownedAccounts, showAllAccounts, isEdit, account]);
   const hiddenAccounts = allowedAccounts.filter((acc) => !accountOptions.includes(acc));
+  // Un compte-titres chez un autre courtier se crée ici, sans quitter la saisie.
+  const [addingCto, setAddingCto] = useState(false);
+  const canAddCto = !hiddenAccounts.length && allowedAccounts.some(isCto);
 
   // Enveloppe par défaut : celle où l'actif est déjà détenu, sinon la
   // dernière utilisée pour ce type d'actif.
@@ -642,7 +649,7 @@ const AddTransactionScreen = ({ navigation, route }) => {
                     >
                       <View style={styles.accountChip}>
                         <Text style={[styles.chipText, { color: active ? theme.colors.primary : theme.colors.textSecondary }]}>
-                          {t(`accounts.${acc}`)}
+                          {accountLabel(acc)}
                         </Text>
                         <AccountInstitution account={acc} size={16} showName={false} />
                       </View>
@@ -661,9 +668,21 @@ const AddTransactionScreen = ({ navigation, route }) => {
                     <Text style={[styles.chipText, { color: theme.colors.textTertiary }]}>{t('transaction.otherAccount')}</Text>
                   </TouchableOpacity>
                 )}
+                {canAddCto && (
+                  <TouchableOpacity
+                    onPress={() => {
+                      Haptics.selectionAsync();
+                      setAddingCto(true);
+                    }}
+                    accessibilityRole="button"
+                    style={[styles.chip, { borderStyle: 'dashed', borderColor: theme.colors.border }]}
+                  >
+                    <Text style={[styles.chipText, { color: theme.colors.textTertiary }]}>{t('envelopes.addCtoShort')}</Text>
+                  </TouchableOpacity>
+                )}
               </View>
               {/* Le nom complet de la banque, sous les boutons : dedans, il débordait. */}
-              {!!accountInstitutions?.[account] && (
+              {!!accountInstitutions?.[account] && !namesBroker(account) && (
                 <View style={styles.accountBank}>
                   <AccountInstitution account={account} size={14} />
                 </View>
@@ -860,6 +879,12 @@ const AddTransactionScreen = ({ navigation, route }) => {
         onSelect={selectAsset}
         ownedAssets={assets.filter((a) => a.isHeld || isDividend)}
         stocksOnly={isDividend}
+      />
+
+      <AddCtoSheet
+        visible={addingCto}
+        onClose={() => setAddingCto(false)}
+        onAdded={(acc) => setAccount(acc)}
       />
 
       <ResultModal

@@ -22,8 +22,8 @@ import * as Haptics from 'expo-haptics';
 
 import { LineChartSkia, Sparkline, toLineChartData } from '../components/charts';
 import { useTheme } from '../theme/theme';
-import { ACCOUNT_ORDER, ACCOUNTS, ASSET_TYPES } from '../core/assets';
-import { ACCOUNT_COLORS, CLASS_COLORS, OTHERS_COLOR, paletteColor } from '../utils/assetColors';
+import { ACCOUNTS, ASSET_TYPES } from '../core/assets';
+import { accountColor, CLASS_COLORS, OTHERS_COLOR, paletteColor } from '../utils/assetColors';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
 import { usePlanning } from '../context/PlanningContext';
@@ -50,6 +50,8 @@ import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { useTweenedNumber } from '../hooks/useTweenedNumber';
 import { useInflation } from '../hooks/useInflation';
 import { formatDate, formatPercent } from '../utils/formatters';
+import { useAccounts } from '../hooks/useAccounts';
+import { aggregate } from '../core/engine';
 
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const CHART_WIDTH = SCREEN_WIDTH - 32 - 24;
@@ -60,6 +62,7 @@ const MAX_SLICES = 7;
 const DashboardScreen = ({ navigation }) => {
   const theme = useTheme();
   const { t, formatAmount, language, locale, privacyMode, togglePrivacyMode } = useSettings();
+  const { label: accountLabel, order: accountsOrder, envelopes, ctoAccounts } = useAccounts();
   const {
     assets,
     positions,
@@ -107,11 +110,11 @@ const DashboardScreen = ({ navigation }) => {
   );
 
   // Espèces d'un PEA ou d'un compte-titres : avec leur enveloppe, pas dans « Liquidités ».
-  const envCash = useMemo(() => ({
-    PEA: envelopeCash(cash.accounts, ACCOUNTS.PEA),
-    CTO: envelopeCash(cash.accounts, ACCOUNTS.CTO),
-  }), [cash.accounts]);
-  const freeCash = cash.total - envCash.PEA - envCash.CTO;
+  const envCash = useMemo(
+    () => Object.fromEntries(envelopes.map((acc) => [acc, envelopeCash(cash.accounts, acc)])),
+    [cash.accounts, envelopes],
+  );
+  const freeCash = cash.total - Object.values(envCash).reduce((s, v) => s + v, 0);
   const cashSplit = useMemo(() => splitCash(cash.accounts), [cash.accounts]);
   // Vue « Liquidités » : les comptes hors enveloppe ; montant et intérêts sans le PEE, comme la carte inflation.
   const viewCash = useMemo(() => {
@@ -121,8 +124,8 @@ const DashboardScreen = ({ navigation }) => {
   const summary = useMemo(() => {
     if (!account) return overview;
     if (isCash) return { value: freeCash, dailyChange: 0, dailyChangePct: 0 };
-    const acc = totals.byAccount?.[account];
-    if (!acc) return overview;
+    // Un compte qui n'a encore que des espèces : aucune position, donc aucun gain.
+    const acc = totals.byAccount?.[account] || aggregate([]);
     return envCash[account] ? { ...acc, value: acc.value + envCash[account] } : acc;
   }, [account, isCash, overview, totals.byAccount, freeCash, envCash]);
 
@@ -146,11 +149,11 @@ const DashboardScreen = ({ navigation }) => {
       ].filter((s) => s.value > 0);
     }
     if (!account && allocationBy === 'account') {
-      return ACCOUNT_ORDER
+      return accountsOrder
         .map((acc) => ({
-          name: t(`accounts.${acc}`),
+          name: accountLabel(acc),
           value: acc === ACCOUNTS.CASH ? freeCash : (totals.byAccount?.[acc]?.value || 0) + (envCash[acc] || 0),
-          color: ACCOUNT_COLORS[acc],
+          color: accountColor(acc, ctoAccounts),
         }))
         .filter((s) => s.value > 0);
     }
@@ -179,7 +182,7 @@ const DashboardScreen = ({ navigation }) => {
     const rest = items.slice(MAX_SLICES).reduce((s, x) => s + x.value, 0);
     if (rest > 0) slices.push({ name: t('dashboard.others'), value: rest, color: OTHERS_COLOR });
     return slices.filter((s) => s.value > 0);
-  }, [allocationBy, account, isCash, totals, cash, assets, positions, t, cashSplit, freeCash, envCash]);
+  }, [allocationBy, account, isCash, totals, cash, assets, positions, t, cashSplit, freeCash, envCash, accountsOrder, accountLabel, ctoAccounts]);
 
   const performers = useMemo(() => {
     if (isCash) return [];
@@ -395,7 +398,7 @@ const DashboardScreen = ({ navigation }) => {
           <Text style={[styles.label, { color: theme.colors.textSecondary }]}>
             {scrub?.date
               ? formatDate(scrub.date, { locale })
-              : account ? t(`accounts.${account}`) : t('dashboard.totalValue')}
+              : account ? accountLabel(account) : t('dashboard.totalValue')}
           </Text>
           <Text style={[styles.heroValue, { color: theme.colors.text }]} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.6}>
             {formatAmount(shownValue, { decimals: 0 })}

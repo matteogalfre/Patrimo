@@ -971,6 +971,12 @@ export default {
   },
 
   envelopes: {
+    addCto: 'Adicionar uma conta de títulos',
+    addCtoShort: '+ Outra conta de títulos',
+    addCtoTitle: 'Nova conta de títulos em…',
+    addCtoMessage: 'Terá as suas próprias posições, preço de custo e comissões. O que já introduziste não muda.',
+    removeCto: 'Remover esta conta',
+    change: 'Mudar de corretora',
     section: 'As minhas contas',
     none: 'Não indicado',
     pickTitle: '{{account}} em…',

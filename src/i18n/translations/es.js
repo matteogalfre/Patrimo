@@ -971,6 +971,12 @@ export default {
   },
 
   envelopes: {
+    addCto: 'Añadir una cuenta de valores',
+    addCtoShort: '+ Otra cuenta de valores',
+    addCtoTitle: 'Nueva cuenta de valores en…',
+    addCtoMessage: 'Tendrá sus propias posiciones, su precio de coste y sus comisiones. Lo que ya has introducido no se mueve.',
+    removeCto: 'Quitar esta cuenta',
+    change: 'Cambiar de bróker',
     section: 'Mis cuentas',
     none: 'Sin indicar',
     pickTitle: '{{account}} en…',

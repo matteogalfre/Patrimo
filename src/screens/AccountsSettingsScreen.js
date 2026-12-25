@@ -26,12 +26,19 @@ import { normalizeRule, tariffOf, tariffsFor, tariffById } from '../core/brokerF
 import { tariffLabel } from '../constants/brokerTariffs';
 import { formatDate, formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
+import AddCtoSheet from '../components/Portfolio/AddCtoSheet';
+import { useAccounts } from '../hooks/useAccounts';
+import { ACCOUNTS, isCto } from '../core/assets';
+
+const REMOVE = '__remove';
 
 const AccountsSettingsScreen = ({ navigation }) => {
   const theme = useTheme();
   const { pea } = usePortfolio();
   const { t, currencySymbol, formatAmount, locale, settings, setPeaSettings } = useSettings();
-  const { brokerRules, setBrokerRule, ttf, setTtf, accountInstitutions, setAccountInstitution } = usePlanning();
+  const { brokerRules, setBrokerRule, ttf, setTtf, accountInstitutions, setAccountInstitution, usedAccounts, removeCtoAccount } = usePlanning();
+  const { label: accountLabel, envelopes, namesBroker } = useAccounts();
+  const [addingCto, setAddingCto] = useState(false);
 
   // Frais de courtage : enveloppe dont on choisit la règle, puis saisie d'un pourcentage ou d'un montant.
   const [brokerPick, setBrokerPick] = useState(null);
@@ -47,6 +54,8 @@ const AccountsSettingsScreen = ({ navigation }) => {
     setPeaSettings({ depositsOverride: n > 0 ? n : null });
     if (!(n > 0)) setDepositsInput('');
   }, [depositsInput, setPeaSettings]);
+
+  const removable = (acc) => isCto(acc) && acc !== ACCOUNTS.CTO && !usedAccounts.has(acc);
 
   // Barème lisible : « 0,99 à 3,80 € jusqu'à 4 400 €, puis 0,09 % », « 1 € par ordre »…
   const money = (v, code = 'EUR') => {
@@ -192,7 +201,7 @@ const AccountsSettingsScreen = ({ navigation }) => {
             {t('envelopes.section')}
           </Text>
           <View style={[styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-            {['PEA', 'CTO', 'CRYPTO'].map((acc, i) => {
+            {envelopes.map((acc, i) => {
               const inst = institutionById(accountInstitutions[acc]);
               return (
                 <React.Fragment key={acc}>
@@ -201,7 +210,7 @@ const AccountsSettingsScreen = ({ navigation }) => {
                     style={styles.settingRow}
                     onPress={() => setInstitutionPick(acc)}
                     accessibilityRole="button"
-                    accessibilityLabel={t(`accounts.${acc}`)}
+                    accessibilityLabel={accountLabel(acc)}
                   >
                     <View style={styles.settingLeft}>
                       {inst ? (
@@ -212,8 +221,8 @@ const AccountsSettingsScreen = ({ navigation }) => {
                         </View>
                       )}
                       <View style={{ flex: 1 }}>
-                        <Text style={[styles.settingTitle, { color: theme.colors.text }]}>{t(`accounts.${acc}`)}</Text>
-                        <Text style={[styles.settingSubtitle, { color: theme.colors.textSecondary }]}>{inst ? inst.name : t('envelopes.none')}</Text>
+                        <Text style={[styles.settingTitle, { color: theme.colors.text }]}>{accountLabel(acc)}</Text>
+                        <Text style={[styles.settingSubtitle, { color: theme.colors.textSecondary }]}>{inst && !namesBroker(acc) ? inst.name : inst ? t('envelopes.change') : t('envelopes.none')}</Text>
                       </View>
                     </View>
                     <Ionicons name="chevron-forward" size={18} color={theme.colors.textSecondary} />
@@ -221,6 +230,16 @@ const AccountsSettingsScreen = ({ navigation }) => {
                 </React.Fragment>
               );
             })}
+            <View style={[styles.settingDivider, { backgroundColor: theme.colors.border }]} />
+            {/* On n'a qu'un PEA, mais autant de comptes-titres que de courtiers. */}
+            <TouchableOpacity style={styles.settingRow} onPress={() => setAddingCto(true)} accessibilityRole="button">
+              <View style={styles.settingLeft}>
+                <View style={[styles.settingIcon, { backgroundColor: theme.colors.primaryMuted }]}>
+                  <Ionicons name="add" size={20} color={theme.colors.primary} />
+                </View>
+                <Text style={[styles.settingTitle, { color: theme.colors.primary }]}>{t('envelopes.addCto')}</Text>
+              </View>
+            </TouchableOpacity>
             <Text style={[styles.fieldHint, { color: theme.colors.textTertiary }]}>{t('envelopes.hint')}</Text>
           </View>
         </Animated.View>
@@ -235,21 +254,21 @@ const AccountsSettingsScreen = ({ navigation }) => {
               <Ionicons name="information-circle" size={20} color={theme.colors.primary} />
               <Text style={[styles.infoText, { color: theme.colors.text }]}>{t('broker.info')}</Text>
             </View>
-            {['PEA', 'CTO', 'CRYPTO'].map((acc, i) => (
+            {envelopes.map((acc, i) => (
               <React.Fragment key={acc}>
                 {i > 0 && <View style={[styles.settingDivider, { backgroundColor: theme.colors.border }]} />}
                 <TouchableOpacity
                   style={styles.settingRow}
                   onPress={() => setBrokerPick(acc)}
                   accessibilityRole="button"
-                  accessibilityLabel={t(`accounts.${acc}`)}
+                  accessibilityLabel={accountLabel(acc)}
                 >
                   <View style={styles.settingLeft}>
                     <View style={[styles.settingIcon, { backgroundColor: theme.colors.primaryMuted }]}>
                       <Ionicons name="pricetag-outline" size={18} color={theme.colors.primary} />
                     </View>
                     <View style={{ flex: 1 }}>
-                      <Text style={[styles.settingTitle, { color: theme.colors.text }]}>{t(`accounts.${acc}`)}</Text>
+                      <Text style={[styles.settingTitle, { color: theme.colors.text }]}>{accountLabel(acc)}</Text>
                       <Text style={[styles.settingSubtitle, { color: theme.colors.textSecondary }]}>{brokerRuleText(brokerRules[acc])}</Text>
                     </View>
                   </View>
@@ -288,8 +307,10 @@ const AccountsSettingsScreen = ({ navigation }) => {
       <OptionSheet
         visible={!!institutionPick}
         onClose={() => setInstitutionPick(null)}
-        title={institutionPick ? t('envelopes.pickTitle', { account: t(`accounts.${institutionPick}`) }) : ''}
+        title={institutionPick ? t('envelopes.pickTitle', { account: accountLabel(institutionPick) }) : ''}
         options={[
+          // Un compte-titres ajouté par erreur se retire tant qu'il est vide.
+          ...(removable(institutionPick) ? [{ key: REMOVE, label: t('envelopes.removeCto') }] : []),
           { key: null, label: t('envelopes.none') },
           // Tout, dans l'ordre utile : courtiers d'abord pour un PEA, plateformes pour la crypto.
           ...(institutionPick === 'CRYPTO' ? ['crypto', 'neobank', 'broker'] : ['broker', 'bank', 'neobank', 'insurer'])
@@ -298,7 +319,8 @@ const AccountsSettingsScreen = ({ navigation }) => {
         ]}
         value={institutionPick ? accountInstitutions[institutionPick] || null : null}
         onSelect={(id) => {
-          setAccountInstitution(institutionPick, id);
+          if (id === REMOVE) removeCtoAccount(institutionPick);
+          else setAccountInstitution(institutionPick, id);
           setInstitutionPick(null);
         }}
       />
@@ -306,7 +328,7 @@ const AccountsSettingsScreen = ({ navigation }) => {
       <OptionSheet
         visible={!!brokerPick}
         onClose={() => setBrokerPick(null)}
-        title={brokerPick ? t('broker.pickTitle', { account: t(`accounts.${brokerPick}`) }) : ''}
+        title={brokerPick ? t('broker.pickTitle', { account: accountLabel(brokerPick) }) : ''}
         message={t('broker.pickMessage')}
         options={brokerPick ? [
           { key: 'none', label: t('broker.rules.none') },
@@ -360,6 +382,7 @@ const AccountsSettingsScreen = ({ navigation }) => {
           return null;
         }}
       />
+      <AddCtoSheet visible={addingCto} onClose={() => setAddingCto(false)} />
     </SafeAreaView>
   );
 };

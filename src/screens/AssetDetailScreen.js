@@ -27,7 +27,7 @@ import { BarChart, LineChartSkia } from '../components/charts';
 import { ConfirmModal, InputSheet, OptionSheet } from '../components';
 import AlertsModal from '../components/Alerts/AlertsModal';
 import { marketData } from '../services/marketData';
-import { ACCOUNT_ORDER, ASSET_TYPES, parseAssetId } from '../core/assets';
+import { ASSET_TYPES, parseAssetId, sortAccounts } from '../core/assets';
 import AssetLogo from '../components/AssetLogo';
 import AccountInstitution from '../components/Portfolio/AccountInstitution';
 import ChangeBadge from '../components/ChangeBadge';
@@ -39,6 +39,7 @@ import { historicalReturns } from '../core/assetReturns';
 import { sincePurchase } from '../core/performance';
 import { COUNTRIES, INDEX_HISTORY, INDEX_KEYS, SECTORS } from '../constants/exposureData';
 import { normalizeNumber } from '../utils/parseNumber';
+import { useAccounts } from '../hooks/useAccounts';
 
 const DAY = 24 * 60 * 60 * 1000;
 const PERIODS = [
@@ -54,6 +55,7 @@ const LONG_HISTORY_DAYS = 5000;
 const AssetDetailScreen = ({ route, navigation }) => {
   const theme = useTheme();
   const { t, locale, formatAmount, formatPrice, formatMoney, formatQty } = useSettings();
+  const { label: accountLabel } = useAccounts();
   const {
     getAsset,
     positions,
@@ -78,9 +80,10 @@ const AssetDetailScreen = ({ route, navigation }) => {
   const color = theme.colors.primary;
 
   const assetPositions = useMemo(
-    () => positions
-      .filter((p) => p.assetId === assetId)
-      .sort((a, b) => ACCOUNT_ORDER.indexOf(a.account) - ACCOUNT_ORDER.indexOf(b.account)),
+    () => {
+      const mine = positions.filter((p) => p.assetId === assetId);
+      return sortAccounts(mine.map((p) => p.account)).map((acc) => mine.find((p) => p.account === acc));
+    },
     [positions, assetId],
   );
   const transactions = getTransactionsFor(assetId);
@@ -490,7 +493,7 @@ const AssetDetailScreen = ({ route, navigation }) => {
           >
             <View style={styles.cardTitleRow}>
               <View style={styles.accountTitle}>
-                <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t(`accounts.${p.account}`)}</Text>
+                <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{accountLabel(p.account)}</Text>
                 <AccountInstitution account={p.account} />
               </View>
               {!p.isHeld && <Text style={[styles.closed, { color: theme.colors.textTertiary }]}>{t('portfolio.closed')}</Text>}
@@ -686,7 +689,7 @@ const AssetDetailScreen = ({ route, navigation }) => {
                     {!isDiv ? ` · ${formatQty(op.quantity, assetType)}` : ''}
                   </Text>
                   <Text style={[styles.opSub, { color: theme.colors.textTertiary }]}>
-                    {formatDate(op.date, { locale })} · {t(`accounts.short.${op.account}`)}
+                    {formatDate(op.date, { locale })} · {accountLabel(op.account, { short: true })}
                     {!isDiv && op.unitPrice ? ` · ${formatPrice(op.unitPrice, op.currency)}` : ''}
                   </Text>
                 </View>
