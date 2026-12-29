@@ -12,6 +12,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme/theme';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
+import Details from '../components/Details';
 import { ResultModal } from '../components';
 import SegmentedControl from '../components/SegmentedControl';
 import { computeCryptoTax, computeCtoTax, taxYears, CRYPTO_EXEMPTION_THRESHOLD } from '../core/tax';
@@ -155,7 +156,7 @@ const TaxScreen = ({ navigation }) => {
                   ))}
                 </View>
               )}
-              <Text style={[styles.note, { color: theme.colors.textTertiary }]}>{t('tax.cto.note')}</Text>
+              <Details texts={[t('tax.cto.note')]} />
             </>
           )}
         </View>
@@ -174,7 +175,7 @@ const TaxScreen = ({ navigation }) => {
                     ? t('tax.option.chooseScale', { amount: formatAmount(option.saving, { decimals: 0 }) })
                     : t('tax.option.choosePfu')}
                 </Text>
-                <Text style={[styles.note, { color: theme.colors.textTertiary }]}>{t('tax.option.note')}</Text>
+                <Details texts={[t('tax.option.note')]} />
               </>
             ) : (
               <>
@@ -211,8 +212,8 @@ const TaxScreen = ({ navigation }) => {
                   `${formatDate(s.date, { locale })} · ${formatAmount(s.proceeds)} · ${t('tax.crypto.portfolioShort', { amount: formatAmount(s.portfolioValue, { decimals: 0 }) })}`,
                 ))}
               </View>
-              <Text style={[styles.note, { color: theme.colors.textTertiary }]}>{t('tax.crypto.formula')}</Text>
               <Text style={[styles.note, { color: theme.colors.textTertiary }]}>{t('tax.crypto.note')}</Text>
+              <Details texts={[t('tax.crypto.formula')]} />
             </>
           )}
         </View>

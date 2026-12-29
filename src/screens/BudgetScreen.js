@@ -19,6 +19,7 @@ import { usePortfolio } from '../context/PortfolioContext';
 import { SankeyChart } from '../components/charts';
 import { shareSankeyImage } from '../components/charts/sankeyImage';
 import SegmentedControl from '../components/SegmentedControl';
+import Details from '../components/Details';
 import { budgetTotals, defaultBudget, groupTotal, newBudgetId, realInvesting } from '../core/budget';
 import { formatPercent } from '../utils/formatters';
 import { ConfirmModal } from '../components';
@@ -389,7 +390,7 @@ const BudgetScreen = ({ navigation }) => {
           </Animated.View>
         )}
 
-        <Text style={[styles.note, { color: theme.colors.textTertiary }]}>{t('budget.note')}</Text>
+        <Details texts={[t('budget.note')]} style={styles.details} />
       </ScrollView>
       <ConfirmModal
         visible={!!confirmGroup}
@@ -458,7 +459,7 @@ const styles = StyleSheet.create({
   groupLabel: { flex: 1, fontSize: 16, fontWeight: '700', paddingVertical: 4 },
   groupTotal: { fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
   addGroup: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderWidth: 1, borderStyle: 'dashed', borderRadius: 14, paddingVertical: 14, marginBottom: 12 },
-  note: { fontSize: 11, lineHeight: 16, paddingHorizontal: 4 },
+  details: { paddingHorizontal: 4 },
 });
 
 export default BudgetScreen;

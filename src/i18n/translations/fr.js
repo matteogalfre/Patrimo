@@ -22,6 +22,8 @@ export default {
     enabled: 'Activé',
     disabled: 'Désactivé',
     clear: 'Effacer',
+    howCalculated: 'Comment c\'est calculé',
+    modify: 'Modifier',
   },
 
   nav: {
@@ -413,7 +415,8 @@ export default {
       missed: 'Manque à gagner si ces {{amount}} restent sur tes comptes {{count}} ans :',
       zero: 'Déplace le curseur pour voir ce que rapporterait une partie de tes liquidités.',
     },
-    note: 'Part de ton patrimoine actuel ({{start}}). En euros d\'aujourd\'hui : rendements après inflation (les livrets la suivent à peu près), avant impôts. Mêmes hypothèses que l\'écran Indépendance. Une projection, pas une prévision.',
+    note: 'Part de ton patrimoine actuel ({{start}}). En euros d\'aujourd\'hui : rendements après inflation (les livrets la suivent à peu près), avant impôts. Mêmes hypothèses que l\'écran Indépendance.',
+    disclaimer: 'Une projection, pas une prévision.',
     investedMonthly: 'Investi chaque mois',
     kept: 'Mis de côté sur tes comptes',
     hintBudget: 'D\'après ton budget : {{invest}} investis au rendement choisi, et {{kept}} qui restent sur tes comptes au taux de tes livrets.',
@@ -708,6 +711,7 @@ export default {
     nextBest: 'Ton courtier est déjà le moins cher pour ces achats.',
     nextCheapest: 'Le moins cher pour ces achats : {{broker}}, {{amount}} par an.',
     nextNote: 'Coût sur un an avec les grilles actuelles. « Plan auto » : le plan d\'investissement automatique du courtier, souvent gratuit, mais à dates fixes et sur une liste de titres.',
+    tabs: { etf: 'ETF', brokerage: 'Courtage', brokers: 'Autres courtiers' },
   },
 
   goals: {
@@ -1094,10 +1098,12 @@ export default {
       one: 'Avec {{amount}} de plus par mois, tu y serais environ {{count}} an plus tôt.',
       other: 'Avec {{amount}} de plus par mois, tu y serais environ {{count}} ans plus tôt.',
     },
-    assumptions: 'En euros d\'aujourd\'hui : {{mu}} de rendement moyen par an et {{sigma}} de volatilité (l\'ampleur des hauts et des bas d\'une année), d\'après ta répartition. Des probabilités, pas des promesses.',
+    assumptions: 'En euros d\'aujourd\'hui : {{mu}} de rendement moyen par an et {{sigma}} de volatilité (l\'ampleur des hauts et des bas d\'une année), d\'après ta répartition.',
+    disclaimer: 'Des probabilités, pas des promesses.',
     chartHint: 'Ligne verte : le capital visé. Là où ta trajectoire la croise, tes placements pourraient payer ton train de vie. Lignes pâles : une chance sur dix de faire mieux, ou moins bien.',
     atAge: 'à {{age}} ans',
     likelyAge: '(à {{age}} ans)',
+    oddsTitle: 'Chances d\'avoir atteint l\'objectif',
   },
 
   profile: {
@@ -1713,7 +1719,9 @@ export default {
     createGoal: 'Créer l\'objectif d\'apport ({{amount}})',
     openGoal: 'Voir mon objectif d’apport',
     fromGoal: 'Simuler l’achat pour fixer le montant',
-    note: 'Repères : frais de notaire d\'environ 7,5 % dans l\'ancien et 2,5 % dans le neuf ; règle du HCSF, 35 % d\'endettement au plus, assurance comprise, sur 25 ans au plus. Une simulation, pas une offre de prêt.',
+    note: 'Repères : frais de notaire d\'environ 7,5 % dans l\'ancien et 2,5 % dans le neuf ; règle du HCSF, 35 % d\'endettement au plus, assurance comprise, sur 25 ans au plus.',
+    disclaimer: 'Une simulation, pas une offre de prêt.',
+    ratioShort: 'Endettement',
   },
 
   markets: {
@@ -1807,6 +1815,7 @@ export default {
     alertLine: '{{market}} : {{day}} sur la dernière séance, {{high}} sous son plus haut',
     alertLineYear: '{{market}} : {{day}} sur la dernière séance, {{high}} sous son plus haut de l\'année',
     alertSub: 'Ce que dit l\'histoire, et ce que ça représente pour toi',
+    tabs: { now: 'Aujourd\'hui', history: 'Historique', plan: 'Mon plan' },
   },
 
   broker: {

@@ -1,0 +1,6 @@
+Simpler tool screens.
+- Home purchase, Independence, Future wealth: the result stays visible while you adjust the settings.
+- Explanations are tucked behind "How it's calculated".
+- Rebalancing: your next deposit comes first.
+- Goals: the form opens with a button.
+- Fees and Markets: tabs.

@@ -24,6 +24,7 @@ import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
 import { usePlanning } from '../context/PlanningContext';
 import { useMyNumbers } from '../hooks/useMyNumbers';
+import Details from '../components/Details';
 import Slider from '../components/Slider';
 import {
   allocationPct,
@@ -79,6 +80,9 @@ const RebalanceScreen = ({ navigation }) => {
   const current = allocationPct(values);
 
   const [targets, setLocal] = useState(() => (targetsValid(saved) ? saved : initialTargets(current)));
+  // Décidé à l'ouverture : la carte ne doit pas bouger pendant qu'on règle la cible.
+  const [startsWithTarget] = useState(() => !targetsValid(saved));
+  const [showTarget, setShowTarget] = useState(startsWithTarget);
   const [amountInput, setAmountInput] = useState(String(Math.round(monthly)));
   // Tes chiffres arrivent parfois après l'ouverture : tant que tu n'as rien tapé, le montant suit.
   const amountTouched = useRef(false);
@@ -108,6 +112,136 @@ const RebalanceScreen = ({ navigation }) => {
     ...(fund ? [{ key: 'fund', value: fund }] : []),
   ];
 
+  const targetCard = (
+    <View style={cardStyle}>
+      <TouchableOpacity
+        style={styles.targetHead}
+        onPress={() => setShowTarget((v) => !v)}
+        accessibilityRole="button"
+        accessibilityState={{ expanded: showTarget }}
+      >
+        <Text style={[styles.cardTitle, styles.flex, { color: theme.colors.text }]}>{t('rebalance.targetTitle')}</Text>
+        {!showTarget && <Text style={[styles.edit, { color: theme.colors.primary }]}>{t('common.modify')}</Text>}
+        <Ionicons name={showTarget ? 'chevron-up' : 'chevron-down'} size={18} color={theme.colors.textTertiary} />
+      </TouchableOpacity>
+
+      {showTarget ? (
+        <>
+          <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('rebalance.presetsTitle')}</Text>
+          <View style={styles.chips}>
+            {presets.map((p) => {
+              const on = same(p.value, targets);
+              return (
+                <TouchableOpacity
+                  key={p.key}
+                  onPress={() => apply(p.value)}
+                  style={[styles.chip, { borderColor: on ? theme.colors.primary : theme.colors.border, backgroundColor: on ? theme.colors.primaryMuted : 'transparent' }]}
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: on }}
+                >
+                  <Text style={[styles.chipLabel, { color: on ? theme.colors.primary : theme.colors.text }]}>{t(`rebalance.presets.${p.key}`)}</Text>
+                  <Text style={[styles.chipValue, { color: theme.colors.textTertiary }]}>{BUCKETS.map((k) => p.value[k]).join(' / ')}</Text>
+                </TouchableOpacity>
+              );
+            })}
+          </View>
+          {!fund && (
+            <TouchableOpacity onPress={() => navigation.navigate('Goals', undefined, BACK_IF_OPEN)} accessibilityRole="button">
+              <Text style={[styles.small, { color: theme.colors.primary }]}>{t('rebalance.fundMissing')}</Text>
+            </TouchableOpacity>
+          )}
+          <Text style={[styles.small, { color: theme.colors.textTertiary }]}>{t('rebalance.presetsNote')}</Text>
+
+          {BUCKETS.map((b) => (
+            <View key={b} style={styles.bucket}>
+              <View style={styles.bucketHead}>
+                <View style={[styles.dot, { backgroundColor: CLASS_COLORS[b] }]} />
+                <Text style={[styles.bucketName, { color: theme.colors.text }]}>{label(b)}</Text>
+                <Text style={[styles.target, { color: theme.colors.text }]}>{pct(targets[b])}</Text>
+              </View>
+              {b === 'cash' ? (
+                <View style={[styles.restTrack, { backgroundColor: theme.colors.backgroundSecondary }]}>
+                  <View style={[styles.restFill, { width: `${targets.cash}%`, backgroundColor: CLASS_COLORS.cash }]} />
+                </View>
+              ) : (
+                <Slider
+                  value={targets[b]}
+                  min={0}
+                  max={100}
+                  limit={100 - targets[b === 'stock' ? 'crypto' : 'stock']}
+                  step={5}
+                  color={CLASS_COLORS[b]}
+                  onChange={(v) => apply(setInvestedShare(targets, b, v))}
+                  accessibilityLabel={label(b)}
+                  formatValue={pct}
+                />
+              )}
+              <Text style={[styles.small, { color: theme.colors.textTertiary }]}>
+                {b === 'cash' ? `${t('rebalance.rest')} · ` : ''}
+                {t('rebalance.currentLine', { pct: pct(current[b]), amount: formatAmount(values[b], { decimals: 0 }) })}
+              </Text>
+            </View>
+          ))}
+          <Details texts={[t('rebalance.intro')]} />
+        </>
+      ) : (
+        BUCKETS.map((b) => (
+          <View
+            key={b}
+            style={styles.line}
+            accessible
+            accessibilityLabel={`${label(b)}. ${t('rebalance.currentLine', { pct: pct(current[b]), amount: formatAmount(values[b], { decimals: 0 }) })}. ${t('rebalance.targetTitle')} : ${pct(targets[b])}`}
+          >
+            <View style={[styles.dot, { backgroundColor: CLASS_COLORS[b] }]} />
+            <Text style={[styles.lineLabel, { color: theme.colors.textSecondary }]}>{label(b)}</Text>
+            <Text style={[styles.lineNow, { color: theme.colors.textTertiary }]}>{pct(current[b])} →</Text>
+            <Text style={[styles.lineValue, { color: theme.colors.text }]}>{pct(targets[b])}</Text>
+          </View>
+        ))
+      )}
+
+      {insights.map((it) => (
+        <View key={it.key} style={styles.insight}>
+          <Ionicons name={INSIGHT_ICONS[it.level]} size={18} color={levelColor[it.level]} />
+          <Text style={[styles.insightText, { color: theme.colors.text }]}>
+            {t(`rebalance.insights.${it.key}`, {
+              months: it.months != null ? Math.round(it.months) : '',
+              amount: it.surplus != null ? formatAmount(it.surplus, { decimals: 0 }) : '',
+              pct: it.pct != null ? pct(it.pct) : '',
+            })}
+          </Text>
+        </View>
+      ))}
+    </View>
+  );
+
+  const nextCard = (
+    <View style={cardStyle}>
+      <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('rebalance.nextTitle')}</Text>
+      <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
+        <TextInput
+          value={amountInput}
+          onChangeText={(v) => {
+            amountTouched.current = true;
+            setAmountInput(v);
+          }}
+          keyboardType="decimal-pad"
+          style={[styles.input, { color: theme.colors.text }]}
+          accessibilityLabel={t('rebalance.nextTitle')}
+        />
+        <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{currencySymbol}</Text>
+      </View>
+      {BUCKETS.map((b) => (
+        <View key={b} style={styles.line}>
+          <View style={[styles.dot, { backgroundColor: CLASS_COLORS[b] }]} />
+          <Text style={[styles.lineLabel, { color: theme.colors.textSecondary }]}>{label(b)}</Text>
+          <Text style={[styles.lineValue, { color: theme.colors.text }]}>{formatAmount(split[b], { decimals: 0, reveal: true })}</Text>
+        </View>
+      ))}
+      <Details texts={[t('rebalance.nextNote')]} />
+    </View>
+  );
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]} edges={['top']}>
       <KeyboardAvoidingView style={styles.container} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -119,104 +253,9 @@ const RebalanceScreen = ({ navigation }) => {
         </View>
 
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View style={cardStyle}>
-            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('rebalance.targetTitle')}</Text>
-            <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>{t('rebalance.intro')}</Text>
-
-            <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('rebalance.presetsTitle')}</Text>
-            <View style={styles.chips}>
-              {presets.map((p) => {
-                const on = same(p.value, targets);
-                return (
-                  <TouchableOpacity
-                    key={p.key}
-                    onPress={() => apply(p.value)}
-                    style={[styles.chip, { borderColor: on ? theme.colors.primary : theme.colors.border, backgroundColor: on ? theme.colors.primaryMuted : 'transparent' }]}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: on }}
-                  >
-                    <Text style={[styles.chipLabel, { color: on ? theme.colors.primary : theme.colors.text }]}>{t(`rebalance.presets.${p.key}`)}</Text>
-                    <Text style={[styles.chipValue, { color: theme.colors.textTertiary }]}>{BUCKETS.map((k) => p.value[k]).join(' / ')}</Text>
-                  </TouchableOpacity>
-                );
-              })}
-            </View>
-            {!fund && (
-              <TouchableOpacity onPress={() => navigation.navigate('Goals', undefined, BACK_IF_OPEN)} accessibilityRole="button">
-                <Text style={[styles.small, { color: theme.colors.primary }]}>{t('rebalance.fundMissing')}</Text>
-              </TouchableOpacity>
-            )}
-            <Text style={[styles.small, { color: theme.colors.textTertiary }]}>{t('rebalance.presetsNote')}</Text>
-
-            {BUCKETS.map((b) => (
-              <View key={b} style={styles.bucket}>
-                <View style={styles.bucketHead}>
-                  <View style={[styles.dot, { backgroundColor: CLASS_COLORS[b] }]} />
-                  <Text style={[styles.bucketName, { color: theme.colors.text }]}>{label(b)}</Text>
-                  <Text style={[styles.target, { color: theme.colors.text }]}>{pct(targets[b])}</Text>
-                </View>
-                {b === 'cash' ? (
-                  <View style={[styles.restTrack, { backgroundColor: theme.colors.backgroundSecondary }]}>
-                    <View style={[styles.restFill, { width: `${targets.cash}%`, backgroundColor: CLASS_COLORS.cash }]} />
-                  </View>
-                ) : (
-                  <Slider
-                    value={targets[b]}
-                    min={0}
-                    max={100}
-                    limit={100 - targets[b === 'stock' ? 'crypto' : 'stock']}
-                    step={5}
-                    color={CLASS_COLORS[b]}
-                    onChange={(v) => apply(setInvestedShare(targets, b, v))}
-                    accessibilityLabel={label(b)}
-                    formatValue={pct}
-                  />
-                )}
-                <Text style={[styles.small, { color: theme.colors.textTertiary }]}>
-                  {b === 'cash' ? `${t('rebalance.rest')} · ` : ''}
-                  {t('rebalance.currentLine', { pct: pct(current[b]), amount: formatAmount(values[b], { decimals: 0 }) })}
-                </Text>
-              </View>
-            ))}
-
-            {insights.map((it) => (
-              <View key={it.key} style={styles.insight}>
-                <Ionicons name={INSIGHT_ICONS[it.level]} size={18} color={levelColor[it.level]} />
-                <Text style={[styles.insightText, { color: theme.colors.text }]}>
-                  {t(`rebalance.insights.${it.key}`, {
-                    months: it.months != null ? Math.round(it.months) : '',
-                    amount: it.surplus != null ? formatAmount(it.surplus, { decimals: 0 }) : '',
-                    pct: it.pct != null ? pct(it.pct) : '',
-                  })}
-                </Text>
-              </View>
-            ))}
-          </View>
-
-          <View style={cardStyle}>
-            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('rebalance.nextTitle')}</Text>
-            <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
-              <TextInput
-                value={amountInput}
-                onChangeText={(v) => {
-                  amountTouched.current = true;
-                  setAmountInput(v);
-                }}
-                keyboardType="decimal-pad"
-                style={[styles.input, { color: theme.colors.text }]}
-                accessibilityLabel={t('rebalance.nextTitle')}
-              />
-              <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{currencySymbol}</Text>
-            </View>
-            {BUCKETS.map((b) => (
-              <View key={b} style={styles.line}>
-                <View style={[styles.dot, { backgroundColor: CLASS_COLORS[b] }]} />
-                <Text style={[styles.lineLabel, { color: theme.colors.textSecondary }]}>{label(b)}</Text>
-                <Text style={[styles.lineValue, { color: theme.colors.text }]}>{formatAmount(split[b], { decimals: 0, reveal: true })}</Text>
-              </View>
-            ))}
-            <Text style={[styles.small, { color: theme.colors.textTertiary }]}>{t('rebalance.nextNote')}</Text>
-          </View>
+          {/* Une fois la cible réglée, le versement passe devant. */}
+          {startsWithTarget ? targetCard : nextCard}
+          {startsWithTarget ? nextCard : targetCard}
 
           <View style={cardStyle}>
             <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('rebalance.fullTitle')}</Text>
@@ -252,7 +291,9 @@ const styles = StyleSheet.create({
   content: { padding: 16, paddingBottom: 40 },
   card: { borderRadius: 16, borderWidth: 1, padding: 16, marginBottom: 12 },
   cardTitle: { fontSize: 16, fontWeight: '700' },
-  sub: { fontSize: 13, lineHeight: 18, marginTop: 6, marginBottom: 4 },
+  flex: { flex: 1 },
+  targetHead: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 32 },
+  edit: { fontSize: 14, fontWeight: '600' },
   bucket: { marginTop: 16 },
   bucketHead: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   dot: { width: 10, height: 10, borderRadius: 5 },
@@ -273,6 +314,7 @@ const styles = StyleSheet.create({
   suffix: { fontSize: 14, fontWeight: '600' },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 7 },
   lineLabel: { flex: 1, fontSize: 14 },
+  lineNow: { fontSize: 14, fontVariant: ['tabular-nums'] },
   lineValue: { fontSize: 14, fontWeight: '600', fontVariant: ['tabular-nums'] },
 });
 

@@ -13,6 +13,7 @@ import * as Haptics from 'expo-haptics';
 import { useTheme } from '../theme/theme';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
+import Details from '../components/Details';
 import { LineChartSkia } from '../components/charts';
 import { AccountFilter } from '../components/Portfolio';
 import { marketData } from '../services/marketData';
@@ -213,19 +214,17 @@ const BenchmarkScreen = ({ navigation }) => {
               {line(bench.name, shadowColor, result.shadow.value, result.shadow.xirr)}
               {line(t('benchmark.invested'), theme.colors.textTertiary, result.contributed, null, true)}
             </View>
-            {result.received > 0 && (
-              <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>
-                {t('benchmark.dividendsNote', { amount: formatAmount(result.received, { decimals: 0 }) })}
-              </Text>
-            )}
-            <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>
-              {bench.symbol ? t('benchmark.method', { name: bench.name, symbol: bench.symbol }) : t('benchmark.methodLivret')}
-            </Text>
             {result.dates.length > 0 && (
               <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>
                 {t('benchmark.since', { date: result.dates[0].toLocaleDateString(locale, { month: 'long', year: 'numeric' }) })}
               </Text>
             )}
+            <Details
+              texts={[
+                result.received > 0 && t('benchmark.dividendsNote', { amount: formatAmount(result.received, { decimals: 0 }) }),
+                bench.symbol ? t('benchmark.method', { name: bench.name, symbol: bench.symbol }) : t('benchmark.methodLivret'),
+              ]}
+            />
           </View>
         )}
       </ScrollView>

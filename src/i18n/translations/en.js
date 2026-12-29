@@ -22,6 +22,8 @@ export default {
     enabled: 'On',
     disabled: 'Off',
     clear: 'Clear',
+    howCalculated: 'How it\'s calculated',
+    modify: 'Edit',
   },
 
   nav: {
@@ -413,7 +415,8 @@ export default {
       missed: 'Gains missed if this {{amount}} stays in your accounts for {{count}} years:',
       zero: 'Move the slider to see what part of your cash could earn.',
     },
-    note: 'Starts from your current wealth ({{start}}). In today\'s euros: returns after inflation (savings accounts roughly track it), before tax. Same assumptions as the Independence screen. A projection, not a forecast.',
+    note: 'Starts from your current wealth ({{start}}). In today\'s euros: returns after inflation (savings accounts roughly track it), before tax. Same assumptions as the Independence screen.',
+    disclaimer: 'A projection, not a forecast.',
     investedMonthly: 'Invested each month',
     kept: 'Set aside on your accounts',
     hintBudget: 'From your budget: {{invest}} invested at the chosen return, and {{kept}} left on your accounts at your savings rate.',
@@ -708,6 +711,7 @@ export default {
     nextBest: 'Your broker is already the cheapest for these purchases.',
     nextCheapest: 'Cheapest for these purchases: {{broker}}, {{amount}} a year.',
     nextNote: 'One-year cost with current price lists. "Auto plan": the broker\'s automatic savings plan, often free, but on fixed dates and a list of securities.',
+    tabs: { etf: 'ETFs', brokerage: 'Brokerage', brokers: 'Other brokers' },
   },
 
   goals: {
@@ -1094,10 +1098,12 @@ export default {
       one: 'With {{amount}} more a month, you would get there about {{count}} year sooner.',
       other: 'With {{amount}} more a month, you would get there about {{count}} years sooner.',
     },
-    assumptions: 'In today\'s euros: {{mu}} average return a year and {{sigma}} volatility (how much a year can swing up or down), based on your allocation. Probabilities, not promises.',
+    assumptions: 'In today\'s euros: {{mu}} average return a year and {{sigma}} volatility (how much a year can swing up or down), based on your allocation.',
+    disclaimer: 'Probabilities, not promises.',
     chartHint: 'Green line: the target capital. Where your path crosses it, your investments could pay for your lifestyle. Pale lines: a one-in-ten chance of doing better, or worse.',
     atAge: 'at {{age}}',
     likelyAge: '(at {{age}})',
+    oddsTitle: 'Chances of having reached the target',
   },
 
   profile: {
@@ -1713,7 +1719,9 @@ export default {
     createGoal: 'Create the deposit goal ({{amount}})',
     openGoal: 'See my deposit goal',
     fromGoal: 'Simulate the purchase to set the amount',
-    note: 'Benchmarks (France): notary fees of about 7.5% for existing homes and 2.5% for new builds; HCSF rule, at most 35% debt ratio including insurance, over 25 years at most. A simulation, not a loan offer.',
+    note: 'Benchmarks (France): notary fees of about 7.5% for existing homes and 2.5% for new builds; HCSF rule, at most 35% debt ratio including insurance, over 25 years at most.',
+    disclaimer: 'A simulation, not a loan offer.',
+    ratioShort: 'Debt ratio',
   },
 
   markets: {
@@ -1807,6 +1815,7 @@ export default {
     alertLine: '{{market}}: {{day}} on the last session, {{high}} below its high',
     alertLineYear: '{{market}}: {{day}} on the last session, {{high}} below its 1-year high',
     alertSub: 'What history says, and what it means for you',
+    tabs: { now: 'Today', history: 'History', plan: 'My plan' },
   },
 
   broker: {

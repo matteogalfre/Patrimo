@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useTheme } from '../theme/theme';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
+import Details from '../components/Details';
 import { BarChart } from '../components/charts';
 import AssetLogo from '../components/AssetLogo';
 import SegmentedControl from '../components/SegmentedControl';
@@ -119,7 +120,7 @@ const PassiveIncomeScreen = ({ navigation }) => {
                   </View>
                 </View>
               )}
-              <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>{t('income.projectionNote')}</Text>
+              <Details texts={[t('income.projectionNote')]} />
             </View>
 
             {upcoming?.items.length > 0 && (
@@ -163,7 +164,7 @@ const PassiveIncomeScreen = ({ navigation }) => {
                     <Text style={[styles.moreText, { color: theme.colors.primary }]}>{t('common.showMore', { count: hiddenUpcoming })}</Text>
                   </TouchableOpacity>
                 )}
-                <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>{t('income.upcomingNote')}</Text>
+                <Details texts={[t('income.upcomingNote')]} />
               </View>
             )}
 

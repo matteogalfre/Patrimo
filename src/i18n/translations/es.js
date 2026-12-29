@@ -22,6 +22,8 @@ export default {
     enabled: 'Activado',
     disabled: 'Desactivado',
     clear: 'Borrar',
+    howCalculated: 'Cómo se calcula',
+    modify: 'Modificar',
   },
 
   nav: {
@@ -413,7 +415,8 @@ export default {
       missed: 'Ganancia perdida si estos {{amount}} se quedan en tus cuentas {{count}} años:',
       zero: 'Mueve el control para ver lo que rendiría una parte de tu liquidez.',
     },
-    note: 'Parte de tu patrimonio actual ({{start}}). En euros de hoy: rentabilidades tras la inflación (las cuentas de ahorro la siguen más o menos), antes de impuestos. Mismas hipótesis que la pantalla Independencia. Una proyección, no una previsión.',
+    note: 'Parte de tu patrimonio actual ({{start}}). En euros de hoy: rentabilidades tras la inflación (las cuentas de ahorro la siguen más o menos), antes de impuestos. Mismas hipótesis que la pantalla Independencia.',
+    disclaimer: 'Una proyección, no una previsión.',
     investedMonthly: 'Invertido cada mes',
     kept: 'Ahorrado en tus cuentas',
     hintBudget: 'Según tu presupuesto: {{invest}} invertidos al rendimiento elegido y {{kept}} que quedan en tus cuentas al tipo de tus cuentas de ahorro.',
@@ -708,6 +711,7 @@ export default {
     nextBest: 'Tu bróker ya es el más barato para estas compras.',
     nextCheapest: 'El más barato para estas compras: {{broker}}, {{amount}} al año.',
     nextNote: 'Coste en un año con las tarifas actuales. «Plan auto»: el plan de inversión automático del bróker, a menudo gratuito, pero en fechas fijas y con una lista de valores.',
+    tabs: { etf: 'ETF', brokerage: 'Corretaje', brokers: 'Otros brókeres' },
   },
 
   goals: {
@@ -1094,10 +1098,12 @@ export default {
       one: 'Con {{amount}} más al mes, llegarías unos {{count}} año antes.',
       other: 'Con {{amount}} más al mes, llegarías unos {{count}} años antes.',
     },
-    assumptions: 'En euros de hoy: {{mu}} de rentabilidad media al año y {{sigma}} de volatilidad (cuánto puede subir o bajar un año), según tu reparto. Probabilidades, no promesas.',
+    assumptions: 'En euros de hoy: {{mu}} de rentabilidad media al año y {{sigma}} de volatilidad (cuánto puede subir o bajar un año), según tu reparto.',
+    disclaimer: 'Probabilidades, no promesas.',
     chartHint: 'Línea verde: el capital objetivo. Donde tu trayectoria la cruza, tus inversiones podrían pagar tu nivel de vida. Líneas pálidas: una posibilidad entre diez de ir mejor, o peor.',
     atAge: 'a los {{age}} años',
     likelyAge: '(a los {{age}} años)',
+    oddsTitle: 'Probabilidad de haber alcanzado el objetivo',
   },
 
   profile: {
@@ -1713,7 +1719,9 @@ export default {
     createGoal: 'Crear el objetivo de entrada ({{amount}})',
     openGoal: 'Ver mi objetivo de entrada',
     fromGoal: 'Simular la compra para fijar el importe',
-    note: 'Referencias (Francia): gastos de notaría de un 7,5 % en vivienda usada y un 2,5 % en obra nueva; regla del HCSF, como mucho un 35 % de endeudamiento con seguro, a 25 años como mucho. Una simulación, no una oferta de préstamo.',
+    note: 'Referencias (Francia): gastos de notaría de un 7,5 % en vivienda usada y un 2,5 % en obra nueva; regla del HCSF, como mucho un 35 % de endeudamiento con seguro, a 25 años como mucho.',
+    disclaimer: 'Una simulación, no una oferta de préstamo.',
+    ratioShort: 'Endeudamiento',
   },
 
   markets: {
@@ -1807,6 +1815,7 @@ export default {
     alertLine: '{{market}}: {{day}} en la última sesión, {{high}} por debajo de su máximo',
     alertLineYear: '{{market}}: {{day}} en la última sesión, {{high}} por debajo de su máximo del año',
     alertSub: 'Lo que dice la historia, y lo que significa para ti',
+    tabs: { now: 'Hoy', history: 'Historial', plan: 'Mi plan' },
   },
 
   broker: {

@@ -22,6 +22,8 @@ export default {
     enabled: 'Ativado',
     disabled: 'Desativado',
     clear: 'Apagar',
+    howCalculated: 'Como é calculado',
+    modify: 'Alterar',
   },
 
   nav: {
@@ -413,7 +415,8 @@ export default {
       missed: 'Ganho perdido se estes {{amount}} ficarem nas tuas contas {{count}} anos:',
       zero: 'Desliza o cursor para ver o que renderia uma parte da tua liquidez.',
     },
-    note: 'Parte do teu património atual ({{start}}). Em euros de hoje: rendimentos depois da inflação (as contas poupança acompanham-na mais ou menos), antes de impostos. Mesmas hipóteses do ecrã Independência. Uma projeção, não uma previsão.',
+    note: 'Parte do teu património atual ({{start}}). Em euros de hoje: rendimentos depois da inflação (as contas poupança acompanham-na mais ou menos), antes de impostos. Mesmas hipóteses do ecrã Independência.',
+    disclaimer: 'Uma projeção, não uma previsão.',
     investedMonthly: 'Investido todos os meses',
     kept: 'Posto de lado nas tuas contas',
     hintBudget: 'Segundo o teu orçamento: {{invest}} investidos ao rendimento escolhido e {{kept}} que ficam nas tuas contas à taxa das tuas poupanças.',
@@ -708,6 +711,7 @@ export default {
     nextBest: 'O teu corretor já é o mais barato para estas compras.',
     nextCheapest: 'O mais barato para estas compras: {{broker}}, {{amount}} por ano.',
     nextNote: 'Custo num ano com as tabelas atuais. «Plano auto»: o plano de investimento automático do corretor, muitas vezes gratuito, mas em datas fixas e numa lista de títulos.',
+    tabs: { etf: 'ETF', brokerage: 'Corretagem', brokers: 'Outras corretoras' },
   },
 
   goals: {
@@ -1094,10 +1098,12 @@ export default {
       one: 'Com mais {{amount}} por mês, chegarias cerca de {{count}} ano mais cedo.',
       other: 'Com mais {{amount}} por mês, chegarias cerca de {{count}} anos mais cedo.',
     },
-    assumptions: 'Em euros de hoje: {{mu}} de rendimento médio por ano e {{sigma}} de volatilidade (quanto um ano pode subir ou descer), segundo a tua repartição. Probabilidades, não promessas.',
+    assumptions: 'Em euros de hoje: {{mu}} de rendimento médio por ano e {{sigma}} de volatilidade (quanto um ano pode subir ou descer), segundo a tua repartição.',
+    disclaimer: 'Probabilidades, não promessas.',
     chartHint: 'Linha verde: o capital alvo. Onde a tua trajetória a cruza, os teus investimentos poderiam pagar o teu nível de vida. Linhas pálidas: uma hipótese em dez de correr melhor, ou pior.',
     atAge: 'aos {{age}} anos',
     likelyAge: '(aos {{age}} anos)',
+    oddsTitle: 'Hipóteses de ter atingido o objetivo',
   },
 
   profile: {
@@ -1713,7 +1719,9 @@ export default {
     createGoal: 'Criar o objetivo de entrada ({{amount}})',
     openGoal: 'Ver o meu objetivo de entrada',
     fromGoal: 'Simular a compra para fixar o montante',
-    note: 'Referências (França): custos de notário de cerca de 7,5 % no usado e 2,5 % no novo; regra do HCSF, no máximo 35 % de esforço com seguro, a 25 anos no máximo. Uma simulação, não uma proposta de crédito.',
+    note: 'Referências (França): custos de notário de cerca de 7,5 % no usado e 2,5 % no novo; regra do HCSF, no máximo 35 % de esforço com seguro, a 25 anos no máximo.',
+    disclaimer: 'Uma simulação, não uma proposta de crédito.',
+    ratioShort: 'Esforço',
   },
 
   markets: {
@@ -1807,6 +1815,7 @@ export default {
     alertLine: '{{market}}: {{day}} na última sessão, {{high}} abaixo do máximo',
     alertLineYear: '{{market}}: {{day}} na última sessão, {{high}} abaixo do máximo do ano',
     alertSub: 'O que diz a história, e o que significa para ti',
+    tabs: { now: 'Hoje', history: 'Histórico', plan: 'O meu plano' },
   },
 
   broker: {

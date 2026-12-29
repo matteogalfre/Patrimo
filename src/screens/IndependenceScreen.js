@@ -15,7 +15,10 @@ import { useSettings } from '../context/SettingsContext';
 import { LineChartSkia } from '../components/charts';
 import SegmentedControl from '../components/SegmentedControl';
 import Slider from '../components/Slider';
+import Details from '../components/Details';
+import ResultBar from '../components/ResultBar';
 import { useMyNumbers } from '../hooks/useMyNumbers';
+import { useResultBar } from '../hooks/useResultBar';
 import { ACCOUNTS } from '../core/assets';
 import { splitCash } from '../core/cash';
 import { portfolioAssumptions, simulateIndependence, targetCapital, WITHDRAWAL_RATES } from '../core/independence';
@@ -34,6 +37,7 @@ const IndependenceScreen = ({ navigation }) => {
   const { overview, totals, cash, realEstate } = usePortfolio();
   // Garder son train de vie : le revenu visé part de tes dépenses, l'épargne de ton budget.
   const numbers = useMyNumbers();
+  const bar = useResultBar();
 
   const suggestedIncome = Math.round((numbers.expenses || 2000) / 100) * 100;
   // Tout ce qui est mis de côté chaque mois construit le capital : l'investi et ce qui reste sur les comptes.
@@ -112,128 +116,144 @@ const IndependenceScreen = ({ navigation }) => {
         <Text style={[styles.title, { color: theme.colors.text }]}>{t('independence.title')}</Text>
       </View>
 
-      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
-        <View style={cardStyle}>
-          <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{t('independence.targetLabel', { income: formatAmount(deferredIncome, { decimals: 0 }) })}</Text>
-          <Text style={[styles.big, { color: theme.colors.text }]}>{formatAmount(target, { decimals: 0 })}</Text>
-          {rent > 0 && (
-            <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
-              {t('independence.rentCovers', { rent: formatAmount(rent, { decimals: 0 }), rest: formatAmount(toCover, { decimals: 0 }) })}
-            </Text>
-          )}
-          <View style={[styles.track, { backgroundColor: theme.colors.backgroundSecondary }]}>
-            <View style={[styles.fill, { width: `${Math.max(progress > 0 ? 2 : 0, progress * 100)}%`, backgroundColor: theme.colors.primary }]} />
-          </View>
-          <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
-            {t('independence.progress', { amount: formatAmount(start, { decimals: 0 }), pct: formatPercent(progress * 100, { showSign: false, decimals: 0 }) })}
-          </Text>
-        </View>
-
-        <View style={cardStyle}>
-          {sim.medianYears === 0 ? (
-            <Text style={[styles.headline, { color: theme.colors.success }]}>{t('independence.reached')}</Text>
-          ) : sim.medianYears != null ? (
-            <>
-              <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{t('independence.medianLabel')}</Text>
-              <Text style={[styles.big, { color: theme.colors.text }]}>
-                {year + sim.medianYears}
-                {numbers.age ? <Text style={[styles.age, { color: theme.colors.textSecondary }]}>{`  ${t('independence.atAge', { age: numbers.age + sim.medianYears })}`}</Text> : null}
-              </Text>
+      <View style={styles.container}>
+        <ScrollView {...bar.scrollProps} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+          <View style={cardStyle}>
+            <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{t('independence.targetLabel', { income: formatAmount(deferredIncome, { decimals: 0 }) })}</Text>
+            <Text style={[styles.big, { color: theme.colors.text }]}>{formatAmount(target, { decimals: 0 })}</Text>
+            {rent > 0 && (
               <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
-                {t('independence.medianSub', { count: sim.medianYears })}
-                {sim.likelyYears != null ? ` ${t('independence.likely', { year: year + sim.likelyYears })}` : ''}
-                {sim.likelyYears != null && numbers.age ? ` ${t('independence.likelyAge', { age: numbers.age + sim.likelyYears })}` : ''}
+                {t('independence.rentCovers', { rent: formatAmount(rent, { decimals: 0 }), rest: formatAmount(toCover, { decimals: 0 }) })}
               </Text>
-            </>
-          ) : (
-            <Text style={[styles.headline, { color: theme.colors.warning }]}>{t('independence.notReached', { count: HORIZON })}</Text>
-          )}
-
-          <View style={styles.chart}>
-            <LineChartSkia
-              data={chart.data}
-              xLabels={chart.labels}
-              width={width - 64}
-              height={190}
-              color={theme.colors.primary}
-              series={[
-                { key: 'high', color: `${theme.colors.primary}55`, width: 1 },
-                { key: 'low', color: `${theme.colors.primary}55`, width: 1 },
-                { key: 'goal', color: theme.colors.success, width: 1.5 },
-              ]}
-              curve="monotoneX"
-              theme={theme}
-              yTickCount={4}
-              showArea={false}
-              formatYLabel={(v) => formatAmount(v, { decimals: 0, compact: true })}
-              markers={chart.markers}
-            />
-          </View>
-          <View style={styles.legend}>
-            <View style={[styles.legendLine, { backgroundColor: theme.colors.primary }]} />
-            <Text style={[styles.legendText, { color: theme.colors.textTertiary }]}>{t('independence.legendMedian')}</Text>
-            <View style={[styles.legendLine, { backgroundColor: `${theme.colors.primary}55` }]} />
-            <Text style={[styles.legendText, { color: theme.colors.textTertiary }]}>{t('independence.legendRange')}</Text>
-            <View style={[styles.legendLine, { backgroundColor: theme.colors.success }]} />
-            <Text style={[styles.legendText, { color: theme.colors.textTertiary }]}>
-              {t('independence.legendGoal')} {formatAmount(target, { decimals: 0, compact: true })}
+            )}
+            <View style={[styles.track, { backgroundColor: theme.colors.backgroundSecondary }]}>
+              <View style={[styles.fill, { width: `${Math.max(progress > 0 ? 2 : 0, progress * 100)}%`, backgroundColor: theme.colors.primary }]} />
+            </View>
+            <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+              {t('independence.progress', { amount: formatAmount(start, { decimals: 0 }), pct: formatPercent(progress * 100, { showSign: false, decimals: 0 }) })}
             </Text>
           </View>
-          <Text style={[styles.footnote, { color: theme.colors.textSecondary }]}>{t('independence.chartHint')}</Text>
 
-          <View style={styles.odds}>
-            {CHECKPOINTS.map((n) => (
-              <View key={n} style={styles.odd}>
-                <Text style={[styles.oddValue, { color: theme.colors.text }]}>{formatPercent(sim.reachedBy[n] * 100, { showSign: false, decimals: 0 })}</Text>
-                <Text style={[styles.oddLabel, { color: theme.colors.textTertiary }]}>{year + n}</Text>
-              </View>
-            ))}
-          </View>
-          <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>{t('independence.oddsNote')}</Text>
-        </View>
+          <View style={cardStyle} {...bar.mark('result')}>
+            <View {...bar.mark('year', { inside: 'result', result: true })}>
+              {sim.medianYears === 0 ? (
+                <Text style={[styles.headline, { color: theme.colors.success }]}>{t('independence.reached')}</Text>
+              ) : sim.medianYears != null ? (
+                <>
+                  <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{t('independence.medianLabel')}</Text>
+                  <Text style={[styles.big, { color: theme.colors.text }]}>
+                    {year + sim.medianYears}
+                    {numbers.age ? <Text style={[styles.age, { color: theme.colors.textSecondary }]}>{`  ${t('independence.atAge', { age: numbers.age + sim.medianYears })}`}</Text> : null}
+                  </Text>
+                  <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+                    {t('independence.medianSub', { count: sim.medianYears })}
+                    {sim.likelyYears != null ? ` ${t('independence.likely', { year: year + sim.likelyYears })}` : ''}
+                    {sim.likelyYears != null && numbers.age ? ` ${t('independence.likelyAge', { age: numbers.age + sim.likelyYears })}` : ''}
+                  </Text>
+                </>
+              ) : (
+                <Text style={[styles.headline, { color: theme.colors.warning }]}>{t('independence.notReached', { count: HORIZON })}</Text>
+              )}
+            </View>
 
-        <View style={cardStyle}>
-          <View style={styles.sliderHead}>
-            <Text style={[styles.sliderLabel, { color: theme.colors.text }]}>{t('independence.income')}</Text>
-            <Text style={[styles.sliderValue, { color: theme.colors.primary }]}>{t('independence.perMonth', { amount: formatAmount(income, { decimals: 0, reveal: true }) })}</Text>
-          </View>
-          <Slider value={income} min={500} max={10000} step={100} onChange={setIncome} accessibilityLabel={t('independence.income')} formatValue={(v) => formatAmount(v, { decimals: 0, reveal: true })} />
-
-          <View style={styles.sliderHead}>
-            <Text style={[styles.sliderLabel, { color: theme.colors.text }]}>{t('independence.savings')}</Text>
-            <Text style={[styles.sliderValue, { color: theme.colors.primary }]}>{t('independence.perMonth', { amount: formatAmount(monthly, { decimals: 0, reveal: true }) })}</Text>
-          </View>
-          <Slider value={monthly} min={0} max={5000} step={50} onChange={setMonthly} accessibilityLabel={t('independence.savings')} formatValue={(v) => formatAmount(v, { decimals: 0, reveal: true })} />
-
-          <Text style={[styles.sliderLabel, { color: theme.colors.text, marginTop: 12 }]}>{t('independence.withdrawal')}</Text>
-          <SegmentedControl
-            options={WITHDRAWAL_RATES.map((r) => ({ key: String(r), label: formatPercent(r, { showSign: false, decimals: r % 1 ? 1 : 0 }) }))}
-            value={String(rate)}
-            onChange={(k) => setRate(Number(k))}
-            variant="inCard"
-            size="sm"
-            fill
-            style={styles.segment}
-          />
-          <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>{t('independence.withdrawalNote')}</Text>
-
-          {gained > 0 && (
-            <View style={[styles.tip, { backgroundColor: theme.colors.primaryMuted }]}>
-              <Ionicons name="bulb-outline" size={16} color={theme.colors.primary} />
-              <Text style={[styles.tipText, { color: theme.colors.text }]}>
-                {t('independence.lever', { amount: formatAmount(100, { decimals: 0 }), count: gained })}
+            <View style={styles.chart}>
+              <LineChartSkia
+                data={chart.data}
+                xLabels={chart.labels}
+                width={width - 64}
+                height={190}
+                color={theme.colors.primary}
+                series={[
+                  { key: 'high', color: `${theme.colors.primary}55`, width: 1 },
+                  { key: 'low', color: `${theme.colors.primary}55`, width: 1 },
+                  { key: 'goal', color: theme.colors.success, width: 1.5 },
+                ]}
+                curve="monotoneX"
+                theme={theme}
+                yTickCount={4}
+                showArea={false}
+                formatYLabel={(v) => formatAmount(v, { decimals: 0, compact: true })}
+                markers={chart.markers}
+              />
+            </View>
+            <View style={styles.legend}>
+              <View style={[styles.legendLine, { backgroundColor: theme.colors.primary }]} />
+              <Text style={[styles.legendText, { color: theme.colors.textTertiary }]}>{t('independence.legendMedian')}</Text>
+              <View style={[styles.legendLine, { backgroundColor: `${theme.colors.primary}55` }]} />
+              <Text style={[styles.legendText, { color: theme.colors.textTertiary }]}>{t('independence.legendRange')}</Text>
+              <View style={[styles.legendLine, { backgroundColor: theme.colors.success }]} />
+              <Text style={[styles.legendText, { color: theme.colors.textTertiary }]}>
+                {t('independence.legendGoal')} {formatAmount(target, { decimals: 0, compact: true })}
               </Text>
             </View>
-          )}
-        </View>
+            <Text style={[styles.oddsTitle, { color: theme.colors.textSecondary }]}>{t('independence.oddsTitle')}</Text>
+            <View style={styles.odds}>
+              {CHECKPOINTS.map((n) => (
+                <View key={n} style={styles.odd}>
+                  <Text style={[styles.oddValue, { color: theme.colors.text }]}>{formatPercent(sim.reachedBy[n] * 100, { showSign: false, decimals: 0 })}</Text>
+                  <Text style={[styles.oddLabel, { color: theme.colors.textTertiary }]}>{year + n}</Text>
+                </View>
+              ))}
+            </View>
+            <Details texts={[t('independence.chartHint'), t('independence.oddsNote')]} />
+          </View>
 
-        <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>
-          {t('independence.assumptions', {
-            mu: formatPercent(assumptions.mu, { showSign: false, decimals: 1 }),
-            sigma: formatPercent(assumptions.sigma, { showSign: false, decimals: 0 }),
-          })}
-        </Text>
-      </ScrollView>
+          <View style={cardStyle}>
+            <View style={styles.sliderHead}>
+              <Text style={[styles.sliderLabel, { color: theme.colors.text }]}>{t('independence.income')}</Text>
+              <Text style={[styles.sliderValue, { color: theme.colors.primary }]}>{t('independence.perMonth', { amount: formatAmount(income, { decimals: 0, reveal: true }) })}</Text>
+            </View>
+            <Slider value={income} min={500} max={10000} step={100} onChange={setIncome} accessibilityLabel={t('independence.income')} formatValue={(v) => formatAmount(v, { decimals: 0, reveal: true })} />
+
+            <View style={styles.sliderHead}>
+              <Text style={[styles.sliderLabel, { color: theme.colors.text }]}>{t('independence.savings')}</Text>
+              <Text style={[styles.sliderValue, { color: theme.colors.primary }]}>{t('independence.perMonth', { amount: formatAmount(monthly, { decimals: 0, reveal: true }) })}</Text>
+            </View>
+            <Slider value={monthly} min={0} max={5000} step={50} onChange={setMonthly} accessibilityLabel={t('independence.savings')} formatValue={(v) => formatAmount(v, { decimals: 0, reveal: true })} />
+
+            <Text style={[styles.sliderLabel, { color: theme.colors.text, marginTop: 12 }]}>{t('independence.withdrawal')}</Text>
+            <SegmentedControl
+              options={WITHDRAWAL_RATES.map((r) => ({ key: String(r), label: formatPercent(r, { showSign: false, decimals: r % 1 ? 1 : 0 }) }))}
+              value={String(rate)}
+              onChange={(k) => setRate(Number(k))}
+              variant="inCard"
+              size="sm"
+              fill
+              style={styles.segment}
+            />
+
+            {gained > 0 && (
+              <View style={[styles.tip, { backgroundColor: theme.colors.primaryMuted }]}>
+                <Ionicons name="bulb-outline" size={16} color={theme.colors.primary} />
+                <Text style={[styles.tipText, { color: theme.colors.text }]}>
+                  {t('independence.lever', { amount: formatAmount(100, { decimals: 0 }), count: gained })}
+                </Text>
+              </View>
+            )}
+          </View>
+
+          <Text style={[styles.footnote, styles.details, { color: theme.colors.textTertiary }]}>{t('independence.disclaimer')}</Text>
+          <Details
+            texts={[
+              t('independence.assumptions', {
+                mu: formatPercent(assumptions.mu, { showSign: false, decimals: 1 }),
+                sigma: formatPercent(assumptions.sigma, { showSign: false, decimals: 0 }),
+              }),
+              t('independence.withdrawalNote'),
+            ]}
+            style={styles.details}
+          />
+        </ScrollView>
+        <ResultBar
+          visible={bar.active === 'year'}
+          label={t('independence.medianLabel')}
+          value={sim.medianYears != null ? String(year + sim.medianYears) : `> ${year + HORIZON}`}
+          color={sim.medianYears != null ? null : theme.colors.warning}
+          sideLabel={t('independence.legendGoal')}
+          sideValue={formatAmount(target, { decimals: 0 })}
+          onPress={bar.showResult}
+        />
+      </View>
     </SafeAreaView>
   );
 };
@@ -256,7 +276,8 @@ const styles = StyleSheet.create({
   legend: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, marginTop: 6 },
   legendLine: { width: 14, height: 3, borderRadius: 2 },
   legendText: { fontSize: 11, marginRight: 8 },
-  odds: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 16 },
+  oddsTitle: { fontSize: 13, fontWeight: '500', marginTop: 16 },
+  odds: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 8 },
   odd: { alignItems: 'center', flex: 1 },
   oddValue: { fontSize: 16, fontWeight: '700', fontVariant: ['tabular-nums'] },
   oddLabel: { fontSize: 11, marginTop: 2 },
@@ -267,6 +288,7 @@ const styles = StyleSheet.create({
   tip: { flexDirection: 'row', gap: 8, alignItems: 'flex-start', borderRadius: 12, padding: 12, marginTop: 14 },
   tipText: { flex: 1, fontSize: 13, lineHeight: 18 },
   footnote: { fontSize: 11, lineHeight: 15, marginTop: 10 },
+  details: { paddingHorizontal: 4 },
 });
 
 export default IndependenceScreen;

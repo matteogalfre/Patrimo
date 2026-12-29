@@ -23,6 +23,7 @@ import { useTheme } from '../theme/theme';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
 import { usePlanning } from '../context/PlanningContext';
+import Details from '../components/Details';
 import DateField from '../components/Transaction/DateField';
 import { ConfirmModal } from '../components';
 import { useMyNumbers } from '../hooks/useMyNumbers';
@@ -69,7 +70,15 @@ const GoalsScreen = ({ navigation }) => {
   const [editingId, setEditingId] = useState(null);
   const [sources, setSources] = useState([]);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  // Le formulaire ne s'ouvre qu'à la demande, puis la page va jusqu'à lui.
+  const [formOpen, setFormOpen] = useState(false);
   const scrollRef = useRef(null);
+  const formY = useRef(null);
+  const scrollToForm = () => scrollRef.current?.scrollTo({ y: Math.max(0, formY.current - 8), animated: true });
+  const openForm = () => {
+    if (formOpen) scrollToForm();
+    else setFormOpen(true);
+  };
 
   // PEE et PERCOL comptent avec les placements, pas avec les liquidités.
   const split = useMemo(() => splitCash(cash.accounts), [cash.accounts]);
@@ -131,6 +140,8 @@ const GoalsScreen = ({ navigation }) => {
     setKind(null);
     setEditingId(null);
     setSources([]);
+    setFormOpen(false);
+    formY.current = null;
   };
 
   const submitGoal = () => {
@@ -147,7 +158,7 @@ const GoalsScreen = ({ navigation }) => {
     resetForm();
   };
 
-  // Toucher un objectif l'ouvre dans le formulaire, en bas de l'écran.
+  // Toucher un objectif l'ouvre dans le formulaire.
   const editGoal = (goal) => {
     Haptics.selectionAsync();
     setEditingId(goal.id);
@@ -157,7 +168,7 @@ const GoalsScreen = ({ navigation }) => {
     setKind(goal.kind || null);
     setSources(goal.sources || []);
     setError(null);
-    setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 50);
+    openForm();
   };
 
   // Comptes qu'un objectif peut compter : les enveloppes détenues, puis chaque compte.
@@ -188,7 +199,7 @@ const GoalsScreen = ({ navigation }) => {
           {/* Épargne de précaution */}
           <View style={cardStyle}>
             <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('goals.fund.title')}</Text>
-            <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>{t('goals.fund.intro')}</Text>
+            {!fund && <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>{t('goals.fund.intro')}</Text>}
             <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.fund.expenses')}</Text>
             {expensesFromBudget ? (
               <TouchableOpacity onPress={() => navigation.navigate('Budget', undefined, BACK_IF_OPEN)} accessibilityRole="button" style={styles.link}>
@@ -251,12 +262,12 @@ const GoalsScreen = ({ navigation }) => {
                   {fund.level === 'ok' && t('goals.fund.ok')}
                   {fund.level === 'high' && t('goals.fund.high', { amount: formatAmount(fund.surplus, { decimals: 0 }), months: fund.high })}
                 </Text>
-                <Text style={[styles.counted, { color: theme.colors.textTertiary }]}>{t('goals.fund.counted')}</Text>
                 {fund.level === 'high' && (
                   <TouchableOpacity onPress={() => navigation.navigate('Projection', undefined, BACK_IF_OPEN)} accessibilityRole="button" style={styles.link}>
                     <Text style={[styles.linkText, { color: theme.colors.primary }]}>{t('goals.fund.simulate')}</Text>
                   </TouchableOpacity>
                 )}
+                <Details texts={[t('goals.fund.intro'), t('goals.fund.counted')]} />
               </>
             )}
           </View>
@@ -299,107 +310,130 @@ const GoalsScreen = ({ navigation }) => {
             );
           })}
 
-          {/* Nouvel objectif */}
-          <View style={cardStyle}>
-            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{editingId ? t('goals.editTitle') : t('goals.newTitle')}</Text>
-            {!editingId && suggestions.length > 0 && (
-              <>
-                <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>{t('goals.suggest.intro')}</Text>
-                <View style={styles.suggestions}>
-                  {suggestions.map((sug) => {
-                    const active = kind === sug.kind;
-                    return (
-                      <TouchableOpacity
-                        key={sug.kind}
-                        onPress={() => applySuggestion(sug)}
-                        style={[styles.suggestion, { borderColor: active ? theme.colors.primary : theme.colors.border, backgroundColor: active ? theme.colors.primaryMuted : theme.colors.background }]}
-                        accessibilityRole="button"
-                      >
-                        <Ionicons name={{ home: 'key-outline', car: 'car-outline', bigSpend: 'sparkles-outline' }[sug.kind]} size={15} color={theme.colors.primary} />
-                        <Text style={[styles.suggestionText, { color: theme.colors.text }]}>{t(`goals.suggest.${sug.kind}.name`)}</Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </>
-            )}
-            <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.name')}</Text>
-            <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
-              <TextInput
-                value={name}
-                onChangeText={setName}
-                placeholder={t('goals.namePlaceholder')}
-                placeholderTextColor={theme.colors.textTertiary}
-                style={[styles.input, { color: theme.colors.text }]}
-                accessibilityLabel={t('goals.name')}
-              />
-            </View>
-            <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.target')}</Text>
-            <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
-              <TextInput
-                value={target}
-                onChangeText={setTarget}
-                keyboardType="decimal-pad"
-                placeholder="0"
-                placeholderTextColor={theme.colors.textTertiary}
-                style={[styles.input, { color: theme.colors.text }]}
-                accessibilityLabel={t('goals.target')}
-              />
-              <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{currencySymbol}</Text>
-            </View>
-            {!!suggestionHint && <Text style={[styles.counted, { color: theme.colors.textTertiary }]}>{suggestionHint}</Text>}
-            {kind === 'home' && (
-              <TouchableOpacity onPress={() => navigation.navigate('HomeBuy', undefined, BACK_IF_OPEN)} accessibilityRole="button" style={styles.link}>
-                <Text style={[styles.linkText, { color: theme.colors.primary }]}>{t('homeBuy.fromGoal')}</Text>
-              </TouchableOpacity>
-            )}
-            <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.date')}</Text>
-            <DateField value={date} onChange={setDate} label={t('goals.date')} allowFuture />
-            {sourceOptions.length > 0 && (
-              <>
-                <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.sources')}</Text>
-                <Text style={[styles.counted, { color: theme.colors.textTertiary }]}>{t('goals.sourcesHint')}</Text>
-                <View style={styles.suggestions}>
-                  {sourceOptions.map((o) => {
-                    const on = sources.includes(o.key);
-                    return (
-                      <TouchableOpacity
-                        key={o.key}
-                        onPress={() => toggleSource(o.key)}
-                        style={[styles.suggestion, { borderColor: on ? theme.colors.primary : theme.colors.border, backgroundColor: on ? theme.colors.primaryMuted : theme.colors.background }]}
-                        accessibilityRole="checkbox"
-                        accessibilityState={{ checked: on }}
-                      >
-                        {on && <Ionicons name="checkmark" size={15} color={theme.colors.primary} />}
-                        <Text style={[styles.suggestionText, { color: theme.colors.text }]}>{o.label}</Text>
-                      </TouchableOpacity>
-                    );
-                  })}
-                </View>
-              </>
-            )}
-            {!!error && <Text style={[styles.error, { color: theme.colors.error }]}>{error}</Text>}
-            <TouchableOpacity style={[styles.button, { backgroundColor: theme.colors.primary }]} onPress={submitGoal} accessibilityRole="button">
-              <Text style={[styles.buttonText, { color: theme.colors.onPrimary }]}>{editingId ? t('common.save') : t('goals.add')}</Text>
-            </TouchableOpacity>
-            {!!editingId && (
-              <View style={styles.editActions}>
-                <TouchableOpacity onPress={() => setConfirmDelete(true)} style={styles.editAction} accessibilityRole="button">
-                  <Text style={[styles.linkText, { color: theme.colors.error }]}>{t('common.delete')}</Text>
+          {formOpen ? (
+            <View
+              style={cardStyle}
+              onLayout={(e) => {
+                const first = formY.current === null;
+                formY.current = e.nativeEvent.layout.y;
+                if (first) scrollToForm();
+              }}
+            >
+              <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{editingId ? t('goals.editTitle') : t('goals.newTitle')}</Text>
+              {!editingId && suggestions.length > 0 && (
+                <>
+                  <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>{t('goals.suggest.intro')}</Text>
+                  <View style={styles.suggestions}>
+                    {suggestions.map((sug) => {
+                      const active = kind === sug.kind;
+                      return (
+                        <TouchableOpacity
+                          key={sug.kind}
+                          onPress={() => applySuggestion(sug)}
+                          style={[styles.suggestion, { borderColor: active ? theme.colors.primary : theme.colors.border, backgroundColor: active ? theme.colors.primaryMuted : theme.colors.background }]}
+                          accessibilityRole="button"
+                        >
+                          <Ionicons name={{ home: 'key-outline', car: 'car-outline', bigSpend: 'sparkles-outline' }[sug.kind]} size={15} color={theme.colors.primary} />
+                          <Text style={[styles.suggestionText, { color: theme.colors.text }]}>{t(`goals.suggest.${sug.kind}.name`)}</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </>
+              )}
+              <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.name')}</Text>
+              <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
+                <TextInput
+                  value={name}
+                  onChangeText={setName}
+                  placeholder={t('goals.namePlaceholder')}
+                  placeholderTextColor={theme.colors.textTertiary}
+                  style={[styles.input, { color: theme.colors.text }]}
+                  accessibilityLabel={t('goals.name')}
+                />
+              </View>
+              <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.target')}</Text>
+              <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
+                <TextInput
+                  value={target}
+                  onChangeText={setTarget}
+                  keyboardType="decimal-pad"
+                  placeholder="0"
+                  placeholderTextColor={theme.colors.textTertiary}
+                  style={[styles.input, { color: theme.colors.text }]}
+                  accessibilityLabel={t('goals.target')}
+                />
+                <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{currencySymbol}</Text>
+              </View>
+              {!!suggestionHint && <Text style={[styles.counted, { color: theme.colors.textTertiary }]}>{suggestionHint}</Text>}
+              {kind === 'home' && (
+                <TouchableOpacity onPress={() => navigation.navigate('HomeBuy', undefined, BACK_IF_OPEN)} accessibilityRole="button" style={styles.link}>
+                  <Text style={[styles.linkText, { color: theme.colors.primary }]}>{t('homeBuy.fromGoal')}</Text>
                 </TouchableOpacity>
+              )}
+              <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.date')}</Text>
+              <DateField value={date} onChange={setDate} label={t('goals.date')} allowFuture />
+              {sourceOptions.length > 0 && (
+                <>
+                  <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.sources')}</Text>
+                  <Text style={[styles.counted, { color: theme.colors.textTertiary }]}>{t('goals.sourcesHint')}</Text>
+                  <View style={styles.suggestions}>
+                    {sourceOptions.map((o) => {
+                      const on = sources.includes(o.key);
+                      return (
+                        <TouchableOpacity
+                          key={o.key}
+                          onPress={() => toggleSource(o.key)}
+                          style={[styles.suggestion, { borderColor: on ? theme.colors.primary : theme.colors.border, backgroundColor: on ? theme.colors.primaryMuted : theme.colors.background }]}
+                          accessibilityRole="checkbox"
+                          accessibilityState={{ checked: on }}
+                        >
+                          {on && <Ionicons name="checkmark" size={15} color={theme.colors.primary} />}
+                          <Text style={[styles.suggestionText, { color: theme.colors.text }]}>{o.label}</Text>
+                        </TouchableOpacity>
+                      );
+                    })}
+                  </View>
+                </>
+              )}
+              {!!error && <Text style={[styles.error, { color: theme.colors.error }]}>{error}</Text>}
+              <TouchableOpacity style={[styles.button, { backgroundColor: theme.colors.primary }]} onPress={submitGoal} accessibilityRole="button">
+                <Text style={[styles.buttonText, { color: theme.colors.onPrimary }]}>{editingId ? t('common.save') : t('goals.add')}</Text>
+              </TouchableOpacity>
+              <View style={styles.editActions}>
                 <TouchableOpacity onPress={resetForm} style={styles.editAction} accessibilityRole="button">
                   <Text style={[styles.linkText, { color: theme.colors.textSecondary }]}>{t('common.cancel')}</Text>
                 </TouchableOpacity>
+                {!!editingId && (
+                  <TouchableOpacity onPress={() => setConfirmDelete(true)} style={styles.editAction} accessibilityRole="button">
+                    <Text style={[styles.linkText, { color: theme.colors.error }]}>{t('common.delete')}</Text>
+                  </TouchableOpacity>
+                )}
               </View>
-            )}
-          </View>
+            </View>
+          ) : (
+            <TouchableOpacity
+              onPress={() => {
+                Haptics.selectionAsync();
+                openForm();
+              }}
+              style={[styles.addBtn, { borderColor: theme.colors.primary }]}
+              accessibilityRole="button"
+            >
+              <Ionicons name="add" size={18} color={theme.colors.primary} />
+              <Text style={[styles.addText, { color: theme.colors.primary }]}>{t('goals.add')}</Text>
+            </TouchableOpacity>
+          )}
 
-          <Text style={[styles.note, { color: theme.colors.textTertiary }]}>
-            {t('goals.note', {
-              monthly: formatAmount(monthly, { decimals: 0 }),
-              rate: formatPercent(SCENARIOS.median, { showSign: false, decimals: 0 }),
-            })}
-          </Text>
+          {goals.length > 0 && (
+            <Details
+              texts={[t('goals.note', {
+                monthly: formatAmount(monthly, { decimals: 0 }),
+                rate: formatPercent(SCENARIOS.median, { showSign: false, decimals: 0 }),
+              })]}
+              style={styles.details}
+            />
+          )}
         </ScrollView>
       </KeyboardAvoidingView>
       <ConfirmModal
@@ -457,7 +491,9 @@ const styles = StyleSheet.create({
   error: { fontSize: 12, fontWeight: '600', marginTop: 8 },
   button: { minHeight: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 16 },
   buttonText: { fontSize: 15, fontWeight: '700' },
-  note: { fontSize: 12, lineHeight: 17, paddingHorizontal: 4 },
+  details: { paddingHorizontal: 4 },
+  addBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 14, borderWidth: 1, borderStyle: 'dashed', paddingVertical: 14, marginBottom: 12 },
+  addText: { fontSize: 15, fontWeight: '600' },
   suggestions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
   suggestion: { flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 16, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 8 },
   suggestionText: { fontSize: 13, fontWeight: '600' },

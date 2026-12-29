@@ -33,7 +33,10 @@ import SegmentedControl from '../components/SegmentedControl';
 import Slider from '../components/Slider';
 import { averageCashRate, projectPortfolio, realRate, SCENARIOS } from '../core/projection';
 import { splitCash } from '../core/cash';
+import Details from '../components/Details';
+import ResultBar from '../components/ResultBar';
 import { useMyNumbers } from '../hooks/useMyNumbers';
+import { useResultBar } from '../hooks/useResultBar';
 import { formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
 import { DEFAULT_MONTHLY } from '../core/budget';
@@ -54,6 +57,7 @@ const ProjectionScreen = ({ navigation }) => {
   // placements et ce qui reste dort sur les comptes ; sinon les achats
   // programmés, le questionnaire ou ce que l'app mesure.
   const numbers = useMyNumbers();
+  const bar = useResultBar();
   const split = numbers.fromBudget && numbers.invest != null;
   const suggestedMonthly = Math.round(numbers.monthlyInvest ?? DEFAULT_MONTHLY);
   const suggestedKept = Math.round(numbers.monthlyKept || 0);
@@ -145,7 +149,8 @@ const ProjectionScreen = ({ navigation }) => {
   const xLabels = current.points.map((p, i) => (i === 0 || i === current.points.length - 1 || p.year % 5 === 0 ? String(thisYear + p.year) : ''));
   const cardStyle = [styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }];
   const scenarioColors = { prudent: theme.colors.textTertiary, median: theme.colors.primary, optimistic: theme.colors.success };
-
+  // Dans le simulateur des liquidités, c'est son propre résultat qu'on rappelle.
+  const cashBar = bar.active === 'cash' && showCashSim && moved > 0;
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]} edges={['top']}>
@@ -157,252 +162,283 @@ const ProjectionScreen = ({ navigation }) => {
           <Text style={[styles.title, { color: theme.colors.text }]}>{t('projection.title')}</Text>
         </View>
 
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          <View style={cardStyle}>
-            <Text style={[styles.label, { color: theme.colors.textSecondary }]}>
-              {t('projection.inYears', { count: years })}
-              {numbers.age ? ` · ${t('projection.atAge', { age: numbers.age + years })}` : ''}
-            </Text>
-            <Text style={[styles.big, { color: theme.colors.text }]}>{formatAmount(current.final, { decimals: 0 })}</Text>
-            <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
-              {t('projection.range', {
-                low: formatAmount(results.prudent.final, { decimals: 0, compact: true }),
-                high: formatAmount(results.optimistic.final, { decimals: 0, compact: true }),
-              })}
-            </Text>
-
-            <View style={styles.chart}>
-              <LineChartSkia
-                data={chartData}
-                xLabels={xLabels}
-                width={CHART_WIDTH}
-                height={180}
-                color={scenarioColors[scenario]}
-                series={otherScenarios.map((k) => ({ key: k, color: `${scenarioColors[k]}80`, width: 1.25 }))}
-                curve="monotoneX"
-                theme={theme}
-                yTickCount={4}
-                formatYLabel={(v) => formatAmount(v, { decimals: 0, compact: true })}
-              />
-            </View>
-            <View style={styles.legend}>
-              <View style={[styles.legendLine, { backgroundColor: scenarioColors[scenario] }]} />
-              <Text style={[styles.legendText, { color: theme.colors.textTertiary }]}>{t('projection.legendValue')}</Text>
-              <View style={[styles.legendDash, { borderColor: theme.colors.textTertiary }]} />
-              <Text style={[styles.legendText, { color: theme.colors.textTertiary }]}>{t('projection.legendContributed')}</Text>
-            </View>
-
-            <SegmentedControl
-              options={Object.keys(SCENARIOS).map((key) => ({
-                key,
-                label: `${t(`projection.scenarios.${key}`)} ${formatPercent(SCENARIOS[key], { showSign: false, decimals: 0 })}`,
-              }))}
-              value={scenario}
-              onChange={setScenario}
-              variant="track"
-              size="sm"
-              fill
-              accessibilityRole="button"
-            />
-          </View>
-
-          <View style={styles.statsRow}>
-            <View style={[styles.stat, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-              <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{t('projection.contributed')}</Text>
-              <Text style={[styles.statValue, { color: theme.colors.text }]}>{formatAmount(current.contributed, { decimals: 0 })}</Text>
-            </View>
-            <View style={[styles.stat, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
-              <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{t('projection.gains')}</Text>
-              <Text style={[styles.statValue, { color: theme.colors.success }]}>
-                {formatAmount(current.gains, { decimals: 0, showSign: true })}
-              </Text>
-            </View>
-          </View>
-
-          <View style={cardStyle}>
-            <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{split ? t('projection.investedMonthly') : t('projection.monthly')}</Text>
-            <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
-              <TextInput
-                value={monthlyInput}
-                onChangeText={edit('monthly', setMonthlyInput)}
-                keyboardType="decimal-pad"
-                style={[styles.input, { color: theme.colors.text }]}
-                accessibilityLabel={split ? t('projection.investedMonthly') : t('projection.monthly')}
-              />
-              <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{currencySymbol} / {t('projection.perMonth')}</Text>
-            </View>
-            {split && (
-              <>
-                <Text style={[styles.fieldLabel, styles.spaced, { color: theme.colors.text }]}>{t('projection.kept')}</Text>
-                <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
-                  <TextInput
-                    value={keptInput}
-                    onChangeText={edit('kept', setKeptInput)}
-                    keyboardType="decimal-pad"
-                    style={[styles.input, { color: theme.colors.text }]}
-                    accessibilityLabel={t('projection.kept')}
-                  />
-                  <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{currencySymbol} / {t('projection.perMonth')}</Text>
-                </View>
-              </>
-            )}
-            {!!monthlyHint && <Text style={[styles.hint, { color: theme.colors.textTertiary }]}>{monthlyHint}</Text>}
-
-            <Text style={[styles.fieldLabel, styles.spaced, { color: theme.colors.text }]}>{t('projection.horizon')}</Text>
-            <SegmentedControl
-              options={horizons.map((h) => ({ key: h, label: h === retirementYears ? t('projection.atAgeOption', { age: 64 }) : t('projection.years', { count: h }) }))}
-              value={years}
-              onChange={edit('years', setYears)}
-              variant="track"
-              fill
-              accessibilityRole="button"
-            />
-          </View>
-
-          {liquid > 0 && (
-            <View style={cardStyle}>
-              <TouchableOpacity
-                style={styles.cashHead}
-                onPress={() => setShowCashSim((v) => !v)}
-                accessibilityRole="button"
-                accessibilityState={{ expanded: showCashSim }}
-              >
-                <Text style={[styles.cardTitle, styles.cashTitle, { color: theme.colors.text }]}>{t('projection.cash.title')}</Text>
-                <Ionicons name={showCashSim ? 'chevron-up' : 'chevron-down'} size={18} color={theme.colors.textTertiary} />
-              </TouchableOpacity>
-              <Text style={[styles.sub, styles.cardIntro, { color: theme.colors.textSecondary }]}>
-                {cashRate > 0
-                  ? t('projection.cash.intro', {
-                    amount: formatAmount(liquid, { decimals: 0 }),
-                    rate: formatPercent(cashRate, { showSign: false, decimals: 2 }),
-                  })
-                  : t('projection.cash.introNoRate', { amount: formatAmount(liquid, { decimals: 0 }) })}
+        <View style={styles.container}>
+          <ScrollView
+            {...bar.scrollProps}
+            contentContainerStyle={[styles.content, bar.bottomSpace > 0 && { paddingBottom: bar.bottomSpace }]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+            <View style={cardStyle} {...bar.mark('result')}>
+              <View {...bar.mark('final', { inside: 'result', result: true })}>
+                <Text style={[styles.label, { color: theme.colors.textSecondary }]}>
+                  {t('projection.inYears', { count: years })}
+                  {numbers.age ? ` · ${t('projection.atAge', { age: numbers.age + years })}` : ''}
+                </Text>
+                <Text style={[styles.big, { color: theme.colors.text }]}>{formatAmount(current.final, { decimals: 0 })}</Text>
+              </View>
+              <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
+                {t('projection.range', {
+                  low: formatAmount(results.prudent.final, { decimals: 0, compact: true }),
+                  high: formatAmount(results.optimistic.final, { decimals: 0, compact: true }),
+                })}
               </Text>
 
-              {/* Un second simulateur, ouvert seulement si on le demande. */}
-              {showCashSim && (<>
-              {moved > 0 ? (
-                <>
-                  <Text style={[styles.label, { color: theme.colors.textSecondary }]}>
-                    {t('projection.cash.missed', { amount: formatAmount(moved, { decimals: 0 }), count: cashYears })}
-                  </Text>
-                  <Text style={[styles.big, { color: missed >= 0 ? theme.colors.success : theme.colors.error }]}>
-                    {formatAmount(missed, { decimals: 0, showSign: true })}
-                  </Text>
-                </>
-              ) : (
-                <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>{t('projection.cash.zero')}</Text>
-              )}
-
-              {/* Ce que rapporte l'argent investi en plus, année après année, pour chaque taux. */}
               <View style={styles.chart}>
                 <LineChartSkia
-                  data={gapChart}
-                  xLabels={cashXLabels}
+                  data={chartData}
+                  xLabels={xLabels}
                   width={CHART_WIDTH}
-                  height={170}
-                  color={scenarioColors.median}
-                  series={[
-                    { key: 'prudent', color: scenarioColors.prudent },
-                    { key: 'optimistic', color: scenarioColors.optimistic },
-                  ]}
-                  theme={theme}
-                  yTickCount={3}
+                  height={180}
+                  color={scenarioColors[scenario]}
+                  series={otherScenarios.map((k) => ({ key: k, color: `${scenarioColors[k]}80`, width: 1.25 }))}
                   curve="monotoneX"
+                  theme={theme}
+                  yTickCount={4}
                   formatYLabel={(v) => formatAmount(v, { decimals: 0, compact: true })}
                 />
               </View>
-              <View style={styles.scenarioRows}>
-                {['optimistic', 'median', 'prudent'].map((key) => (
-                  <View key={key} style={styles.scenarioRow}>
-                    <View style={styles.scenarioName}>
-                      <View style={[styles.scenarioDot, { backgroundColor: scenarioColors[key] }]} />
-                      <Text style={[styles.scenarioLabel, { color: key === 'median' ? theme.colors.text : theme.colors.textSecondary }]}>
-                        {t(`projection.scenarios.${key}`)} {formatPercent(SCENARIOS[key], { showSign: false, decimals: 0 })}
-                      </Text>
-                    </View>
-                    <Text style={[styles.scenarioValue, { color: key === 'median' ? theme.colors.text : theme.colors.textSecondary }]}>
-                      {formatAmount(allocated[key].final - keep[key].final, { decimals: 0, showSign: true })}
-                    </Text>
-                  </View>
-                ))}
+              <View style={styles.legend}>
+                <View style={[styles.legendLine, { backgroundColor: scenarioColors[scenario] }]} />
+                <Text style={[styles.legendText, { color: theme.colors.textTertiary }]}>{t('projection.legendValue')}</Text>
+                <View style={[styles.legendDash, { borderColor: theme.colors.textTertiary }]} />
+                <Text style={[styles.legendText, { color: theme.colors.textTertiary }]}>{t('projection.legendContributed')}</Text>
               </View>
 
-              <View style={[styles.sliderHead, styles.spaced]}>
-                <Text style={[styles.fieldLabel, styles.noMargin, { color: theme.colors.text }]}>{t('projection.cash.share')}</Text>
-                <Text style={[styles.sliderValue, { color: theme.colors.text }]}>
-                  {t('projection.cash.shareValue', {
-                    pct: formatPercent(share, { showSign: false, decimals: 0 }),
-                    amount: formatAmount(moved, { decimals: 0 }),
-                  })}
-                </Text>
-              </View>
-              <Slider
-                value={share}
-                min={0}
-                max={100}
-                step={5}
-                onChange={setShare}
-                accessibilityLabel={t('projection.cash.share')}
-                formatValue={(v) => formatPercent(v, { showSign: false, decimals: 0 })}
-              />
-              {maxSafeShare != null && (
-                <Text style={[styles.hint, styles.noTop, { color: share > maxSafeShare ? theme.colors.warning : theme.colors.textTertiary }]}>
-                  {t('projection.cash.keepFund', {
-                    amount: formatAmount(safety, { decimals: 0 }),
-                    months: reserveMonths(profile?.answers),
-                    pct: formatPercent(maxSafeShare, { showSign: false, decimals: 0 }),
-                  })}
-                </Text>
-              )}
-
-              <View style={[styles.sliderHead, styles.spaced]}>
-                <Text style={[styles.fieldLabel, styles.noMargin, { color: theme.colors.text }]}>{t('projection.cash.horizon')}</Text>
-                <Text style={[styles.sliderValue, { color: theme.colors.text }]}>{t('projection.years', { count: cashYears })}</Text>
-              </View>
-              <Slider
-                value={cashYears}
-                min={1}
-                max={40}
-                step={1}
-                onChange={setCashYears}
-                accessibilityLabel={t('projection.cash.horizon')}
-                formatValue={(v) => t('projection.years', { count: v })}
-              />
-
-              <Text style={[styles.fieldLabel, styles.spaced, { color: theme.colors.text }]}>{t('projection.cash.pace')}</Text>
               <SegmentedControl
-                options={[
-                  { key: 0, label: t('projection.cash.once') },
-                  { key: 12, label: t('projection.cash.spread') },
-                ]}
-                value={spread}
-                onChange={setSpread}
+                options={Object.keys(SCENARIOS).map((key) => ({
+                  key,
+                  label: `${t(`projection.scenarios.${key}`)} ${formatPercent(SCENARIOS[key], { showSign: false, decimals: 0 })}`,
+                }))}
+                value={scenario}
+                onChange={setScenario}
                 variant="track"
                 size="sm"
                 fill
                 accessibilityRole="button"
               />
+            </View>
 
-              {moved > 0 && (
-                <View style={[styles.risk, styles.spaced, { backgroundColor: theme.colors.warningBg }]}>
-                  <Text style={[styles.riskText, { color: theme.colors.text }]}>
-                    {t('projection.cash.risk', {
+            <View style={styles.statsRow}>
+              <View style={[styles.stat, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+                <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{t('projection.contributed')}</Text>
+                <Text style={[styles.statValue, { color: theme.colors.text }]}>{formatAmount(current.contributed, { decimals: 0 })}</Text>
+              </View>
+              <View style={[styles.stat, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }]}>
+                <Text style={[styles.label, { color: theme.colors.textSecondary }]}>{t('projection.gains')}</Text>
+                <Text style={[styles.statValue, { color: theme.colors.success }]}>
+                  {formatAmount(current.gains, { decimals: 0, showSign: true })}
+                </Text>
+              </View>
+            </View>
+
+            <View style={cardStyle} {...bar.mark('settings')}>
+              <Text style={[styles.fieldLabel, { color: theme.colors.text }]} {...bar.mark('monthly', { inside: 'settings' })}>{split ? t('projection.investedMonthly') : t('projection.monthly')}</Text>
+              <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
+                <TextInput
+                  value={monthlyInput}
+                  onChangeText={edit('monthly', setMonthlyInput)}
+                  onFocus={() => bar.showField('monthly')}
+                  keyboardType="decimal-pad"
+                  style={[styles.input, { color: theme.colors.text }]}
+                  accessibilityLabel={split ? t('projection.investedMonthly') : t('projection.monthly')}
+                />
+                <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{currencySymbol} / {t('projection.perMonth')}</Text>
+              </View>
+              {split && (
+                <>
+                  <Text style={[styles.fieldLabel, styles.spaced, { color: theme.colors.text }]} {...bar.mark('kept', { inside: 'settings' })}>{t('projection.kept')}</Text>
+                  <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.background }]}>
+                    <TextInput
+                      value={keptInput}
+                      onChangeText={edit('kept', setKeptInput)}
+                      onFocus={() => bar.showField('kept')}
+                      keyboardType="decimal-pad"
+                      style={[styles.input, { color: theme.colors.text }]}
+                      accessibilityLabel={t('projection.kept')}
+                    />
+                    <Text style={[styles.suffix, { color: theme.colors.textTertiary }]}>{currencySymbol} / {t('projection.perMonth')}</Text>
+                  </View>
+                </>
+              )}
+              {!!monthlyHint && <Text style={[styles.hint, { color: theme.colors.textTertiary }]}>{monthlyHint}</Text>}
+
+              <Text style={[styles.fieldLabel, styles.spaced, { color: theme.colors.text }]}>{t('projection.horizon')}</Text>
+              <SegmentedControl
+                options={horizons.map((h) => ({ key: h, label: h === retirementYears ? t('projection.atAgeOption', { age: 64 }) : t('projection.years', { count: h }) }))}
+                value={years}
+                onChange={edit('years', setYears)}
+                variant="track"
+                fill
+                accessibilityRole="button"
+              />
+            </View>
+
+            {liquid > 0 && (
+              <View style={cardStyle} {...bar.mark('cashCard')}>
+                <TouchableOpacity
+                  style={styles.cashHead}
+                  onPress={() => setShowCashSim((v) => !v)}
+                  accessibilityRole="button"
+                  accessibilityState={{ expanded: showCashSim }}
+                >
+                  <Text style={[styles.cardTitle, styles.cashTitle, { color: theme.colors.text }]}>{t('projection.cash.title')}</Text>
+                  <Ionicons name={showCashSim ? 'chevron-up' : 'chevron-down'} size={18} color={theme.colors.textTertiary} />
+                </TouchableOpacity>
+                <Text style={[styles.sub, styles.cardIntro, { color: theme.colors.textSecondary }]}>
+                  {cashRate > 0
+                    ? t('projection.cash.intro', {
+                      amount: formatAmount(liquid, { decimals: 0 }),
+                      rate: formatPercent(cashRate, { showSign: false, decimals: 2 }),
+                    })
+                    : t('projection.cash.introNoRate', { amount: formatAmount(liquid, { decimals: 0 }) })}
+                </Text>
+
+                {/* Un second simulateur, ouvert seulement si on le demande. */}
+                {showCashSim && (<>
+                {moved > 0 ? (
+                  <View {...bar.mark('cash', { inside: 'cashCard', result: true })}>
+                    <Text style={[styles.label, { color: theme.colors.textSecondary }]}>
+                      {t('projection.cash.missed', { amount: formatAmount(moved, { decimals: 0 }), count: cashYears })}
+                    </Text>
+                    <Text style={[styles.big, { color: missed >= 0 ? theme.colors.success : theme.colors.error }]}>
+                      {formatAmount(missed, { decimals: 0, showSign: true })}
+                    </Text>
+                  </View>
+                ) : (
+                  <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>{t('projection.cash.zero')}</Text>
+                )}
+
+                {/* Ce que rapporte l'argent investi en plus, année après année, pour chaque taux. */}
+                <View style={styles.chart}>
+                  <LineChartSkia
+                    data={gapChart}
+                    xLabels={cashXLabels}
+                    width={CHART_WIDTH}
+                    height={170}
+                    color={scenarioColors.median}
+                    series={[
+                      { key: 'prudent', color: scenarioColors.prudent },
+                      { key: 'optimistic', color: scenarioColors.optimistic },
+                    ]}
+                    theme={theme}
+                    yTickCount={3}
+                    curve="monotoneX"
+                    formatYLabel={(v) => formatAmount(v, { decimals: 0, compact: true })}
+                  />
+                </View>
+                <View style={styles.scenarioRows}>
+                  {['optimistic', 'median', 'prudent'].map((key) => (
+                    <View key={key} style={styles.scenarioRow}>
+                      <View style={styles.scenarioName}>
+                        <View style={[styles.scenarioDot, { backgroundColor: scenarioColors[key] }]} />
+                        <Text style={[styles.scenarioLabel, { color: key === 'median' ? theme.colors.text : theme.colors.textSecondary }]}>
+                          {t(`projection.scenarios.${key}`)} {formatPercent(SCENARIOS[key], { showSign: false, decimals: 0 })}
+                        </Text>
+                      </View>
+                      <Text style={[styles.scenarioValue, { color: key === 'median' ? theme.colors.text : theme.colors.textSecondary }]}>
+                        {formatAmount(allocated[key].final - keep[key].final, { decimals: 0, showSign: true })}
+                      </Text>
+                    </View>
+                  ))}
+                </View>
+
+                <View style={[styles.sliderHead, styles.spaced]}>
+                  <Text style={[styles.fieldLabel, styles.noMargin, { color: theme.colors.text }]}>{t('projection.cash.share')}</Text>
+                  <Text style={[styles.sliderValue, { color: theme.colors.text }]}>
+                    {t('projection.cash.shareValue', {
+                      pct: formatPercent(share, { showSign: false, decimals: 0 }),
                       amount: formatAmount(moved, { decimals: 0 }),
-                      loss: formatAmount(moved * 0.3, { decimals: 0 }),
                     })}
                   </Text>
                 </View>
-              )}
-              <Text style={[styles.hint, { color: theme.colors.textTertiary }]}>{t('projection.cash.safety')}</Text>
-              </>)}
-            </View>
-          )}
+                <Slider
+                  value={share}
+                  min={0}
+                  max={100}
+                  step={5}
+                  onChange={setShare}
+                  accessibilityLabel={t('projection.cash.share')}
+                  formatValue={(v) => formatPercent(v, { showSign: false, decimals: 0 })}
+                />
+                {maxSafeShare != null && (
+                  <Text style={[styles.hint, styles.noTop, { color: share > maxSafeShare ? theme.colors.warning : theme.colors.textTertiary }]}>
+                    {t('projection.cash.keepFund', {
+                      amount: formatAmount(safety, { decimals: 0 }),
+                      months: reserveMonths(profile?.answers),
+                      pct: formatPercent(maxSafeShare, { showSign: false, decimals: 0 }),
+                    })}
+                  </Text>
+                )}
 
-          <Text style={[styles.note, { color: theme.colors.textTertiary }]}>
-            {t('projection.note', { start: formatAmount(start, { decimals: 0 }) })}
-          </Text>
-        </ScrollView>
+                <View style={[styles.sliderHead, styles.spaced]}>
+                  <Text style={[styles.fieldLabel, styles.noMargin, { color: theme.colors.text }]}>{t('projection.cash.horizon')}</Text>
+                  <Text style={[styles.sliderValue, { color: theme.colors.text }]}>{t('projection.years', { count: cashYears })}</Text>
+                </View>
+                <Slider
+                  value={cashYears}
+                  min={1}
+                  max={40}
+                  step={1}
+                  onChange={setCashYears}
+                  accessibilityLabel={t('projection.cash.horizon')}
+                  formatValue={(v) => t('projection.years', { count: v })}
+                />
+
+                <Text style={[styles.fieldLabel, styles.spaced, { color: theme.colors.text }]}>{t('projection.cash.pace')}</Text>
+                <SegmentedControl
+                  options={[
+                    { key: 0, label: t('projection.cash.once') },
+                    { key: 12, label: t('projection.cash.spread') },
+                  ]}
+                  value={spread}
+                  onChange={setSpread}
+                  variant="track"
+                  size="sm"
+                  fill
+                  accessibilityRole="button"
+                />
+
+                {moved > 0 && (
+                  <View style={[styles.risk, styles.spaced, { backgroundColor: theme.colors.warningBg }]}>
+                    <Text style={[styles.riskText, { color: theme.colors.text }]}>
+                      {t('projection.cash.risk', {
+                        amount: formatAmount(moved, { decimals: 0 }),
+                        loss: formatAmount(moved * 0.3, { decimals: 0 }),
+                      })}
+                    </Text>
+                  </View>
+                )}
+                <Text style={[styles.hint, { color: theme.colors.textTertiary }]}>{t('projection.cash.safety')}</Text>
+                </>)}
+              </View>
+            )}
+
+            <Text style={[styles.note, { color: theme.colors.textTertiary }]}>
+              {t('projection.disclaimer')}
+            </Text>
+            <Details texts={[t('projection.note', { start: formatAmount(start, { decimals: 0 }) })]} style={styles.details} />
+          </ScrollView>
+          {cashBar ? (
+            <ResultBar
+              visible
+              label={t('projection.cash.missed', { amount: formatAmount(moved, { decimals: 0 }), count: cashYears })}
+              value={formatAmount(missed, { decimals: 0, showSign: true })}
+              color={missed >= 0 ? theme.colors.success : theme.colors.error}
+              onPress={bar.showResult}
+            />
+          ) : (
+            <ResultBar
+              visible={!!bar.active}
+              label={t('projection.inYears', { count: years })}
+              value={formatAmount(current.final, { decimals: 0 })}
+              sideLabel={t('projection.gains')}
+              sideValue={formatAmount(current.gains, { decimals: 0, showSign: true })}
+              sideColor={theme.colors.success}
+              onPress={bar.showResult}
+            />
+          )}
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -449,6 +485,7 @@ const styles = StyleSheet.create({
   suffix: { fontSize: 13, fontWeight: '600' },
   hint: { fontSize: 12, lineHeight: 16, marginTop: 6 },
   note: { fontSize: 12, lineHeight: 17, paddingHorizontal: 4 },
+  details: { paddingHorizontal: 4 },
 });
 
 export default ProjectionScreen;

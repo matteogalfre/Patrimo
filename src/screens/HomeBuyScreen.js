@@ -16,7 +16,10 @@ import { useTheme } from '../theme/theme';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
 import { usePlanning } from '../context/PlanningContext';
+import Details from '../components/Details';
+import ResultBar from '../components/ResultBar';
 import { useMyNumbers } from '../hooks/useMyNumbers';
+import { useResultBar } from '../hooks/useResultBar';
 import { availableCash } from '../core/cash';
 import { DEFAULT_INSURANCE, DEFAULT_RATES, MAX_DEBT_RATIO, maxPurchase, simulatePurchase } from '../core/realEstate';
 import { formatPercent } from '../utils/formatters';
@@ -36,6 +39,7 @@ const HomeBuyScreen = ({ navigation }) => {
   const { cash, debts } = usePortfolio();
   const { addGoal, goals, profile } = usePlanning();
   const numbers = useMyNumbers();
+  const bar = useResultBar();
   const dec = (v) => String(v).replace('.', locale.startsWith('en') ? '.' : ',');
 
   // Apport proposé : l'épargne disponible, moins quelques mois de dépenses à garder.
@@ -91,12 +95,13 @@ const HomeBuyScreen = ({ navigation }) => {
   };
 
   const field = (key, label, value, setter, { suffix, hint } = {}) => (
-    <View style={styles.field}>
+    <View style={styles.field} {...bar.mark(key, { inside: 'project' })}>
       <Text style={[styles.label, { color: theme.colors.text }]}>{label}</Text>
       <View style={[styles.inputRow, { borderColor: theme.colors.border, backgroundColor: theme.colors.surface }]}>
         <TextInput
           value={value}
           onChangeText={edit(key, setter)}
+          onFocus={() => bar.showField(key)}
           keyboardType="decimal-pad"
           style={[styles.input, { color: theme.colors.text }]}
           accessibilityLabel={label}
@@ -134,104 +139,123 @@ const HomeBuyScreen = ({ navigation }) => {
           <Text style={[styles.title, { color: theme.colors.text }]}>{t('homeBuy.title')}</Text>
         </View>
 
-        <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
-          {/* Le résultat d'abord */}
-          <View style={cardStyle}>
-            <Text style={[styles.cardLabel, { color: theme.colors.textSecondary }]}>{t('homeBuy.monthly')}</Text>
-            <Text style={[styles.big, { color: theme.colors.text }]}>{formatAmount(sim.monthlyTotal, { decimals: 0 })}</Text>
-            <Text style={[styles.hint, { color: theme.colors.textTertiary }]}>{t('homeBuy.monthlySub', { insurance: formatAmount(sim.insurance, { decimals: 0 }), years })}</Text>
-
-            {sim.debtRatio != null ? (
-              <>
-                <View style={[styles.ratioTrack, { backgroundColor: theme.colors.backgroundSecondary }]}>
-                  <View style={[styles.ratioFill, { width: `${Math.min(100, (sim.debtRatio / 50) * 100)}%`, backgroundColor: ok ? theme.colors.success : theme.colors.error }]} />
-                  <View style={[styles.ratioMark, { left: `${(MAX_DEBT_RATIO / 50) * 100}%`, backgroundColor: theme.colors.text }]} />
-                </View>
-                <Text style={[styles.ratioText, { color: ok ? theme.colors.success : theme.colors.error }]}>
-                  {t(ok ? 'homeBuy.ratioOk' : 'homeBuy.ratioHigh', { pct: pct(sim.debtRatio), max: MAX_DEBT_RATIO })}
-                </Text>
-              </>
-            ) : (
-              <Text style={[styles.hint, { color: theme.colors.warning }]}>{t('homeBuy.noIncome')}</Text>
-            )}
-
-            {line(t('homeBuy.notary'), money(sim.notary))}
-            {line(t('homeBuy.total'), money(sim.total))}
-            {line(t('homeBuy.contributionLine', { pct: pct(sim.contributionPct) }), money(params.contribution))}
-            {line(t('homeBuy.loan'), money(sim.loan))}
-            {line(t('homeBuy.creditCost'), money(sim.totalCost))}
-            {sim.leftToLive != null && line(t('homeBuy.leftToLive'), money(sim.leftToLive), sim.leftToLive < 0 ? theme.colors.error : null)}
-            {!sim.coversFees && params.price > 0 && (
-              <Text style={[styles.warn, { color: theme.colors.warning }]}>{t('homeBuy.feesWarning', { amount: money(sim.notary) })}</Text>
-            )}
-          </View>
-
-          {max && (
-            <View style={cardStyle}>
-              <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('homeBuy.maxTitle')}</Text>
-              <Text style={[styles.big, styles.mid, { color: theme.colors.primary }]}>{money(max.price)}</Text>
-              <Text style={[styles.hint, { color: theme.colors.textSecondary }]}>
-                {t('homeBuy.maxSub', { loan: money(max.loan), monthly: money(max.monthlyTotal), years })}
-              </Text>
-              <TouchableOpacity
-                onPress={() => {
-                  Haptics.selectionAsync();
-                  setPrice(String(Math.floor(max.price / 1000) * 1000));
-                }}
-                style={styles.link}
-                accessibilityRole="button"
-              >
-                <Text style={[styles.linkText, { color: theme.colors.primary }]}>{t('homeBuy.useMax')}</Text>
-              </TouchableOpacity>
-            </View>
-          )}
-
-          <View style={cardStyle}>
-            <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('homeBuy.projectTitle')}</Text>
-            {field('price', t('homeBuy.price'), price, setPrice, { suffix: currencySymbol })}
-            <View style={styles.field}>
-              <View style={styles.chips}>
-                {chip('old', t('homeBuy.old'), kind === 'old', () => setKind('old'))}
-                {chip('new', t('homeBuy.new'), kind === 'new', () => setKind('new'))}
-              </View>
-            </View>
-            {field('works', t('homeBuy.works'), works, setWorks, { suffix: currencySymbol })}
-            {field('contribution', t('homeBuy.contribution'), contribution, setContribution, {
-              suffix: currencySymbol,
-              hint: t('homeBuy.contributionHint', { amount: money(spare), months: reserveMonths(profile?.answers) }),
-            })}
-            <View style={styles.field}>
-              <Text style={[styles.label, { color: theme.colors.text }]}>{t('homeBuy.duration')}</Text>
-              <View style={styles.chips}>
-                {YEARS.map((y) => chip(`y${y}`, t('loans.years', { count: y }), years === y, () => pickYears(y)))}
-              </View>
-            </View>
-            {field('rate', t('homeBuy.rate'), rate, setRate, { suffix: '%', hint: t('homeBuy.rateHint') })}
-            {field('insurance', t('homeBuy.insurance'), insurance, setInsurance, { suffix: '%', hint: t('homeBuy.insuranceHint') })}
-            {field('income', t('homeBuy.income'), income, setIncome, { suffix: `${currencySymbol} / ${t('loans.monthUnit')}`, hint: t('homeBuy.incomeHint') })}
-            {field('otherLoans', t('homeBuy.otherLoans'), otherLoans, setOtherLoans, { suffix: `${currencySymbol} / ${t('loans.monthUnit')}` })}
-          </View>
-
-          <TouchableOpacity
-            style={[styles.button, { backgroundColor: theme.colors.primary }]}
-            onPress={() => {
-              if (!hasHomeGoal && !goalAdded) {
-                const d = new Date();
-                d.setMonth(d.getMonth() + 24);
-                addGoal({ name: t('goals.suggest.home.name'), target: Math.round(Math.max(params.contribution, sim.notary)), date: d.toISOString(), kind: 'home' });
-                setGoalAdded(true);
-                Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-              }
-              navigation.navigate('Goals', undefined, BACK_IF_OPEN);
-            }}
-            accessibilityRole="button"
+        <View style={styles.container}>
+          <ScrollView
+            {...bar.scrollProps}
+            contentContainerStyle={[styles.content, bar.bottomSpace > 0 && { paddingBottom: bar.bottomSpace }]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
           >
-            <Text style={[styles.buttonText, { color: theme.colors.onPrimary }]}>
-              {hasHomeGoal || goalAdded ? t('homeBuy.openGoal') : t('homeBuy.createGoal', { amount: money(Math.max(params.contribution, sim.notary)) })}
-            </Text>
-          </TouchableOpacity>
-          <Text style={[styles.note, { color: theme.colors.textTertiary }]}>{t('homeBuy.note')}</Text>
-        </ScrollView>
+            {/* Le résultat d'abord */}
+            <View style={cardStyle} {...bar.mark('result')}>
+              <View {...bar.mark('monthly', { inside: 'result', result: true })}>
+                <Text style={[styles.cardLabel, { color: theme.colors.textSecondary }]}>{t('homeBuy.monthly')}</Text>
+                <Text style={[styles.big, { color: theme.colors.text }]}>{money(sim.monthlyTotal)}</Text>
+              </View>
+              <Text style={[styles.hint, { color: theme.colors.textTertiary }]}>{t('homeBuy.monthlySub', { insurance: formatAmount(sim.insurance, { decimals: 0 }), years })}</Text>
+
+              {sim.debtRatio != null ? (
+                <>
+                  <View style={[styles.ratioTrack, { backgroundColor: theme.colors.backgroundSecondary }]}>
+                    <View style={[styles.ratioFill, { width: `${Math.min(100, (sim.debtRatio / 50) * 100)}%`, backgroundColor: ok ? theme.colors.success : theme.colors.error }]} />
+                    <View style={[styles.ratioMark, { left: `${(MAX_DEBT_RATIO / 50) * 100}%`, backgroundColor: theme.colors.text }]} />
+                  </View>
+                  <Text style={[styles.ratioText, { color: ok ? theme.colors.success : theme.colors.error }]}>
+                    {t(ok ? 'homeBuy.ratioOk' : 'homeBuy.ratioHigh', { pct: pct(sim.debtRatio), max: MAX_DEBT_RATIO })}
+                  </Text>
+                </>
+              ) : (
+                <Text style={[styles.hint, { color: theme.colors.warning }]}>{t('homeBuy.noIncome')}</Text>
+              )}
+
+              {line(t('homeBuy.notary'), money(sim.notary))}
+              {line(t('homeBuy.total'), money(sim.total))}
+              {line(t('homeBuy.contributionLine', { pct: pct(sim.contributionPct) }), money(params.contribution))}
+              {line(t('homeBuy.loan'), money(sim.loan))}
+              {line(t('homeBuy.creditCost'), money(sim.totalCost))}
+              {sim.leftToLive != null && line(t('homeBuy.leftToLive'), money(sim.leftToLive), sim.leftToLive < 0 ? theme.colors.error : null)}
+              {!sim.coversFees && params.price > 0 && (
+                <Text style={[styles.warn, { color: theme.colors.warning }]}>{t('homeBuy.feesWarning', { amount: money(sim.notary) })}</Text>
+              )}
+            </View>
+
+            {max && (
+              <View style={cardStyle}>
+                <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('homeBuy.maxTitle')}</Text>
+                <Text style={[styles.big, styles.mid, { color: theme.colors.primary }]}>{money(max.price)}</Text>
+                <Text style={[styles.hint, { color: theme.colors.textSecondary }]}>
+                  {t('homeBuy.maxSub', { loan: money(max.loan), monthly: money(max.monthlyTotal), years })}
+                </Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    Haptics.selectionAsync();
+                    setPrice(String(Math.floor(max.price / 1000) * 1000));
+                  }}
+                  style={styles.link}
+                  accessibilityRole="button"
+                >
+                  <Text style={[styles.linkText, { color: theme.colors.primary }]}>{t('homeBuy.useMax')}</Text>
+                </TouchableOpacity>
+              </View>
+            )}
+
+            <View style={cardStyle} {...bar.mark('project')}>
+              <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('homeBuy.projectTitle')}</Text>
+              {field('price', t('homeBuy.price'), price, setPrice, { suffix: currencySymbol })}
+              <View style={styles.field}>
+                <View style={styles.chips}>
+                  {chip('old', t('homeBuy.old'), kind === 'old', () => setKind('old'))}
+                  {chip('new', t('homeBuy.new'), kind === 'new', () => setKind('new'))}
+                </View>
+              </View>
+              {field('works', t('homeBuy.works'), works, setWorks, { suffix: currencySymbol })}
+              {field('contribution', t('homeBuy.contribution'), contribution, setContribution, {
+                suffix: currencySymbol,
+                hint: t('homeBuy.contributionHint', { amount: money(spare), months: reserveMonths(profile?.answers) }),
+              })}
+              <View style={styles.field}>
+                <Text style={[styles.label, { color: theme.colors.text }]}>{t('homeBuy.duration')}</Text>
+                <View style={styles.chips}>
+                  {YEARS.map((y) => chip(`y${y}`, t('loans.years', { count: y }), years === y, () => pickYears(y)))}
+                </View>
+              </View>
+              {field('rate', t('homeBuy.rate'), rate, setRate, { suffix: '%', hint: t('homeBuy.rateHint') })}
+              {field('insurance', t('homeBuy.insurance'), insurance, setInsurance, { suffix: '%', hint: t('homeBuy.insuranceHint') })}
+              {field('income', t('homeBuy.income'), income, setIncome, { suffix: `${currencySymbol} / ${t('loans.monthUnit')}`, hint: t('homeBuy.incomeHint') })}
+              {field('otherLoans', t('homeBuy.otherLoans'), otherLoans, setOtherLoans, { suffix: `${currencySymbol} / ${t('loans.monthUnit')}` })}
+            </View>
+
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: theme.colors.primary }]}
+              onPress={() => {
+                if (!hasHomeGoal && !goalAdded) {
+                  const d = new Date();
+                  d.setMonth(d.getMonth() + 24);
+                  addGoal({ name: t('goals.suggest.home.name'), target: Math.round(Math.max(params.contribution, sim.notary)), date: d.toISOString(), kind: 'home' });
+                  setGoalAdded(true);
+                  Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                }
+                navigation.navigate('Goals', undefined, BACK_IF_OPEN);
+              }}
+              accessibilityRole="button"
+            >
+              <Text style={[styles.buttonText, { color: theme.colors.onPrimary }]}>
+                {hasHomeGoal || goalAdded ? t('homeBuy.openGoal') : t('homeBuy.createGoal', { amount: money(Math.max(params.contribution, sim.notary)) })}
+              </Text>
+            </TouchableOpacity>
+            <Text style={[styles.note, { color: theme.colors.textTertiary }]}>{t('homeBuy.disclaimer')}</Text>
+            <Details texts={[t('homeBuy.note')]} style={styles.details} />
+          </ScrollView>
+          <ResultBar
+            visible={bar.active === 'monthly'}
+            label={t('homeBuy.monthly')}
+            value={money(sim.monthlyTotal)}
+            sideLabel={t('homeBuy.ratioShort')}
+            sideValue={sim.debtRatio != null ? pct(sim.debtRatio) : null}
+            sideColor={ok ? theme.colors.success : theme.colors.error}
+            onPress={bar.showResult}
+          />
+        </View>
       </KeyboardAvoidingView>
     </SafeAreaView>
   );
@@ -270,6 +294,7 @@ const styles = StyleSheet.create({
   button: { minHeight: 50, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginTop: 4 },
   buttonText: { fontSize: 15, fontWeight: '700' },
   note: { fontSize: 12, lineHeight: 17, marginTop: 12, paddingHorizontal: 4 },
+  details: { paddingHorizontal: 4 },
 });
 
 export default HomeBuyScreen;

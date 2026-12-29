@@ -15,6 +15,7 @@ import { useTheme } from '../theme/theme';
 import { usePortfolio } from '../context/PortfolioContext';
 import { useSettings } from '../context/SettingsContext';
 import { usePlanning } from '../context/PlanningContext';
+import Details from '../components/Details';
 import AllocationChart from '../components/AllocationChart';
 import AssetLogo from '../components/AssetLogo';
 import SegmentedControl from '../components/SegmentedControl';
@@ -142,9 +143,7 @@ const DiversificationScreen = ({ navigation }) => {
                   ) : (
                     <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>{t('diversification.holdingsEmpty')}</Text>
                   )}
-                  <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>
-                    {t('diversification.holdingsSource', { date: formatDate(HOLDINGS_AS_OF, { locale }) })}
-                  </Text>
+                  <Details texts={[t('diversification.holdingsSource', { date: formatDate(HOLDINGS_AS_OF, { locale }) })]} />
                 </View>
 
                 {pairs.length > 0 && (
@@ -224,9 +223,7 @@ const DiversificationScreen = ({ navigation }) => {
               })}
             </View>
 
-            <Text style={[styles.source, { color: theme.colors.textTertiary }]}>
-              {t('diversification.source', { date: formatDate(EXPOSURE_AS_OF, { locale }) })}
-            </Text>
+            <Details texts={[t('diversification.source', { date: formatDate(EXPOSURE_AS_OF, { locale }) })]} style={styles.details} />
           </>
         )}
       </ScrollView>
@@ -258,7 +255,7 @@ const styles = StyleSheet.create({
   rowSub: { fontSize: 12 },
   rowValue: { fontSize: 13, fontWeight: '600', fontVariant: ['tabular-nums'] },
   rowRight: { alignItems: 'flex-end', gap: 2 },
-  source: { fontSize: 11, lineHeight: 15, marginTop: 4, paddingHorizontal: 4 },
+  details: { paddingHorizontal: 4 },
 });
 
 export default DiversificationScreen;

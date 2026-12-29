@@ -1,0 +1,6 @@
+Les écrans des outils sont plus simples.
+- Achat immobilier, Indépendance, Patrimoine futur : le résultat reste affiché pendant les réglages.
+- Les explications sont rangées derrière « Comment c'est calculé ».
+- Rééquilibrage : le prochain versement passe en premier.
+- Objectifs : le formulaire s'ouvre avec un bouton.
+- Frais et Marchés : des onglets.

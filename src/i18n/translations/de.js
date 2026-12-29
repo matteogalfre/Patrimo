@@ -22,6 +22,8 @@ export default {
     enabled: 'Aktiviert',
     disabled: 'Deaktiviert',
     clear: 'Leeren',
+    howCalculated: 'So wird gerechnet',
+    modify: 'Ändern',
   },
 
   nav: {
@@ -413,7 +415,8 @@ export default {
       missed: 'Entgangener Gewinn, wenn diese {{amount}} {{count}} Jahre auf deinen Konten bleiben:',
       zero: 'Bewege den Regler, um zu sehen, was ein Teil deines Bargelds bringen würde.',
     },
-    note: 'Ausgangspunkt ist dein heutiges Vermögen ({{start}}). In heutigen Euro: Renditen nach Inflation (Sparkonten gleichen sie ungefähr aus), vor Steuern. Dieselben Annahmen wie im Bildschirm Unabhängigkeit. Eine Hochrechnung, keine Prognose.',
+    note: 'Ausgangspunkt ist dein heutiges Vermögen ({{start}}). In heutigen Euro: Renditen nach Inflation (Sparkonten gleichen sie ungefähr aus), vor Steuern. Dieselben Annahmen wie im Bildschirm Unabhängigkeit.',
+    disclaimer: 'Eine Hochrechnung, keine Prognose.',
     investedMonthly: 'Monatlich investiert',
     kept: 'Auf deinen Konten zurückgelegt',
     hintBudget: 'Laut deinem Budget: {{invest}} investiert zur gewählten Rendite und {{kept}}, die zum Zinssatz deiner Sparkonten auf deinen Konten bleiben.',
@@ -708,6 +711,7 @@ export default {
     nextBest: 'Dein Broker ist für diese Käufe schon der günstigste.',
     nextCheapest: 'Am günstigsten für diese Käufe: {{broker}}, {{amount}} pro Jahr.',
     nextNote: 'Kosten über ein Jahr mit den aktuellen Preislisten. „Sparplan“: der automatische Sparplan des Brokers, oft kostenlos, aber zu festen Terminen und mit begrenzter Titelauswahl.',
+    tabs: { etf: 'ETFs', brokerage: 'Ordergebühren', brokers: 'Andere Broker' },
   },
 
   goals: {
@@ -1094,10 +1098,12 @@ export default {
       one: 'Mit {{amount}} mehr pro Monat wärst du etwa {{count}} Jahr früher am Ziel.',
       other: 'Mit {{amount}} mehr pro Monat wärst du etwa {{count}} Jahre früher am Ziel.',
     },
-    assumptions: 'In heutigen Euro: {{mu}} durchschnittliche Rendite pro Jahr und {{sigma}} Volatilität (wie stark ein Jahr schwanken kann), nach deiner Aufteilung. Wahrscheinlichkeiten, keine Versprechen.',
+    assumptions: 'In heutigen Euro: {{mu}} durchschnittliche Rendite pro Jahr und {{sigma}} Volatilität (wie stark ein Jahr schwanken kann), nach deiner Aufteilung.',
+    disclaimer: 'Wahrscheinlichkeiten, keine Versprechen.',
     chartHint: 'Grüne Linie: das Zielkapital. Wo dein Verlauf sie kreuzt, könnten deine Anlagen deinen Lebensstil bezahlen. Blasse Linien: eine Chance von zehn, besser oder schlechter abzuschneiden.',
     atAge: 'mit {{age}}',
     likelyAge: '(mit {{age}})',
+    oddsTitle: 'Chance, das Ziel erreicht zu haben',
   },
 
   profile: {
@@ -1713,7 +1719,9 @@ export default {
     createGoal: 'Eigenkapital-Ziel anlegen ({{amount}})',
     openGoal: 'Mein Eigenkapital-Ziel ansehen',
     fromGoal: 'Kauf simulieren, um den Betrag festzulegen',
-    note: 'Richtwerte (Frankreich): Notarkosten etwa 7,5 % im Bestand und 2,5 % im Neubau; HCSF-Regel, höchstens 35 % Verschuldung inkl. Versicherung, über höchstens 25 Jahre. Eine Simulation, kein Kreditangebot.',
+    note: 'Richtwerte (Frankreich): Notarkosten etwa 7,5 % im Bestand und 2,5 % im Neubau; HCSF-Regel, höchstens 35 % Verschuldung inkl. Versicherung, über höchstens 25 Jahre.',
+    disclaimer: 'Eine Simulation, kein Kreditangebot.',
+    ratioShort: 'Verschuldung',
   },
 
   markets: {
@@ -1807,6 +1815,7 @@ export default {
     alertLine: '{{market}}: {{day}} am letzten Handelstag, {{high}} unter dem Hoch',
     alertLineYear: '{{market}}: {{day}} am letzten Handelstag, {{high}} unter dem Jahreshoch',
     alertSub: 'Was die Geschichte sagt und was es für dich bedeutet',
+    tabs: { now: 'Heute', history: 'Rückblick', plan: 'Mein Plan' },
   },
 
   broker: {

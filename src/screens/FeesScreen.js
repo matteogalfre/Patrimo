@@ -5,7 +5,7 @@
  * indice, un fonds actif, et les mêmes ordres chez les autres courtiers.
  */
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -16,6 +16,8 @@ import { useSettings } from '../context/SettingsContext';
 import { usePlanning } from '../context/PlanningContext';
 import { BarChart } from '../components/charts';
 import AssetLogo from '../components/AssetLogo';
+import Details from '../components/Details';
+import SegmentedControl from '../components/SegmentedControl';
 import { effectiveTers, scanFees, terInfo } from '../core/fees';
 import { BROKERAGE_LEVELS, compareBrokers, levelOf, nextPurchasesCost, peerComparison, savingsVersus, TER_LEVELS } from '../core/feeInsights';
 import { useMyNumbers } from '../hooks/useMyNumbers';
@@ -39,6 +41,7 @@ const FeesScreen = ({ navigation, route }) => {
   const { fees, brokerRules, ttf, accountInstitutions, plans } = usePlanning();
   const monthlyInvest = useMyNumbers().monthlyInvest || 0;
   const account = route?.params?.account || null;
+  const [pickedTab, setPickedTab] = useState(null);
 
   const held = useMemo(
     () => (account ? positions.filter((p) => p.account === account && p.isHeld) : assets.filter((a) => a.isHeld)),
@@ -94,6 +97,13 @@ const FeesScreen = ({ navigation, route }) => {
   const cardStyle = [styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }];
   const { ter, brokerage } = scan;
   const max = Math.max(ter.yearly, brokerage.last12.fees, 1);
+  // Un onglet par sujet, seulement s'il a quelque chose à montrer.
+  const tabs = [
+    (ter.lines.length > 0 || scan.missingTer.length > 0) && 'etf',
+    brokerage.byYear.some((y) => y.fees > 0) && 'brokerage',
+    (comparisons.length > 0 || upcoming?.accounts.length > 0) && 'brokers',
+  ].filter(Boolean);
+  const tab = tabs.includes(pickedTab) ? pickedTab : tabs[0];
   const empty = scan.yearly <= 0 && !scan.missingTer.length && !brokerage.byYear.some((y) => y.fees > 0);
 
   const share = (label, value, color) => (
@@ -177,13 +187,26 @@ const FeesScreen = ({ navigation, route }) => {
                   {t('fees.lossLine', { amount: formatAmount(scan.overYears, { decimals: 0 }), count: scan.years })}
                 </Text>
               )}
-              <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>
-                {t('fees.scanNote', { rate: formatPercent(SCENARIOS.median, { showSign: false, decimals: 0 }) })}{ACTIVE_FUND_TER ? ` ${t('fees.activeSource', { source: ACTIVE_FUND_TER.label })}` : ''}
-              </Text>
+              <Details
+                texts={[
+                  t('fees.scanNote', { rate: formatPercent(SCENARIOS.median, { showSign: false, decimals: 0 }) }),
+                  ACTIVE_FUND_TER && t('fees.activeSource', { source: ACTIVE_FUND_TER.label }),
+                ]}
+              />
             </View>
 
+            {tabs.length > 1 && (
+              <SegmentedControl
+                options={tabs.map((key) => ({ key, label: t(`fees.tabs.${key}`) }))}
+                value={tab}
+                onChange={setPickedTab}
+                fill
+                style={styles.tabs}
+              />
+            )}
+
             {/* ETF et fonds */}
-            {(ter.lines.length > 0 || scan.missingTer.length > 0) && (
+            {tab === 'etf' && (
               <View style={cardStyle}>
                 <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('fees.terTitle')}</Text>
                 {ter.lines.map((l, i) => (
@@ -249,7 +272,7 @@ const FeesScreen = ({ navigation, route }) => {
             )}
 
             {/* Courtage */}
-            {brokerage.byYear.some((y) => y.fees > 0) && (
+            {tab === 'brokerage' && (
               <View style={cardStyle}>
                 <Text style={[styles.cardTitle, { color: theme.colors.text }]}>{t('fees.brokerageTitle')}</Text>
                 <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
@@ -305,7 +328,7 @@ const FeesScreen = ({ navigation, route }) => {
             )}
 
             {/* Tes ordres chez les autres courtiers */}
-            {comparisons.map((c) => {
+            {tab === 'brokers' && comparisons.map((c) => {
               const current = normalizeRule(brokerRules?.[c.account]);
               const currentId = current?.type === 'tariff' ? current.id : null;
               const best = c.options[0];
@@ -354,13 +377,12 @@ const FeesScreen = ({ navigation, route }) => {
                       ? t('fees.compareCheaper', { broker: tariffLabel(best.tariff), amount: formatAmount(cheaper, { decimals: 0 }) })
                       : t('fees.compareBest')}
                   </Text>
-                  <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>{t('fees.compareNote')}</Text>
                 </View>
               );
             })}
 
             {/* Tes achats des 12 prochains mois, chez chaque courtier */}
-            {upcoming?.accounts.map((c) => {
+            {tab === 'brokers' && upcoming?.accounts.map((c) => {
               const current = normalizeRule(brokerRules?.[c.account]);
               const currentId = current?.type === 'tariff' ? current.id : null;
               const best = c.options[0];
@@ -411,10 +433,15 @@ const FeesScreen = ({ navigation, route }) => {
                         ? t('fees.nextBest')
                         : t('fees.nextCheapest', { broker: tariffLabel(best.tariff), amount: formatAmount(best.total, { decimals: 0 }) })}
                   </Text>
-                  <Text style={[styles.footnote, { color: theme.colors.textTertiary }]}>{t('fees.nextNote')}</Text>
                 </View>
               );
             })}
+            {tab === 'brokers' && (
+              <Details
+                texts={[comparisons.length > 0 && t('fees.compareNote'), upcoming?.accounts.length > 0 && t('fees.nextNote')]}
+                style={styles.details}
+              />
+            )}
           </>
         )}
       </ScrollView>
@@ -431,6 +458,8 @@ const styles = StyleSheet.create({
   empty: { alignItems: 'center', paddingTop: 64, paddingHorizontal: 24, gap: 12 },
   emptyText: { fontSize: 14, lineHeight: 20, textAlign: 'center' },
   card: { borderRadius: 16, borderWidth: 1, padding: 16, marginBottom: 12 },
+  tabs: { marginBottom: 12 },
+  details: { paddingHorizontal: 4 },
   label: { fontSize: 13, fontWeight: '500' },
   big: { fontSize: 30, fontWeight: '700', marginTop: 2, fontVariant: ['tabular-nums'] },
   sub: { fontSize: 13, lineHeight: 18, marginTop: 4 },
