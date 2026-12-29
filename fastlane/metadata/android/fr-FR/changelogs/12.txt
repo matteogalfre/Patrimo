@@ -1,0 +1,1 @@
+Corrige la 1.4.0, qui s'arrêtait dès l'ouverture. Tes données ne sont pas touchées.

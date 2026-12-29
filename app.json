@@ -2,7 +2,7 @@
   "expo": {
     "name": "Patrimo",
     "slug": "patrimo",
-    "version": "1.4.0",
+    "version": "1.4.1",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "icon": "./assets/icon.png",
@@ -90,7 +90,8 @@
       "expo-localization",
       "expo-secure-store",
       "expo-sharing",
-      "expo-status-bar"
+      "expo-status-bar",
+      "./plugins/withoutMinify"
     ],
     "extra": {
       "eas": {
