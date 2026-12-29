@@ -369,6 +369,13 @@ export default {
       line: '≈ {{amount}} expected around {{date}}',
       enter: 'Enter',
       dismiss: 'Not received',
+      snooze: 'Not yet',
+      snoozed: '{{name}}: asking again on {{date}}.',
+      dismissed: '{{name}}: dismissed.',
+      undo: 'Undo',
+      asideTitle: 'Dividends set aside',
+      asideSnoozed: 'Asking again on {{date}}',
+      restore: 'Restore',
     },
   },
 
@@ -511,6 +518,31 @@ export default {
     importSuccessTitle: 'Import complete',
     importDone: '{{count}} item(s) imported.',
     importSkipped: '{{count}} incomplete line(s) skipped (no symbol, quantity or date).',
+    importKept: {
+      one: '1 account, loan or property differs in the file: the one on your phone is kept.',
+      other: '{{count}} accounts, loans or properties differ in the file: the ones on your phone are kept.',
+    },
+    importChangedTitle: {
+      one: '1 different entry',
+      other: '{{count}} different entries',
+    },
+    importChangedQuestion: 'Already in the app, but changed in the file. Replace them?',
+    importChangedMore: {
+      one: 'and 1 more',
+      other: 'and {{count}} more',
+    },
+    importChangedDetails: 'other details',
+    importChangedFees: 'fees',
+    importChangedReplace: 'Replace',
+    importChangedKeep: 'Keep mine',
+    importChangedKept: {
+      one: '1 entry kept as is.',
+      other: '{{count}} entries kept as is.',
+    },
+    importChangedReplaced: {
+      one: '1 entry replaced.',
+      other: '{{count}} entries replaced.',
+    },
     importUnknown: 'This file is not a Patrimo backup.',
 
     preferences: 'Preferences',
@@ -582,26 +614,23 @@ export default {
 
   tools: {
     groups: {
-      wealth: 'My wealth',
-      projects: 'My plans',
-      manage: 'Day to day',
+      daily: 'Day to day',
+      analyze: 'Analyze',
+      future: 'Plan ahead',
+      situation: 'About me',
     },
-    names: {
-      income: 'Passive income',
-      diversification: 'Diversification',
-      fees: 'Fees',
-      benchmark: 'Compare',
-      tax: 'Tax',
-      markets: 'Markets',
-      goals: 'Goals',
-      projection: 'Projection',
-      independence: 'Independence',
-      homeBuy: 'Buying a home',
-      budget: 'Budget',
-      plans: 'Scheduled buys',
-      rebalance: 'Rebalancing',
-      wealth: 'Property and loans',
-      profile: 'My profile',
+    // Le chiffre clé à droite de chaque outil.
+    values: {
+      left: '{{amount}} left',
+      perYear: '{{amount}}/year',
+      due: {
+        one: '1 to do',
+        other: '{{count}} to do',
+      },
+      gap: {
+        one: '1 point off',
+        other: '{{count}} points off',
+      },
     },
   },
 

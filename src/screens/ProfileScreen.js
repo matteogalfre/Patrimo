@@ -39,6 +39,7 @@ import { brokerageFees, computeFees, effectiveTers } from '../core/fees';
 import { buildPlan, profileTargets, PROFILES, scoreProfile, STOCK_SHARE, visibleQuestions } from '../core/profile';
 import { formatDate, formatPercent } from '../utils/formatters';
 import { useMyNumbers } from '../hooks/useMyNumbers';
+import { BACK_IF_OPEN } from '../constants/navigation';
 
 const OPTION_ICONS = {
   work: { stable: 'shield-checkmark-outline', contract: 'hourglass-outline', freelance: 'rocket-outline', student: 'school-outline', retired: 'sunny-outline', jobless: 'search-outline' },
@@ -270,7 +271,7 @@ const ProfileScreen = ({ navigation, route }) => {
   const applyTargets = () => {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     setTargets(targets);
-    navigation.navigate('Rebalance');
+    navigation.navigate('Rebalance', undefined, BACK_IF_OPEN);
   };
 
   const cardStyle = [styles.card, { backgroundColor: theme.colors.surface, borderColor: theme.colors.border }];
@@ -468,7 +469,7 @@ const ProfileScreen = ({ navigation, route }) => {
             <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>
               {t(numbers.fromBudget ? 'profile.numbersFromBudget' : 'profile.numbersFromAnswers')}
             </Text>
-            <TouchableOpacity onPress={() => navigation.navigate('Budget')} style={[styles.secondary, { borderColor: theme.colors.primary }]} accessibilityRole="button">
+            <TouchableOpacity onPress={() => navigation.navigate('Budget', undefined, BACK_IF_OPEN)} style={[styles.secondary, { borderColor: theme.colors.primary }]} accessibilityRole="button">
               <Ionicons name="git-network-outline" size={16} color={theme.colors.primary} />
               <Text style={[styles.secondaryText, { color: theme.colors.primary }]}>{t('profile.openBudget')}</Text>
             </TouchableOpacity>
@@ -511,7 +512,7 @@ const ProfileScreen = ({ navigation, route }) => {
               <Animated.View key={item.key} entering={FadeInDown.delay(350 + i * 70).duration(260)}>
                 <Row
                   style={[styles.step, i < todo.length - 1 && { borderBottomColor: theme.colors.borderLight, borderBottomWidth: StyleSheet.hairlineWidth }]}
-                  {...(item.route ? { onPress: () => navigation.navigate(item.route), accessibilityRole: 'button' } : {})}
+                  {...(item.route ? { onPress: () => navigation.navigate(item.route, undefined, BACK_IF_OPEN), accessibilityRole: 'button' } : {})}
                 >
                   <View style={[styles.stepBadge, { backgroundColor: item.status === 'todo' ? theme.colors.primary : 'transparent' }]}>
                     {item.status === 'todo'
@@ -546,7 +547,7 @@ const ProfileScreen = ({ navigation, route }) => {
 
         {onboarding && (
           <>
-            <TouchableOpacity style={[styles.cta, { backgroundColor: theme.colors.primary }]} onPress={() => navigation.navigate('Budget')} accessibilityRole="button">
+            <TouchableOpacity style={[styles.cta, { backgroundColor: theme.colors.primary }]} onPress={() => navigation.navigate('Budget', undefined, BACK_IF_OPEN)} accessibilityRole="button">
               <Text style={[styles.ctaText, { color: theme.colors.onPrimary }]}>{t('profile.nextBudget')}</Text>
             </TouchableOpacity>
             <TouchableOpacity onPress={() => navigation.goBack()} style={styles.later} accessibilityRole="button">

@@ -197,30 +197,46 @@ const PAYMENT_DELAY = 3 * DAY;
 // Au-delà, un dividende saisi ne correspond plus à ce détachement.
 const PAYMENT_MAX = 75 * DAY;
 
+const SNOOZE_DAYS = 7;
+
+/** « Pas encore » : jour (AAAA-MM-JJ) où reproposer le dividende. */
+export const snoozeUntil = (today = new Date()) => {
+  const d = new Date(today);
+  d.setDate(d.getDate() + SNOOZE_DAYS);
+  return formatDateKey(d);
+};
+const isSnoozed = (snoozed, key, now) => !!snoozed[key] && formatDateKey(new Date(now)) < snoozed[key];
+/** Un dividende reporté est attendu : on le propose deux fois plus longtemps. */
+const dueWindow = (snoozed, key) => (snoozed[key] ? 2 * DUE_WINDOW : DUE_WINDOW);
+
 /** Détachements récents d'un titre détenu la veille, sans dividende saisi en face. */
-const dueFromCalendar = ({ dividends, transactions, calendar, abroad, now, dismissed }) => {
+const dueFromCalendar = ({ dividends, transactions, calendar, abroad, now, dismissed, snoozed }) => {
   const out = [];
   calendarHoldings(calendar, transactions).forEach(({ assetId, account, symbol, name }) => {
     const events = eventsOf(calendar, assetId);
-    // Chaque dividende saisi répond au dernier détachement qui le précède.
+    // Un dividende saisi depuis la carte garde son détachement ; les autres
+    // répondent au dernier qui les précède.
     const entered = new Set(dividends.filter((d) => d.assetId === assetId && (!d.account || d.account === account)).map((d) => {
+      if (d.exDate && events.some((e) => e.date === d.exDate)) return d.exDate;
       const time = new Date(d.date).getTime();
       const before = events.filter((e) => noon(e.date) <= time + PAYMENT_DELAY && time - noon(e.date) <= PAYMENT_MAX);
       return before.reduce((last, e) => (!last || e.date > last ? e.date : last), null);
     }));
     events.forEach((e) => {
       const age = now - noon(e.date);
-      if (age < PAYMENT_DELAY || age > DUE_WINDOW || entered.has(e.date)) return;
       const key = `${assetId}:${account}:${e.date}`;
+      if (age < PAYMENT_DELAY || age > dueWindow(snoozed, key) || entered.has(e.date)) return;
       // Écarté avant les détachements officiels : la clé était le mois du versement.
       const months = [e.date.slice(0, 7), monthKey(new Date(noon(e.date) + 30 * DAY))];
-      if (dismissed.includes(key) || months.some((m) => dismissed.includes(`${assetId}:${m}`))) return;
+      const keys = [...new Set([key, ...months.map((m) => `${assetId}:${m}`)])];
+      if (keys.some((k) => dismissed.includes(k)) || isSnoozed(snoozed, key, now)) return;
       const shares = quantityAt(transactions, assetId, account, eveOf(e.date));
       if (shares <= DUST) return;
       const gross = Math.round(shares * e.amount * 100) / 100;
       const net = netDividend({ gross, account, symbol, year: Number(e.date.slice(0, 4)), abroad });
       out.push({
         key,
+        keys,
         assetId,
         symbol,
         name,
@@ -243,21 +259,21 @@ const dueFromCalendar = ({ dividends, transactions, calendar, abroad, now, dismi
  * dividende reçu il y a environ un an en appelle un à la même période, montant
  * ajusté à la quantité détenue.
  *
- * @param {{dividends: object[], transactions: object[], calendar?: object, abroad?: boolean, today?: Date, dismissed?: string[]}} params
- * @returns {Array<{key: string, assetId: string, symbol: string, name: string, account: string, date: string, amount: number, currency: string, exDate?: string, isGross?: boolean}>}
+ * @param {{dividends: object[], transactions: object[], calendar?: object, abroad?: boolean, today?: Date, dismissed?: string[], snoozed?: Object<string, string>}} params
+ * @returns {Array<{key: string, keys: string[], assetId: string, symbol: string, name: string, account: string, date: string, amount: number, currency: string, exDate?: string, isGross?: boolean}>}
  */
-export const dueDividends = ({ dividends = [], transactions = [], calendar = {}, abroad = false, today = new Date(), dismissed = [] }) => {
+export const dueDividends = ({ dividends = [], transactions = [], calendar = {}, abroad = false, today = new Date(), dismissed = [], snoozed = {} }) => {
   const now = today.getTime();
   const MATCH = 45 * DAY;
-  const out = dueFromCalendar({ dividends, transactions, calendar, abroad, now, dismissed });
+  const out = dueFromCalendar({ dividends, transactions, calendar, abroad, now, dismissed, snoozed });
   dividends.forEach((d) => {
     if (!d.assetId || eventsOf(calendar, d.assetId).length) return;
     const next = new Date(d.date);
     next.setFullYear(next.getFullYear() + 1);
     const due = next.getTime();
-    if (due > now || now - due > DUE_WINDOW) return;
     const key = `${d.assetId}:${monthKey(next)}`;
-    if (dismissed.includes(key) || out.some((x) => x.key === key)) return;
+    if (due > now || now - due > dueWindow(snoozed, key)) return;
+    if (dismissed.includes(key) || isSnoozed(snoozed, key, now) || out.some((x) => x.key === key)) return;
     const already = dividends.some((x) => x.assetId === d.assetId && Math.abs(new Date(x.date).getTime() - due) <= MATCH);
     if (already) return;
     const current = quantityAt(transactions, d.assetId, d.account, now);
@@ -266,6 +282,7 @@ export const dueDividends = ({ dividends = [], transactions = [], calendar = {},
     const ratio = then > DUST ? current / then : 1;
     out.push({
       key,
+      keys: [key],
       assetId: d.assetId,
       symbol: d.symbol,
       name: d.name || d.symbol,
@@ -276,6 +293,20 @@ export const dueDividends = ({ dividends = [], transactions = [], calendar = {},
     });
   });
   return out.sort((a, b) => (a.date < b.date ? -1 : 1));
+};
+
+/**
+ * Dividendes mis de côté, pour pouvoir revenir dessus : écartés (« Pas reçu »)
+ * ou reportés (« Pas encore », avec la date `until`), tant qu'ils seraient
+ * encore proposés sans ça.
+ */
+export const setAsideDividends = ({ dismissed = [], snoozed = {}, today = new Date(), ...params }) => {
+  const shown = new Set(dueDividends({ ...params, today, dismissed, snoozed }).map((d) => d.key));
+  // Date passée : elle ne cache plus rien, mais garde la fenêtre allongée.
+  const awake = Object.fromEntries(Object.keys(snoozed).map((k) => [k, '0000-00-00']));
+  return dueDividends({ ...params, today, snoozed: awake })
+    .filter((d) => !shown.has(d.key))
+    .map((d) => ({ ...d, until: d.keys.some((k) => dismissed.includes(k)) ? null : snoozed[d.key] }));
 };
 
 /**

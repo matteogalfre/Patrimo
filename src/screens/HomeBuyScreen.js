@@ -22,6 +22,7 @@ import { DEFAULT_INSURANCE, DEFAULT_RATES, MAX_DEBT_RATIO, maxPurchase, simulate
 import { formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
 import { reserveMonths } from '../core/profile';
+import { BACK_IF_OPEN } from '../constants/navigation';
 
 const parseNum = (s) => {
   const n = Number(normalizeNumber(s ?? ''));
@@ -221,7 +222,7 @@ const HomeBuyScreen = ({ navigation }) => {
                 setGoalAdded(true);
                 Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
               }
-              navigation.navigate('Goals');
+              navigation.navigate('Goals', undefined, BACK_IF_OPEN);
             }}
             accessibilityRole="button"
           >

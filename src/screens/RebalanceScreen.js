@@ -41,6 +41,7 @@ import { formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
 import { splitCash } from '../core/cash';
 import { DEFAULT_MONTHLY } from '../core/budget';
+import { BACK_IF_OPEN } from '../constants/navigation';
 
 const STEP = 5;
 const roundTo = (v, step) => Math.round(v / step) * step;
@@ -141,7 +142,7 @@ const RebalanceScreen = ({ navigation }) => {
               })}
             </View>
             {!fund && (
-              <TouchableOpacity onPress={() => navigation.navigate('Goals')} accessibilityRole="button">
+              <TouchableOpacity onPress={() => navigation.navigate('Goals', undefined, BACK_IF_OPEN)} accessibilityRole="button">
                 <Text style={[styles.small, { color: theme.colors.primary }]}>{t('rebalance.fundMissing')}</Text>
               </TouchableOpacity>
             )}

@@ -369,6 +369,13 @@ export default {
       line: '≈ {{amount}} previsto por volta de {{date}}',
       enter: 'Registar',
       dismiss: 'Não recebido',
+      snooze: 'Ainda não',
+      snoozed: '{{name}}: proposto de novo a {{date}}.',
+      dismissed: '{{name}}: posto de lado.',
+      undo: 'Anular',
+      asideTitle: 'Dividendos postos de lado',
+      asideSnoozed: 'Proposto de novo a {{date}}',
+      restore: 'Repor',
     },
   },
 
@@ -511,6 +518,31 @@ export default {
     importSuccessTitle: 'Importação concluída',
     importDone: '{{count}} elemento(s) importado(s).',
     importSkipped: '{{count}} linha(s) incompleta(s) ignorada(s) (sem símbolo, quantidade ou data).',
+    importKept: {
+      one: '1 conta, crédito ou imóvel é diferente no ficheiro: fica o do telemóvel.',
+      other: '{{count}} contas, créditos ou imóveis são diferentes no ficheiro: ficam os do telemóvel.',
+    },
+    importChangedTitle: {
+      one: '1 operação diferente',
+      other: '{{count}} operações diferentes',
+    },
+    importChangedQuestion: 'Já estão na app, mas alteradas no ficheiro. Substituir?',
+    importChangedMore: {
+      one: 'e mais 1',
+      other: 'e mais {{count}}',
+    },
+    importChangedDetails: 'outros detalhes',
+    importChangedFees: 'comissões',
+    importChangedReplace: 'Substituir',
+    importChangedKeep: 'Manter as minhas',
+    importChangedKept: {
+      one: '1 operação mantida como está.',
+      other: '{{count}} operações mantidas como estão.',
+    },
+    importChangedReplaced: {
+      one: '1 operação substituída.',
+      other: '{{count}} operações substituídas.',
+    },
     importUnknown: 'Este ficheiro não é uma cópia de segurança do Patrimo.',
 
     preferences: 'Preferências',
@@ -582,26 +614,23 @@ export default {
 
   tools: {
     groups: {
-      wealth: 'O meu património',
-      projects: 'Os meus projetos',
-      manage: 'No dia a dia',
+      daily: 'No dia a dia',
+      analyze: 'Analisar',
+      future: 'Preparar o futuro',
+      situation: 'A minha situação',
     },
-    names: {
-      income: 'Rendimentos passivos',
-      diversification: 'Diversificação',
-      fees: 'Custos',
-      benchmark: 'Comparar',
-      tax: 'Impostos',
-      markets: 'Mercados',
-      goals: 'Objetivos',
-      projection: 'Projeção',
-      independence: 'Independência',
-      homeBuy: 'Comprar casa',
-      budget: 'Orçamento',
-      plans: 'Compras programadas',
-      rebalance: 'Reequilíbrio',
-      wealth: 'Imóveis e créditos',
-      profile: 'O meu perfil',
+    // Le chiffre clé à droite de chaque outil.
+    values: {
+      left: 'sobram {{amount}}',
+      perYear: '{{amount}}/ano',
+      due: {
+        one: '1 por fazer',
+        other: '{{count}} por fazer',
+      },
+      gap: {
+        one: '1 ponto de diferença',
+        other: '{{count}} pontos de diferença',
+      },
     },
   },
 

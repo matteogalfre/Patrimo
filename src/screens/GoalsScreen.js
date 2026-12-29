@@ -33,6 +33,7 @@ import { reserveMonths } from '../core/profile';
 import { formatDate, formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
 import { useAccounts } from '../hooks/useAccounts';
+import { BACK_IF_OPEN } from '../constants/navigation';
 
 const parseNum = (s) => {
   const n = Number(normalizeNumber(s ?? ''));
@@ -190,7 +191,7 @@ const GoalsScreen = ({ navigation }) => {
             <Text style={[styles.sub, { color: theme.colors.textSecondary }]}>{t('goals.fund.intro')}</Text>
             <Text style={[styles.fieldLabel, { color: theme.colors.text }]}>{t('goals.fund.expenses')}</Text>
             {expensesFromBudget ? (
-              <TouchableOpacity onPress={() => navigation.navigate('Budget')} accessibilityRole="button" style={styles.link}>
+              <TouchableOpacity onPress={() => navigation.navigate('Budget', undefined, BACK_IF_OPEN)} accessibilityRole="button" style={styles.link}>
                 <Text style={[styles.sub, { color: theme.colors.text }]}>
                   {t('goals.fund.fromBudget', { amount: formatAmount(numbers.expenses, { decimals: 0 }) })}
                 </Text>
@@ -252,7 +253,7 @@ const GoalsScreen = ({ navigation }) => {
                 </Text>
                 <Text style={[styles.counted, { color: theme.colors.textTertiary }]}>{t('goals.fund.counted')}</Text>
                 {fund.level === 'high' && (
-                  <TouchableOpacity onPress={() => navigation.navigate('Projection')} accessibilityRole="button" style={styles.link}>
+                  <TouchableOpacity onPress={() => navigation.navigate('Projection', undefined, BACK_IF_OPEN)} accessibilityRole="button" style={styles.link}>
                     <Text style={[styles.linkText, { color: theme.colors.primary }]}>{t('goals.fund.simulate')}</Text>
                   </TouchableOpacity>
                 )}
@@ -348,7 +349,7 @@ const GoalsScreen = ({ navigation }) => {
             </View>
             {!!suggestionHint && <Text style={[styles.counted, { color: theme.colors.textTertiary }]}>{suggestionHint}</Text>}
             {kind === 'home' && (
-              <TouchableOpacity onPress={() => navigation.navigate('HomeBuy')} accessibilityRole="button" style={styles.link}>
+              <TouchableOpacity onPress={() => navigation.navigate('HomeBuy', undefined, BACK_IF_OPEN)} accessibilityRole="button" style={styles.link}>
                 <Text style={[styles.linkText, { color: theme.colors.primary }]}>{t('homeBuy.fromGoal')}</Text>
               </TouchableOpacity>
             )}

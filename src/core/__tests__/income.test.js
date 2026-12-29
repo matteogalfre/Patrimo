@@ -155,6 +155,44 @@ describe('dividendes publiés par le marché', () => {
     expect(nextDay.map((d) => d.exDate)).toEqual(['2026-07-01', '2026-07-01']);
   });
 
+  test('« Pas encore » : caché une semaine, puis reproposé même au-delà de quatre mois', () => {
+    const { snoozeUntil } = require('../income');
+    const key = 'stock:AAA.PA:CTO:2026-10-01';
+    const snoozed = { [key]: snoozeUntil(now) };
+    expect(snoozed[key]).toBe('2026-12-27');
+    expect(due({ snoozed }).map((d) => d.key)).not.toContain(key);
+    expect(due({ snoozed, today: new Date('2026-12-26T23:00:00') }).map((d) => d.key)).not.toContain(key);
+    expect(due({ snoozed, today: new Date('2026-12-27T00:30:00') }).map((d) => d.key)).toContain(key);
+    // 140 jours après le détachement : seul celui qu'on attend encore reste.
+    expect(due({ snoozed, today: new Date('2027-02-18T12:00:00') }).filter((d) => d.exDate === '2026-10-01').map((d) => d.key)).toEqual([key]);
+  });
+
+  test('mis de côté : écartés et reportés, avec de quoi les rétablir', () => {
+    const { setAsideDividends } = require('../income');
+    const args = {
+      transactions, calendar, today: now,
+      dismissed: ['stock:AAA.PA:2026-10'], // ancienne clé au mois
+      snoozed: { 'stock:KO:CTO:2026-11-30': '2026-12-27' },
+    };
+    const aside = setAsideDividends(args);
+    expect(aside.map((d) => [d.symbol, d.account, d.until])).toEqual([
+      ['AAA.PA', 'CTO', null], ['AAA.PA', 'PEA', null], ['KO', 'CTO', '2026-12-27'],
+    ]);
+    const dismissed = args.dismissed.filter((k) => !aside[0].keys.includes(k));
+    expect(due({ dismissed })).toHaveLength(3);
+    // Une fois saisi, il n'est plus mis de côté.
+    expect(setAsideDividends({ ...args, dividends: [saved('CTO', '2026-12-04', 'KO')] }).map((d) => d.symbol)).toEqual(['AAA.PA', 'AAA.PA']);
+    expect(setAsideDividends({ transactions, calendar, today: now })).toEqual([]);
+  });
+
+  test('versé après le détachement suivant : il répond à celui d’où il a été saisi', () => {
+    const later = { ...calendar, 'stock:AAA.PA': { currency: 'EUR', events: [...calendar['stock:AAA.PA'].events, { date: '2026-12-10', amount: 1 }] } };
+    const late = saved('CTO', '2026-12-16');
+    const cto = (dividends) => due({ calendar: later, dividends }).filter((d) => d.symbol === 'AAA.PA' && d.account === 'CTO').map((d) => d.exDate);
+    expect(cto([late])).toEqual(['2026-10-01']);
+    expect(cto([{ ...late, exDate: '2026-10-01' }])).toEqual(['2026-12-10']);
+  });
+
   test('à venir : quatre versements par an, jamais comptés deux fois', () => {
     const r = upcomingDividends({ transactions, calendar, fx, today: now, dividends: [saved('CTO', '2026-10-03')] });
     const cto = r.items.filter((i) => i.account === 'CTO' && i.symbol === 'AAA.PA');

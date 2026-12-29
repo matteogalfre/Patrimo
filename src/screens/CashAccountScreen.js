@@ -41,6 +41,7 @@ import { CASH_CURRENCIES } from '../constants/currencies';
 import { currencyName, formatDate, formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
 import { useAccounts } from '../hooks/useAccounts';
+import { BACK_IF_OPEN } from '../constants/navigation';
 
 const parseNum = (s) => {
   const str = normalizeNumber(s ?? '');
@@ -457,7 +458,7 @@ const CashAccountScreen = ({ navigation, route }) => {
                 </TouchableOpacity>
               )}
               {!demo && (
-                <TouchableOpacity onPress={() => navigation.navigate('Wealth')} accessibilityRole="button" style={styles.wealthLink}>
+                <TouchableOpacity onPress={() => navigation.navigate('Wealth', undefined, BACK_IF_OPEN)} accessibilityRole="button" style={styles.wealthLink}>
                   <Ionicons name="home-outline" size={16} color={theme.colors.primary} />
                   <Text style={[styles.wealthLinkText, { color: theme.colors.primary }]}>{t('wealth.addLink')}</Text>
                 </TouchableOpacity>

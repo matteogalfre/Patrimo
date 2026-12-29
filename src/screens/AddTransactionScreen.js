@@ -434,6 +434,8 @@ const AddTransactionScreen = ({ navigation, route }) => {
           date: toStoredDate(date),
           notes: notes.trim() || null,
         };
+        // Versé des mois après : sans son détachement, il répondrait au suivant.
+        if (params.exDate && asset.assetId === params.asset?.assetId && account === params.account) input.exDate = params.exDate;
         if (editingDiv) await updateDividend(editingDiv.id, input);
         else await addDividend(input);
       } else {

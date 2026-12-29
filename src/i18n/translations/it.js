@@ -369,6 +369,13 @@ export default {
       line: '≈ {{amount}} previsto verso il {{date}}',
       enter: 'Registra',
       dismiss: 'Non ricevuto',
+      snooze: 'Non ancora',
+      snoozed: '{{name}}: riproposto il {{date}}.',
+      dismissed: '{{name}}: scartato.',
+      undo: 'Annulla',
+      asideTitle: 'Dividendi messi da parte',
+      asideSnoozed: 'Riproposto il {{date}}',
+      restore: 'Ripristina',
     },
   },
 
@@ -511,6 +518,31 @@ export default {
     importSuccessTitle: 'Importazione completata',
     importDone: '{{count}} elemento/i importato/i.',
     importSkipped: '{{count}} riga/righe incompleta/e ignorata/e (senza simbolo, quantità o data).',
+    importKept: {
+      one: '1 conto, prestito o immobile è diverso nel file: resta quello del telefono.',
+      other: '{{count}} conti, prestiti o immobili sono diversi nel file: restano quelli del telefono.',
+    },
+    importChangedTitle: {
+      one: '1 operazione diversa',
+      other: '{{count}} operazioni diverse',
+    },
+    importChangedQuestion: 'Già nell\'app, ma modificate nel file. Sostituirle?',
+    importChangedMore: {
+      one: 'e 1 altra',
+      other: 'e altre {{count}}',
+    },
+    importChangedDetails: 'altri dettagli',
+    importChangedFees: 'commissioni',
+    importChangedReplace: 'Sostituisci',
+    importChangedKeep: 'Tieni le mie',
+    importChangedKept: {
+      one: '1 operazione mantenuta com\'è.',
+      other: '{{count}} operazioni mantenute come sono.',
+    },
+    importChangedReplaced: {
+      one: '1 operazione sostituita.',
+      other: '{{count}} operazioni sostituite.',
+    },
     importUnknown: 'Questo file non è un backup di Patrimo.',
 
     preferences: 'Preferenze',
@@ -582,26 +614,23 @@ export default {
 
   tools: {
     groups: {
-      wealth: 'Il mio patrimonio',
-      projects: 'I miei progetti',
-      manage: 'Ogni giorno',
+      daily: 'Ogni giorno',
+      analyze: 'Analizzare',
+      future: 'Preparare il futuro',
+      situation: 'La mia situazione',
     },
-    names: {
-      income: 'Rendite passive',
-      diversification: 'Diversificazione',
-      fees: 'Costi',
-      benchmark: 'Confronta',
-      tax: 'Tasse',
-      markets: 'Mercati',
-      goals: 'Obiettivi',
-      projection: 'Proiezione',
-      independence: 'Indipendenza',
-      homeBuy: 'Acquisto casa',
-      budget: 'Budget',
-      plans: 'Acquisti programmati',
-      rebalance: 'Ribilanciamento',
-      wealth: 'Immobili e prestiti',
-      profile: 'Il mio profilo',
+    // Le chiffre clé à droite de chaque outil.
+    values: {
+      left: 'restano {{amount}}',
+      perYear: '{{amount}}/anno',
+      due: {
+        one: '1 da fare',
+        other: '{{count}} da fare',
+      },
+      gap: {
+        one: '1 punto di scarto',
+        other: '{{count}} punti di scarto',
+      },
     },
   },
 

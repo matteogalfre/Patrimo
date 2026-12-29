@@ -369,6 +369,13 @@ export default {
       line: '≈ {{amount}} previsto hacia el {{date}}',
       enter: 'Registrar',
       dismiss: 'No recibido',
+      snooze: 'Todavía no',
+      snoozed: '{{name}}: se volverá a proponer el {{date}}.',
+      dismissed: '{{name}}: descartado.',
+      undo: 'Deshacer',
+      asideTitle: 'Dividendos apartados',
+      asideSnoozed: 'Se volverá a proponer el {{date}}',
+      restore: 'Recuperar',
     },
   },
 
@@ -511,6 +518,31 @@ export default {
     importSuccessTitle: 'Importación completada',
     importDone: '{{count}} elemento(s) importado(s).',
     importSkipped: '{{count}} línea(s) incompleta(s) ignorada(s) (sin símbolo, cantidad o fecha).',
+    importKept: {
+      one: '1 cuenta, préstamo o inmueble es diferente en el archivo: se conserva el del teléfono.',
+      other: '{{count}} cuentas, préstamos o inmuebles son diferentes en el archivo: se conservan los del teléfono.',
+    },
+    importChangedTitle: {
+      one: '1 operación diferente',
+      other: '{{count}} operaciones diferentes',
+    },
+    importChangedQuestion: 'Ya están en la app, pero cambiadas en el archivo. ¿Reemplazarlas?',
+    importChangedMore: {
+      one: 'y 1 más',
+      other: 'y {{count}} más',
+    },
+    importChangedDetails: 'otros detalles',
+    importChangedFees: 'comisión',
+    importChangedReplace: 'Reemplazar',
+    importChangedKeep: 'Conservar las mías',
+    importChangedKept: {
+      one: '1 operación conservada sin cambios.',
+      other: '{{count}} operaciones conservadas sin cambios.',
+    },
+    importChangedReplaced: {
+      one: '1 operación reemplazada.',
+      other: '{{count}} operaciones reemplazadas.',
+    },
     importUnknown: 'Este archivo no es una copia de seguridad de Patrimo.',
 
     preferences: 'Preferencias',
@@ -582,26 +614,23 @@ export default {
 
   tools: {
     groups: {
-      wealth: 'Mi patrimonio',
-      projects: 'Mis proyectos',
-      manage: 'Día a día',
+      daily: 'Día a día',
+      analyze: 'Analizar',
+      future: 'Preparar el futuro',
+      situation: 'Mi situación',
     },
-    names: {
-      income: 'Ingresos pasivos',
-      diversification: 'Diversificación',
-      fees: 'Gastos',
-      benchmark: 'Comparar',
-      tax: 'Impuestos',
-      markets: 'Mercados',
-      goals: 'Objetivos',
-      projection: 'Proyección',
-      independence: 'Independencia',
-      homeBuy: 'Comprar vivienda',
-      budget: 'Presupuesto',
-      plans: 'Compras programadas',
-      rebalance: 'Reequilibrio',
-      wealth: 'Inmuebles y préstamos',
-      profile: 'Mi perfil',
+    // Le chiffre clé à droite de chaque outil.
+    values: {
+      left: 'quedan {{amount}}',
+      perYear: '{{amount}}/año',
+      due: {
+        one: '1 pendiente',
+        other: '{{count}} pendientes',
+      },
+      gap: {
+        one: '1 punto de diferencia',
+        other: '{{count}} puntos de diferencia',
+      },
     },
   },
 

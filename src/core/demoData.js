@@ -176,6 +176,7 @@ export const buildDemoPlanning = ({ labels, goalName, today = new Date() }) => {
     fees: {},
     exposure: {},
     dismissedDividends: [],
+    snoozedDividends: {},
     brokerRules: { ...RULES },
     accountInstitutions: { ...INSTITUTIONS },
     ttf: true,

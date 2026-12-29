@@ -29,6 +29,7 @@ import { profileTargets, reserveMonths } from '../core/profile';
 import { useMyNumbers } from '../hooks/useMyNumbers';
 import { formatDate, formatPercent } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
+import { BACK_IF_OPEN } from '../constants/navigation';
 
 const PERIODS = [{ key: '3m', n: 65 }, { key: '6m', n: 130 }, { key: '1y', n: 260 }];
 const SPREAD_MONTHS = [3, 6, 12];
@@ -325,7 +326,7 @@ const MarketsScreen = ({ navigation, route }) => {
                     {t('markets.surplus', { months: reserveFor, reserve: money(reserve), surplus: money(opp.surplus) })}
                   </Text>
                 ) : (
-                  <TouchableOpacity onPress={() => navigation.navigate('Goals')} style={styles.link} accessibilityRole="button">
+                  <TouchableOpacity onPress={() => navigation.navigate('Goals', undefined, BACK_IF_OPEN)} style={styles.link} accessibilityRole="button">
                     <Text style={[styles.linkText, { color: theme.colors.primary }]}>{t('markets.needExpenses')}</Text>
                   </TouchableOpacity>
                 )}
@@ -337,7 +338,7 @@ const MarketsScreen = ({ navigation, route }) => {
                     })}
                   </Text>
                 ) : (
-                  <TouchableOpacity onPress={() => navigation.navigate('Rebalance')} style={styles.link} accessibilityRole="button">
+                  <TouchableOpacity onPress={() => navigation.navigate('Rebalance', undefined, BACK_IF_OPEN)} style={styles.link} accessibilityRole="button">
                     <Text style={[styles.linkText, { color: theme.colors.primary }]}>{t('markets.needTarget')}</Text>
                   </TouchableOpacity>
                 )}
@@ -365,7 +366,7 @@ const MarketsScreen = ({ navigation, route }) => {
                     <Text style={[styles.histLine, { color: theme.colors.text }]}>{t('markets.perMonth', { amount: money(opp.perMonth), count: months })}</Text>
                     <TouchableOpacity
                       style={[styles.button, { backgroundColor: theme.colors.primary }]}
-                      onPress={() => navigation.navigate('Plans', { prefill: { asset: planAsset, amount: opp.perMonth } })}
+                      onPress={() => navigation.navigate('Plans', { prefill: { asset: planAsset, amount: opp.perMonth } }, BACK_IF_OPEN)}
                       accessibilityRole="button"
                     >
                       <Text style={[styles.buttonText, { color: theme.colors.onPrimary }]}>{t('markets.schedule')}</Text>

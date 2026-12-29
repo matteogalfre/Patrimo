@@ -19,6 +19,7 @@ import { flatTaxOrScale, grossFromNetDividend, PFU_INCOME_TAX, socialRate } from
 import { usePlanning } from '../context/PlanningContext';
 import { buildTaxCsv, shareTaxCsv } from '../services/taxExport';
 import { formatDate, formatQuantity, formatPercent } from '../utils/formatters';
+import { BACK_IF_OPEN } from '../constants/navigation';
 
 const TaxScreen = ({ navigation }) => {
   const theme = useTheme();
@@ -178,7 +179,7 @@ const TaxScreen = ({ navigation }) => {
             ) : (
               <>
                 <Text style={[styles.empty, { color: theme.colors.textTertiary }]}>{t('tax.option.noTmi')}</Text>
-                <TouchableOpacity onPress={() => navigation.navigate('Profile')} accessibilityRole="button" style={styles.optionLink}>
+                <TouchableOpacity onPress={() => navigation.navigate('Profile', undefined, BACK_IF_OPEN)} accessibilityRole="button" style={styles.optionLink}>
                   <Text style={[styles.optionLinkText, { color: theme.colors.primary }]}>{t('tax.option.openProfile')}</Text>
                 </TouchableOpacity>
               </>

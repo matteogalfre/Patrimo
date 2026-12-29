@@ -61,7 +61,7 @@ describe('planification de démonstration', () => {
   test('toutes les clés de PlanningContext, rien de vide qui ferait rouvrir l’accueil', () => {
     expect(Object.keys(planning).sort()).toEqual([
       'accountInstitutions', 'brokerRules', 'budget', 'dismissedDividends', 'exposure', 'fees', 'goals',
-      'marketRules', 'monthlyExpenses', 'onboarded', 'plans', 'profile', 'reminders', 'targets', 'ttf',
+      'marketRules', 'monthlyExpenses', 'onboarded', 'plans', 'profile', 'reminders', 'snoozedDividends', 'targets', 'ttf',
     ]);
     expect(planning.onboarded).toBe(true);
   });

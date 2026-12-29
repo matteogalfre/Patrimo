@@ -1,0 +1,1 @@
+Redesigned Tools page with a key figure per tool, "Not yet" for late dividends, and an import that shows which entries changed.

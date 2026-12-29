@@ -60,4 +60,23 @@ describe('format natif et détection', () => {
     expect(second.added).toBe(0);
     expect(second.merged).toHaveLength(1);
   });
+
+  test('même opération modifiée dans le fichier : signalée, l’existant reste', () => {
+    const base = { id: 'tx_1', assetType: 'stock', symbol: 'AAA.PA', account: 'CTO', side: 'buy', quantity: 10, unitPrice: 50, date: '2026-03-02T10:00:00Z' };
+    const read = (x) => parseBackup({ appName: 'Patrimo', data: { transactions: [x] } }).transactions;
+    const here = read(base);
+    const { merged, added, changed } = mergeById(here, read({ ...base, date: '2026-03-05T10:00:00Z', unitPrice: 51 }));
+    expect(added).toBe(0);
+    expect(merged).toEqual(here);
+    expect(changed.map((c) => c.fields)).toEqual([['unitPrice', 'date']]);
+    // Heure, dates techniques ou provenance du cours : rien à signaler.
+    expect(mergeById(here, read({ ...base, date: '2026-03-02T11:00:00Z', updatedAt: '2026-04-01', priceSource: 'market' })).changed).toEqual([]);
+  });
+
+  test('le détachement d’un dividende survit à la sauvegarde', () => {
+    const read = (exDate) => parseBackup({ appName: 'Patrimo', data: { dividends: [{ id: 'd', symbol: 'AAA.PA', amount: 5, date: '2026-03-02', exDate }] } }).dividends[0].exDate;
+    expect(read('2026-02-20')).toBe('2026-02-20');
+    expect(read('hier')).toBeNull();
+    expect(read(undefined)).toBeNull();
+  });
 });

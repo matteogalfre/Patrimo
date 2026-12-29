@@ -18,14 +18,22 @@ import { CashRow } from '../components/Portfolio';
 import { formatDate, formatPercent } from '../utils/formatters';
 import EmptyState from '../components/EmptyState';
 import { useAccounts } from '../hooks/useAccounts';
+import { usePlanning } from '../context/PlanningContext';
+import { setAsideDividends } from '../core/income';
 
 const UPCOMING_SHOWN = 4;
 
 const PassiveIncomeScreen = ({ navigation }) => {
   const theme = useTheme();
-  const { t, locale, formatAmount } = useSettings();
+  const { t, locale, formatAmount, formatMoney, abroad } = useSettings();
   const { label: accountLabel } = useAccounts();
-  const { income, cash, realEstate } = usePortfolio();
+  const { income, cash, realEstate, dividends, transactions, dividendCalendar } = usePortfolio();
+  const { dismissedDividends, snoozedDividends, restoreDividend } = usePlanning();
+  // Écartés ou reportés depuis l'accueil : on peut revenir dessus ici.
+  const setAside = useMemo(
+    () => setAsideDividends({ dividends, transactions, calendar: dividendCalendar, abroad, dismissed: dismissedDividends, snoozed: snoozedDividends }),
+    [dividends, transactions, dividendCalendar, abroad, dismissedDividends, snoozedDividends],
+  );
   // Loyers nets de charges, à l'année : un revenu passif comme les dividendes.
   const rentYear = (realEstate?.rentNetMonthly || 0) * 12;
   const [view, setView] = useState('months');
@@ -224,6 +232,34 @@ const PassiveIncomeScreen = ({ navigation }) => {
               </View>
             )}
           </>
+        )}
+
+        {setAside.length > 0 && (
+          <View style={cardStyle}>
+            <Text style={[styles.cardTitle, styles.listTitle, { color: theme.colors.text }]}>{t('income.due.asideTitle')}</Text>
+            {setAside.map((d, i) => (
+              <View
+                key={d.key}
+                style={[styles.row, i < setAside.length - 1 && { borderBottomColor: theme.colors.borderLight, borderBottomWidth: StyleSheet.hairlineWidth }]}
+              >
+                <AssetLogo assetId={d.assetId} symbol={d.symbol} size={32} />
+                <View style={styles.rowMain}>
+                  <Text style={[styles.rowName, { color: theme.colors.text }]} numberOfLines={1}>{d.name}</Text>
+                  <Text style={[styles.rowSub, { color: theme.colors.textTertiary }]}>
+                    ≈ {formatMoney(d.amount, d.currency)} · {formatDate(d.exDate ? `${d.exDate}T12:00:00` : d.date, { locale })}
+                  </Text>
+                  <Text style={[styles.rowSub, { color: theme.colors.textTertiary }]}>
+                    {d.until
+                      ? t('income.due.asideSnoozed', { date: formatDate(`${d.until}T12:00:00`, { locale }) })
+                      : t('income.due.dismiss')}
+                  </Text>
+                </View>
+                <TouchableOpacity onPress={() => restoreDividend(d.keys)} style={styles.more} accessibilityRole="button">
+                  <Text style={[styles.moreText, { color: theme.colors.primary }]}>{t('income.due.restore')}</Text>
+                </TouchableOpacity>
+              </View>
+            ))}
+          </View>
         )}
       </ScrollView>
     </SafeAreaView>

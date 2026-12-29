@@ -28,6 +28,8 @@ import { ruleForInstitution, tariffOf } from '../core/brokerFees';
 import { budgetTotals } from '../core/budget';
 import { ACCOUNTS, isCto, sortAccounts } from '../core/assets';
 import { envelopeOf } from '../core/cash';
+import { snoozeUntil } from '../core/income';
+import { formatDateKey } from '../utils/formatters';
 
 const PlanningContext = createContext(undefined);
 
@@ -41,6 +43,8 @@ const DEFAULT = {
   fees: {},
   exposure: {},
   dismissedDividends: [],
+  // « Pas encore » : clé du dividende → jour où le reproposer.
+  snoozedDividends: {},
   brokerRules: {},
   accountInstitutions: {},
   // Comptes-titres en plus du premier (`CTO`) : `CTO:<id>`, dans l'ordre d'ajout.
@@ -66,6 +70,7 @@ const exportable = (state) => ({
   fees: state.fees,
   exposure: state.exposure,
   dismissedDividends: state.dismissedDividends,
+  snoozedDividends: state.snoozedDividends,
   brokerRules: state.brokerRules,
   accountInstitutions: state.accountInstitutions,
   extraAccounts: state.extraAccounts,
@@ -210,6 +215,20 @@ export const PlanningProvider = ({ children }) => {
     dismissedDividends: [...new Set([...(p.dismissedDividends || []), key])].slice(-50),
   })), [update]);
 
+  /** Pas encore reçu : on le repropose dans une semaine. */
+  const snoozeDividend = useCallback((key) => update((p) => {
+    // Un report de plus d'un an ne sert plus à rien.
+    const old = formatDateKey(new Date(Date.now() - 365 * 24 * 60 * 60 * 1000));
+    const kept = Object.entries(p.snoozedDividends || {}).filter(([, until]) => until > old);
+    return { snoozedDividends: { ...Object.fromEntries(kept), [key]: snoozeUntil() } };
+  }), [update]);
+
+  /** Annule « Pas reçu » ou « Pas encore ». `keys` : toutes les clés du dividende. */
+  const restoreDividend = useCallback((keys) => update((p) => ({
+    dismissedDividends: (p.dismissedDividends || []).filter((k) => !keys.includes(k)),
+    snoozedDividends: Object.fromEntries(Object.entries(p.snoozedDividends || {}).filter(([k]) => !keys.includes(k))),
+  })), [update]);
+
   // --- Frais de courtage : règle par enveloppe, TTF ---------------------------
   const setBrokerRule = useCallback((account, rule) => update((p) => {
     const brokerRules = { ...p.brokerRules };
@@ -344,6 +363,8 @@ export const PlanningProvider = ({ children }) => {
     setFee,
     setExposure,
     dismissDividend,
+    snoozeDividend,
+    restoreDividend,
     setBrokerRule,
     setTtf,
     setAccountInstitution,
@@ -357,7 +378,7 @@ export const PlanningProvider = ({ children }) => {
     applyImported,
   }), [
     state, ctoAccounts, usedAccounts, addCtoAccount, removeCtoAccount, hydrated, hasPassword, addGoal, updateGoal, removeGoal, setMonthlyExpenses, setTargets, setMarketRule,
-    addPlan, updatePlan, removePlan, handlePlan, setFee, setExposure, dismissDividend, setBrokerRule, setTtf, setAccountInstitution, setReminders,
+    addPlan, updatePlan, removePlan, handlePlan, setFee, setExposure, dismissDividend, snoozeDividend, restoreDividend, setBrokerRule, setTtf, setAccountInstitution, setReminders,
     setProfile, setBudget, setOnboarded, setBackupPassword, getBackupPassword, backupSettings, applyImported,
   ]);
 

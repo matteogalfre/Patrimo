@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState, useRef } from 'react';
 import { View, StyleSheet, Platform, TouchableOpacity, Dimensions, AppState, Linking } from 'react-native';
-import { NavigationContainer, StackActions, useNavigationContainerRef } from '@react-navigation/native';
+import { DefaultTheme, NavigationContainer, StackActions, useNavigationContainerRef } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import { StatusBar } from 'expo-status-bar';
@@ -187,7 +187,6 @@ const MainNavigator = () => {
         freezeOnBlur: true,
         cardStyle: { backgroundColor: theme.colors.background },
         gestureEnabled: true,
-        animationEnabled: true,
       }}
     >
       <Stack.Screen name="Main" component={TabNavigator} />
@@ -326,6 +325,7 @@ const AppContent = () => {
   // re-rendre NavigationContainer à chaque render de AppContent)
   const navigationTheme = useMemo(() => ({
     dark: theme.isDark,
+    fonts: DefaultTheme.fonts,
     colors: {
       primary: theme.colors.primary,
       background: theme.colors.background,

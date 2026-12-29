@@ -409,10 +409,35 @@ export const backupService = {
       await cashRepo.replaceAll(c.merged);
       await loansRepo.replaceAll(l.merged);
       await propertiesRepo.replaceAll(p.merged);
-      return { success: true, format: parsed.format, added: t.added + d.added + c.added + l.added + p.added, skipped: parsed.skipped, settings: null };
+      return {
+        success: true,
+        format: parsed.format,
+        added: t.added + d.added + c.added + l.added + p.added,
+        skipped: parsed.skipped,
+        settings: null,
+        // Déjà là, mais différents dans le fichier : à remplacer si l'utilisateur le veut.
+        changed: [
+          ...t.changed.map((x) => ({ ...x, kind: 'transaction' })),
+          ...d.changed.map((x) => ({ ...x, kind: 'dividend' })),
+        ],
+        // Un solde bouge tout le temps : celui du téléphone est gardé, on le dit seulement.
+        kept: c.changed.length + l.changed.length + p.changed.length,
+      };
     } catch (error) {
       return { success: false, error: error.message };
     }
+  },
+
+  /**
+   * Remplace les opérations et dividendes modifiés par la version du fichier.
+   * @param {Array<{kind: 'transaction'|'dividend', after: object}>} changed - rendu par applyBackup
+   * @returns {Promise<{replaced: number, error: Error|null}>}
+   */
+  async replaceChanged(changed) {
+    const of = (kind) => changed.filter((x) => x.kind === kind).map((x) => x.after);
+    const tx = await transactionsRepo.updateMany(of('transaction'));
+    const dv = await dividendsRepo.updateMany(of('dividend'));
+    return { replaced: tx.data.length + dv.data.length, error: tx.error || dv.error };
   },
 
   async getLastBackupDate() {

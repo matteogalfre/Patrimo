@@ -16,6 +16,7 @@ import {
 import { normalizeCashAccount } from './cash';
 import { normalizeLoan } from './loans';
 import { normalizeProperty } from './realEstate';
+import { formatDateKey } from '../utils/formatters';
 import { normalizeNumber } from '../utils/parseNumber';
 
 export const BACKUP_APP_NAME = 'Patrimo';
@@ -82,6 +83,8 @@ export const normalizeDividend = (raw) => {
     amount,
     currency: String(raw.currency || 'EUR').toUpperCase(),
     date,
+    // Détachement auquel il répond, connu s'il vient de « Dividendes à confirmer ».
+    exDate: /^\d{4}-\d{2}-\d{2}$/.test(raw.exDate || '') ? raw.exDate : null,
     notes: raw.notes || null,
   };
 };
@@ -124,11 +127,36 @@ export const parseBackup = (json) => {
   };
 };
 
-/** Fusionne sans doublon (même identifiant = même opération). */
+// Ce qui ne change rien pour l'utilisateur : dates techniques, provenance du cours.
+const IGNORED_FIELDS = ['createdAt', 'updatedAt', 'priceSource', 'exDate'];
+const comparable = (record) => {
+  const out = Object.fromEntries(Object.entries(record).filter(([k]) => !IGNORED_FIELDS.includes(k)));
+  // L'heure d'une opération n'est pas affichée : seul le jour compte.
+  if (out.date) out.date = formatDateKey(out.date);
+  return out;
+};
+
+/** Champs qui diffèrent entre deux versions d'un même enregistrement normalisé. */
+export const changedFields = (before, after) => {
+  const a = comparable(before);
+  const b = comparable(after);
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])]
+    .filter((k) => JSON.stringify(a[k] ?? null) !== JSON.stringify(b[k] ?? null));
+};
+
+/**
+ * Fusionne sans doublon (même identifiant = même opération). L'existant est
+ * gardé ; `changed` liste ceux dont le fichier donne une autre version.
+ * @returns {{merged: object[], added: number, changed: Array<{before: object, after: object, fields: string[]}>}}
+ */
 export const mergeById = (existing, incoming) => {
-  const ids = new Set(existing.map((x) => x.id));
-  const added = incoming.filter((x) => x.id && !ids.has(x.id));
-  return { merged: [...existing, ...added], added: added.length };
+  const byId = new Map(existing.map((x) => [x.id, x]));
+  const added = incoming.filter((x) => x.id && !byId.has(x.id));
+  const changed = incoming
+    .filter((x) => x.id && byId.has(x.id))
+    .map((after) => ({ before: byId.get(after.id), after, fields: changedFields(byId.get(after.id), after) }))
+    .filter((c) => c.fields.length);
+  return { merged: [...existing, ...added], added: added.length, changed };
 };
 
 /** Contenu d'une sauvegarde Patrimo. */

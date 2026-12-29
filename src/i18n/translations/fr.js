@@ -369,6 +369,13 @@ export default {
       line: '≈ {{amount}} attendu vers le {{date}}',
       enter: 'Saisir',
       dismiss: 'Pas reçu',
+      snooze: 'Pas encore',
+      snoozed: '{{name}} : reproposé le {{date}}.',
+      dismissed: '{{name}} : écarté.',
+      undo: 'Annuler',
+      asideTitle: 'Dividendes mis de côté',
+      asideSnoozed: 'Reproposé le {{date}}',
+      restore: 'Rétablir',
     },
   },
 
@@ -511,6 +518,31 @@ export default {
     importSuccessTitle: 'Import terminé',
     importDone: '{{count}} élément(s) importé(s).',
     importSkipped: '{{count}} ligne(s) ignorée(s) car incomplètes (sans symbole, quantité ou date).',
+    importKept: {
+      one: '1 compte, crédit ou bien différent dans le fichier : celui du téléphone est gardé.',
+      other: '{{count}} comptes, crédits ou biens différents dans le fichier : ceux du téléphone sont gardés.',
+    },
+    importChangedTitle: {
+      one: '1 opération différente',
+      other: '{{count}} opérations différentes',
+    },
+    importChangedQuestion: 'Déjà dans l\'app, mais modifiées dans le fichier. Les remplacer ?',
+    importChangedMore: {
+      one: 'et 1 autre',
+      other: 'et {{count}} autres',
+    },
+    importChangedDetails: 'autres détails',
+    importChangedFees: 'frais',
+    importChangedReplace: 'Remplacer',
+    importChangedKeep: 'Garder les miennes',
+    importChangedKept: {
+      one: '1 opération gardée telle quelle.',
+      other: '{{count}} opérations gardées telles quelles.',
+    },
+    importChangedReplaced: {
+      one: '1 opération remplacée.',
+      other: '{{count}} opérations remplacées.',
+    },
     importUnknown: 'Ce fichier n\'est pas une sauvegarde Patrimo.',
 
     preferences: 'Préférences',
@@ -582,26 +614,23 @@ export default {
 
   tools: {
     groups: {
-      wealth: 'Mon patrimoine',
-      projects: 'Mes projets',
-      manage: 'Au quotidien',
+      daily: 'Au quotidien',
+      analyze: 'Analyser',
+      future: 'Préparer l\'avenir',
+      situation: 'Ma situation',
     },
-    names: {
-      income: 'Revenus passifs',
-      diversification: 'Diversification',
-      fees: 'Frais',
-      benchmark: 'Comparer',
-      tax: 'Impôts',
-      markets: 'Marchés',
-      goals: 'Objectifs',
-      projection: 'Projection',
-      independence: 'Indépendance',
-      homeBuy: 'Achat immobilier',
-      budget: 'Budget',
-      plans: 'Achats programmés',
-      rebalance: 'Rééquilibrage',
-      wealth: 'Immobilier et crédits',
-      profile: 'Mon profil',
+    // Le chiffre clé à droite de chaque outil.
+    values: {
+      left: 'reste {{amount}}',
+      perYear: '{{amount}}/an',
+      due: {
+        one: '1 à faire',
+        other: '{{count}} à faire',
+      },
+      gap: {
+        one: '1 point d\'écart',
+        other: '{{count}} points d\'écart',
+      },
     },
   },
 

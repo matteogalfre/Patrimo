@@ -35,6 +35,11 @@ import {
 import { getLocaleTag } from '../i18n';
 import { APP_INFO } from '../constants';
 import { isBiometricAvailable, authenticateBiometric } from '../utils/biometric';
+import { importChangeLine } from '../utils/importChange';
+import { useAccounts } from '../hooks/useAccounts';
+
+// Au-delà, la question ne tiendrait plus à l'écran.
+const CHANGES_SHOWN = 6;
 
 const SettingsScreen = ({ navigation, route }) => {
   // Ancien lien de la carte PEA du tableau de bord : le PEA a son propre écran.
@@ -72,7 +77,10 @@ const SettingsScreen = ({ navigation, route }) => {
     clearPin,
     biometricEnabled,
     setBiometricEnabled,
+    locale,
+    formatMoney,
   } = useSettings();
+  const { label: accountLabel } = useAccounts();
   const {
     hasPassword,
     setBackupPassword,
@@ -86,6 +94,9 @@ const SettingsScreen = ({ navigation, route }) => {
   // Sauvegarde protégée en attente de son mot de passe : { envelope, mode }.
   const [pendingImport, setPendingImport] = useState(null);
   const [isImporting, setIsImporting] = useState(false);
+  // Opérations déjà là mais différentes dans le fichier : { visible, changed, lines }.
+  // Le contenu reste pendant que la question se referme.
+  const [changedImport, setChangedImport] = useState(null);
   // `undefined` = not yet hydrated, `null` = hydrated and confirmed empty.
   // This avoids the "Never → date" flicker we used to get on first render.
   const [lastBackup, setLastBackup] = useState(undefined);
@@ -193,6 +204,13 @@ const SettingsScreen = ({ navigation, route }) => {
     }
   }, [t, getBackupPassword, backupSettings]);
 
+  const showImportDone = useCallback((lines) => setResultModal({
+    visible: true,
+    success: true,
+    title: t('settings.importSuccessTitle'),
+    message: lines.join('\n\n'),
+  }), [t]);
+
   // Fin d'import commune (fichier en clair ou déchiffré).
   const finishImport = useCallback(async (result) => {
     if (!result.success) {
@@ -210,13 +228,35 @@ const SettingsScreen = ({ navigation, route }) => {
     await reload();
     const lines = [t('settings.importDone', { count: result.added })];
     if (result.skipped > 0) lines.push(t('settings.importSkipped', { count: result.skipped }));
-    setResultModal({
-      visible: true,
-      success: true,
-      title: t('settings.importSuccessTitle'),
-      message: lines.join('\n\n'),
-    });
-  }, [reload, t, setCurrency, setPeaSettings, setAbroad, applyImported]);
+    if (result.kept > 0) lines.push(t('settings.importKept', { count: result.kept }));
+    if (result.changed?.length) {
+      setChangedImport({ visible: true, changed: result.changed, lines });
+      return;
+    }
+    showImportDone(lines);
+  }, [reload, t, setCurrency, setPeaSettings, setAbroad, applyImported, showImportDone]);
+
+  const changedMessage = (() => {
+    const list = changedImport?.changed || [];
+    const shown = list.slice(0, CHANGES_SHOWN).map((c) => importChangeLine(c, { t, locale, formatMoney, accountLabel }));
+    if (list.length > CHANGES_SHOWN) shown.push(t('settings.importChangedMore', { count: list.length - CHANGES_SHOWN }));
+    return [t('settings.importChangedQuestion'), shown.join('\n')].join('\n\n');
+  })();
+
+  // Réponse à « remplacer les opérations modifiées ? ».
+  const settleChanged = useCallback(async (replace) => {
+    if (!changedImport?.visible) return; // déjà répondu
+    const { changed, lines } = changedImport;
+    setChangedImport({ ...changedImport, visible: false });
+    if (!replace) {
+      showImportDone([...lines, t('settings.importChangedKept', { count: changed.length })]);
+      return;
+    }
+    const { replaced, error } = await backupService.replaceChanged(changed);
+    await reload();
+    if (error) setResultModal({ visible: true, success: false, message: error.message });
+    else showImportDone([...lines, t('settings.importChangedReplaced', { count: replaced })]);
+  }, [changedImport, reload, showImportDone, t]);
 
   // Import d'une sauvegarde Patrimo, en remplacement ou en complément.
   const handleImport = useCallback(async (mode) => {
@@ -966,6 +1006,17 @@ const SettingsScreen = ({ navigation, route }) => {
         fields={[{ key: 'password', label: t('backup.password'), secure: true }]}
         confirmText={t('backup.unlock')}
         onSubmit={unlockImport}
+      />
+
+      <ConfirmModal
+        visible={!!changedImport?.visible}
+        onClose={() => settleChanged(false)}
+        onConfirm={() => settleChanged(true)}
+        title={t('settings.importChangedTitle', { count: changedImport?.changed.length || 0 })}
+        message={changedMessage}
+        confirmText={t('settings.importChangedReplace')}
+        cancelText={t('settings.importChangedKeep')}
+        icon="swap-horizontal"
       />
 
       {/* Reset Confirmation Modal */}
